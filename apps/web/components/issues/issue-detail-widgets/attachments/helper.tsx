@@ -43,14 +43,14 @@ export const useAttachmentOperations = (
         if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
         const attachmentUploadPromise = createAttachment(workspaceSlug, projectId, issueId, file);
         setPromiseToast(attachmentUploadPromise, {
-          loading: "Uploading attachment...",
+          loading: "Caricamento dell'allegato...", // ATLANTE: in italiano
           success: {
-            title: "Attachment uploaded",
-            message: () => "The attachment has been successfully uploaded",
+            title: "Allegato caricato", // ATLANTE: in italiano
+            message: () => "L'allegato è stato caricato", // ATLANTE: in italiano
           },
           error: {
-            title: "Attachment not uploaded",
-            message: () => "The attachment could not be uploaded",
+            title: "Allegato non caricato", // ATLANTE: in italiano
+            message: () => "Non è stato possibile caricare l'allegato", // ATLANTE: in italiano
           },
         });
 
@@ -61,15 +61,15 @@ export const useAttachmentOperations = (
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeAttachment(workspaceSlug, projectId, issueId, attachmentId);
           setToast({
-            message: "The attachment has been successfully removed",
+            message: "L'allegato è stato tolto", // ATLANTE: in italiano
             type: "success",
-            title: "Attachment removed",
+            title: "Allegato tolto", // ATLANTE: in italiano
           });
         } catch (_error) {
           setToast({
-            message: "The Attachment could not be removed",
+            message: "Non è stato possibile togliere l'allegato", // ATLANTE: in italiano
             type: "error",
-            title: "Attachment not removed",
+            title: "Allegato non tolto", // ATLANTE: in italiano
           });
         }
       },

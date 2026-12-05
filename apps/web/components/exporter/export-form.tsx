@@ -169,7 +169,7 @@ export const ExportForm = observer(function ExportForm(props: Props) {
                         logo_props: project.logo_props,
                       };
                     }}
-                    placeholder="All projects"
+                    placeholder="Tutti i progetti" // ATLANTE: in Italian
                     className="w-full"
                   />
                 )}

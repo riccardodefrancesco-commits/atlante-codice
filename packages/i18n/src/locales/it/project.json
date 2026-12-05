@@ -139,18 +139,18 @@
   "project_views": {
     "empty_state": {
       "general": {
-        "title": "Salva visualizzazioni filtrate per il tuo progetto. Crea quante ne vuoi",
-        "description": "Le visualizzazioni sono un insieme di filtri salvati che usi frequentemente o a cui vuoi avere accesso rapido. Tutti i tuoi colleghi in un progetto possono vedere tutte le visualizzazioni e scegliere quella che fa per loro.",
+        "title": "Salva viste filtrate per il tuo progetto. Crea quante ne vuoi",
+        "description": "Le viste sono un insieme di filtri salvati che usi frequentemente o a cui vuoi avere accesso rapido. Tutti i tuoi colleghi in un progetto possono vedere tutte le viste e scegliere quella che fa per loro.",
         "primary_button": {
-          "text": "Crea la tua prima visualizzazione",
+          "text": "Crea la tua prima vista",
           "comic": {
-            "title": "Le visualizzazioni si basano sulle proprietà delle task.",
-            "description": "Puoi creare una visualizzazione da qui con quante proprietà e filtri desideri."
+            "title": "Le viste si basano sulle proprietà delle task.",
+            "description": "Puoi creare una vista da qui con quante proprietà e filtri desideri."
           }
         },
         "filter": {
-          "title": "Nessuna visualizzazione corrispondente",
-          "description": "Nessuna visualizzazione corrisponde ai criteri di ricerca.\n Crea una nuova visualizzazione invece."
+          "title": "Nessuna vista corrispondente",
+          "description": "Nessuna vista corrisponde ai criteri di ricerca.\n Crea una nuova vista invece."
         }
       },
       "no_archived_issues": {
@@ -183,8 +183,8 @@
       }
     },
     "delete_view": {
-      "title": "Sei sicuro di voler eliminare questa visualizzazione?",
-      "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa visualizzazione saranno eliminate permanentemente senza possibilità di ripristinarle."
+      "title": "Sei sicuro di voler eliminare questa vista?",
+      "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa vista saranno eliminate permanentemente senza possibilità di ripristinarle."
     }
   },
   "project_issues": {
@@ -216,15 +216,15 @@
     }
   },
   "project_module": {
-    "add_module": "Aggiungi Sezione",
-    "update_module": "Aggiorna Sezione",
-    "create_module": "Crea Sezione",
-    "archive_module": "Archivia Sezione",
-    "restore_module": "Ripristina Sezione",
+    "add_module": "Aggiungi sezione",
+    "update_module": "Aggiorna sezione",
+    "create_module": "Crea sezione",
+    "archive_module": "Archivia sezione",
+    "restore_module": "Ripristina sezione",
     "delete_module": "Elimina sezione",
     "empty_state": {
       "general": {
-        "title": "Associa i traguardi del tuo progetto alle Sezioni e traccia facilmente il lavoro aggregato.",
+        "title": "Associa i traguardi del tuo progetto alle sezioni e traccia facilmente il lavoro aggregato.",
         "description": "Un gruppo di task che appartengono a un genitore logico e gerarchico forma una sezione. Considerale come un modo per tracciare il lavoro in base ai traguardi del progetto. Hanno i propri intervalli temporali e scadenze, oltre ad analisi che ti aiutano a vedere quanto sei vicino o lontano da un traguardo.",
         "primary_button": {
           "text": "Crea la tua prima sezione",
@@ -328,8 +328,8 @@
         }
       },
       "view": {
-        "title": "Le visualizzazioni non sono abilitate per il progetto.",
-        "description": "Le visualizzazioni sono i blocchi costitutivi del tuo progetto. Abilita le visualizzazioni dalle impostazioni del progetto per iniziare a usarle.",
+        "title": "Le viste non sono abilitate per il progetto.",
+        "description": "Le viste sono i blocchi costitutivi del tuo progetto. Abilita le viste dalle impostazioni del progetto per iniziare a usarle.",
         "primary_button": {
           "text": "Gestisci funzionalità"
         }
@@ -354,7 +354,7 @@
       "name": "Nome",
       "progress": "Avanzamento",
       "issues": "Numero di task",
-      "due_date": "Scadenza",
+      "due_date": "Consegna",
       "created_at": "Data di creazione",
       "manual": "Manuale"
     }

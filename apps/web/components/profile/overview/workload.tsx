@@ -36,7 +36,7 @@ export function ProfileWorkload({ stateDistribution }: Props) {
                 <div className="flex-col space-y-1">
                   <span className="text-13 text-placeholder">
                     {group.state_group === "unstarted"
-                      ? t("atlante.plane.not_started") // ATLANTE
+                      ? t("atlante.plane.not_started") // ATLANTE: label in Italian
                       : group.state_group === "started"
                         ? "In corso" // ATLANTE: in italiano
                         : STATE_GROUPS[group.state_group].label}

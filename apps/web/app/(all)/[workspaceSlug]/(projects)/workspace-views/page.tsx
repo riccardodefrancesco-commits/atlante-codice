@@ -26,7 +26,7 @@ function WorkspaceViewsPage() {
   const { t } = useTranslation();
   // derived values
   const pageTitle = currentWorkspace?.name
-    ? `${currentWorkspace?.name} - ${t("atlante.plane.all_tasks")}` /* ATLANTE */
+    ? `${currentWorkspace?.name} - ${t("atlante.plane.all_tasks")}` /* ATLANTE: page title in Italian */
     : undefined;
 
   return (

@@ -31,8 +31,9 @@ import {
   IssueArchivedAtActivity,
   IssueInboxActivity,
 } from "./actions";
-import { AtlanteIssueClientActivity } from "@/atlante/components/issue-client-activity"; // ATLANTE
-import { AtlantePhaseActivity } from "@/atlante/components/phases/phase-activity"; // ATLANTE
+import { AtlanteIssueClientActivity } from "@/atlante/components/issue-client-activity"; // ATLANTE: Atlante part used below
+import { AtlantePhaseActivity } from "@/atlante/components/phases/phase-activity"; // ATLANTE: Atlante part used below
+import { twinOfClosingLine } from "@/atlante/task-sheet"; // ATLANTE: Atlante part used below
 
 type TIssueActivityItem = {
   activityId: string;
@@ -43,7 +44,7 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
   const { activityId, ends } = props;
   // hooks
   const {
-    activity: { getActivityById },
+    activity: { getActivityById, getActivitiesByIssueId }, // ATLANTE: the twin of a closing line (pezzo 7)
     // oxlint-disable-next-line no-empty-pattern
     comment: {},
   } = useIssueDetail();
@@ -56,8 +57,13 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
   switch (activityField) {
     case null: // default issue creation
       return <IssueDefaultActivity {...componentDefaultProps} />;
-    case "state":
+    case "state": {
+      // ATLANTE: a closing or a reopening is one line, Atlante's "ha chiuso la task, da ..." (pezzo 7)
+      const activity = getActivityById(activityId);
+      const all = (getActivitiesByIssueId(activity?.issue ?? "") ?? []).flatMap((id) => getActivityById(id) ?? []);
+      if (activity && twinOfClosingLine(activity, all)) return null;
       return <IssueStateActivity {...componentDefaultProps} showIssue={false} />;
+    } // ATLANTE: end of the Atlante block above
     case "name":
       return <IssueNameActivity {...componentDefaultProps} />;
     case "description":

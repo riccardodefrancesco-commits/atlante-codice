@@ -27,6 +27,8 @@ import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 // components
 import { PDFDocument } from "@/components/editor/pdf";
+// ATLANTE: the colors of the theme become real colors in the PDF
+import { colorsForPdf } from "@/atlante/pdf-colors";
 // hooks
 import { useParseEditorContent } from "@/hooks/use-parse-editor-content";
 
@@ -162,7 +164,8 @@ export function ExportPageModal(props: Props) {
     try {
       const pageContent = `<h1 class="page-title">${pageTitle}</h1>${editorRef?.getDocument().html ?? "<p></p>"}`;
       const parsedPageContent = await replaceCustomComponentsFromHTMLContent({
-        htmlContent: pageContent,
+        // ATLANTE: a colored cell came out black, a colored word without color (controllo del 23 novembre)
+        htmlContent: colorsForPdf(pageContent),
         noAssets: selectedContentVariety === "no-assets",
       });
 

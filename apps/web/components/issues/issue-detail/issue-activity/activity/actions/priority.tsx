@@ -10,7 +10,7 @@ import { PriorityOutline } from "@makeplane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
-import { priorityName } from "@/atlante/activity-names"; // ATLANTE
+import { priorityName } from "@/atlante/activity-names"; // ATLANTE: Italian names in the history
 
 type TIssuePriorityActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
 
@@ -31,8 +31,8 @@ export const IssuePriorityActivity = observer(function IssuePriorityActivity(pro
       ends={ends}
     >
       <>
-        {/* ATLANTE: storico in italiano, con il nome italiano della priorità */}
-        ha impostato la priorità su <span className="font-medium text-primary">{priorityName(activity.new_value)}</span>
+        {/* ATLANTE: storico in italiano, con il nome italiano della priorità ("urgenza", come il glossario) */}
+        ha impostato l'urgenza su <span className="font-medium text-primary">{priorityName(activity.new_value)}</span>
         {showIssue ? ` per ` : ``}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>

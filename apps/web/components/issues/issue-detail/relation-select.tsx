@@ -55,8 +55,8 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
     if (data.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select at least one work item.",
+        title: "Errore", // ATLANTE: in italiano
+        message: "Scegli almeno una task.", // ATLANTE: in italiano
       });
       return;
     }
@@ -137,7 +137,7 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
                       </Link>
                     </Tooltip>
                     {!disabled && (
-                      <Tooltip label="Remove" side="bottom" disabled={isMobile}>
+                      <Tooltip label="Togli" /* ATLANTE: in italiano */ side="bottom" disabled={isMobile}>
                         {/* eslint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
                         <span
                           onClick={(e) => {

@@ -6,7 +6,7 @@
 
 import { useCallback } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation"; // ATLANTE: usePathname
 // plane constants
 import { EIssueFilterType, ISSUE_LAYOUTS, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 // plane i18n
@@ -29,6 +29,8 @@ import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/is
 import { IssueLayoutIcon } from "@/components/issues/issue-layouts/layout-icon";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
+import { AtlanteYourWorkCalendarDisplay } from "@/atlante/components/calendar/pages"; // ATLANTE: Atlante calendar
+import { yourWorkOptions } from "@/atlante/your-work-options"; // ATLANTE: Your work views of Atlante
 
 export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHeader() {
   // plane i18n
@@ -41,10 +43,16 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
   } = useIssues(EIssuesStoreType.PROFILE);
   // derived values
   const activeLayout = issueFilters?.displayFilters?.layout;
+  // ATLANTE: Il tuo lavoro has the view Calendar too (pezzo 3), remembered by Atlante for the person
+  const assigned = usePathname()?.includes("/assigned");
+  const calendar = assigned && yourWorkOptions.calendar;
 
   const handleLayoutChange = useCallback(
     (layout: TIssueLayouts) => {
       if (!workspaceSlug || !userId) return;
+      // ATLANTE: the view Calendar of Il tuo lavoro is Atlante's; Elenco and Bacheca stay Plane's layouts
+      if (assigned) yourWorkOptions.setCalendar(layout === "calendar");
+      if (layout === "calendar") return;
       updateFilters(
         workspaceSlug.toString(),
         undefined,
@@ -53,7 +61,7 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
         userId.toString()
       );
     },
-    [workspaceSlug, updateFilters, userId]
+    [workspaceSlug, updateFilters, userId, assigned] // ATLANTE: assigned
   );
 
   const handleDisplayFilters = useCallback(
@@ -84,6 +92,9 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
     [workspaceSlug, updateFilters, userId]
   );
 
+  // ATLANTE: the view Calendar of Il tuo lavoro has no row of Layout and Visualizza on the phone (gen10.py)
+  if (calendar) return null;
+
   return (
     <div className="flex justify-evenly border-b border-subtle py-2 md:hidden">
       <Menu>
@@ -95,11 +106,12 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
         </MenuTrigger>
         <MenuContent side="bottom" align="start">
           {ISSUE_LAYOUTS.map((layout) => {
-            if (layout.key === "spreadsheet" || layout.key === "gantt_chart" || layout.key === "calendar") return null;
+            if (layout.key === "spreadsheet" || layout.key === "gantt_chart") return null;
+            if (layout.key === "calendar" && !assigned) return null; // ATLANTE: the calendar of Il tuo lavoro
             return (
               <MenuItem
                 key={layout.key}
-                label={t(layout.i18n_title)}
+                label={t(`atlante.your_work.views.${layout.key}`)} // ATLANTE: Elenco, Bacheca, Calendario
                 icon={<Icon icon={<IssueLayoutIcon layout={layout.key} className="size-3" />} />}
                 onClick={() => {
                   handleLayoutChange(layout.key);
@@ -120,15 +132,20 @@ export const ProfileIssuesMobileHeader = observer(function ProfileIssuesMobileHe
             </div>
           }
         >
-          <DisplayFiltersSelection
-            layoutDisplayFiltersOptions={
-              activeLayout ? ISSUE_DISPLAY_FILTERS_BY_PAGE.profile_issues.layoutOptions[activeLayout] : undefined
-            }
-            displayFilters={issueFilters?.displayFilters ?? {}}
-            handleDisplayFiltersUpdate={handleDisplayFilters}
-            displayProperties={issueFilters?.displayProperties ?? {}}
-            handleDisplayPropertiesUpdate={handleDisplayProperties}
-          />
+          {/* ATLANTE: in the view Calendar of Il tuo lavoro, its own "Visualizza" (pezzo 3) */}
+          {calendar ? (
+            <AtlanteYourWorkCalendarDisplay />
+          ) : (
+            <DisplayFiltersSelection
+              layoutDisplayFiltersOptions={
+                activeLayout ? ISSUE_DISPLAY_FILTERS_BY_PAGE.profile_issues.layoutOptions[activeLayout] : undefined
+              }
+              displayFilters={issueFilters?.displayFilters ?? {}}
+              handleDisplayFiltersUpdate={handleDisplayFilters}
+              displayProperties={issueFilters?.displayProperties ?? {}}
+              handleDisplayPropertiesUpdate={handleDisplayProperties}
+            />
+          )}
         </FiltersDropdown>
       </div>
     </div>

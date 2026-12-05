@@ -6,10 +6,10 @@
 
 import { RANDOM_EMOJI_CODES } from "@plane/constants";
 import type { IProject } from "@plane/types";
-import { getRandomCoverImage } from "@/helpers/cover-image.helper";
 
 export const getProjectFormValues = (): Partial<IProject> => ({
-  cover_image_url: getRandomCoverImage(),
+  // ATLANTE: no photo at random: the list of projects shows the logo of the client unless one is chosen (pezzo 6)
+  cover_image_url: undefined,
   description: "",
   logo_props: {
     in_use: "emoji",

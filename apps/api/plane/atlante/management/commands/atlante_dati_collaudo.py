@@ -17,7 +17,8 @@ it, with their password.
 Every task gets to its phase through the phase rules, step by step, on the days of the plan below, as
 if the people had done it then: the history says who did what and when. The mornings run the client
 approvals job, as the server does. It refuses unless ATLANTE_AMBIENTE=prova and never touches another
-workspace: a second round archives the first one (renamed, without members), it does not delete it.
+workspace: a second round archives the first one (renamed, without members, its projects archived), it does
+not delete it.
 """
 
 import json
@@ -37,6 +38,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from plane.atlante.intake_box import ensure_intake_box
 from plane.atlante import approvals
 from plane.atlante.models import (
     Client,
@@ -175,7 +177,7 @@ def plan(day):
                 (12, "dario", "fase", "montaggio"),
                 (5, "virginia", "fase", "revisione_interna"),
                 (4, "giulia", "fase", "approvazione_cliente"),
-                (3, "alessandra", "invia", None),  # 12 days left, round 1 of 2
+                (3, "alessandra", "invia", None),  # 12 days left; the first version sent: no round used yet
             ],
         ),
         (
@@ -350,7 +352,10 @@ class Command(BaseCommand):
         parser.add_argument(
             "--nuovo-giro",
             action="store_true",
-            help="Secondo giro: archivia lo spazio del giro prima (rinominato, senza membri) e ne crea uno nuovo.",
+            help=(
+                "Secondo giro: archivia lo spazio del giro prima (rinominato, senza membri, progetti archiviati) "
+                "e ne crea uno nuovo."
+            ),
         )
 
     def handle(self, *args, **options):
@@ -419,6 +424,9 @@ class Command(BaseCommand):
         workspace.save()
         WorkspaceMember.objects.filter(workspace=workspace).update(is_active=False)
         ProjectMember.objects.filter(workspace=workspace).update(is_active=False)
+        # Archived projects: the morning jobs (reminders of the client, automatic rules, monthly report) skip
+        # them, so the round before stays as it was (docs/collaudo-0.5.md, section 1, point 5).
+        Project.objects.filter(workspace=workspace, archived_at__isnull=True).update(archived_at=timezone.now())
         return workspace.slug
 
     def _people(self, people):
@@ -516,6 +524,8 @@ class Command(BaseCommand):
             intake_view=True,
         )
         ProjectIdentifier.objects.create(name=identifier, project=project, workspace=workspace)
+        # The box of Richieste in arrivo, as Plane creates it from the settings (zeta3-progetti#59).
+        ensure_intake_box(project)
         # The whole team is in both projects; only Rick and Alessandra are its administrators.
         for who in (*PEOPLE, *COLLEAGUES):
             role = ADMIN if who in PROJECT_ADMINS else MEMBER

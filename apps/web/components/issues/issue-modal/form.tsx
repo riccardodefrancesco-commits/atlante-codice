@@ -52,6 +52,12 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+// ATLANTE: a task made from a view of the Sfera (pezzo 9)
+import {
+  AtlanteViewTaskNote,
+  AtlanteViewTaskRequired,
+  useAtlanteViewTask,
+} from "@/atlante/components/issue-modal/view-context";
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -136,6 +142,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
   const { getStateById } = useProjectState();
+  const atlanteView = useAtlanteViewTask(); // ATLANTE: the window opened from a view of the Sfera (pezzo 9)
 
   // form info
   const methods = useForm<TIssue>({
@@ -156,6 +163,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const projectId = watch("project_id");
 
   const isDisabled = isSubmitting || isApplyingTemplate;
+  const atlanteNoProject = !!atlanteView && !projectId; // ATLANTE: from a view of the Sfera, before the project is chosen
 
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
 
@@ -373,6 +381,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
                     handleFormChange={handleFormChange}
                   />
+                  {/* ATLANTE: from a view of the Sfera the project is obligatory and chosen by the person */}
+                  <AtlanteViewTaskRequired projectId={projectId} />
                 </div>
               </div>
               {watch("parent_id") && selectedParentIssue && (
@@ -390,7 +400,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 handleFormChange={handleFormChange}
               />
             </DialogHeader>
-            <DialogBody tabIndex={0} render={<div className="vertical-scrollbar scrollbar-sm" />}>
+            <DialogBody
+              tabIndex={0}
+              // ATLANTE: without a project the description cannot be written yet: no endless loading in its place
+              render={<div className={`vertical-scrollbar scrollbar-sm ${atlanteNoProject ? "hidden" : ""}`} />}
+            >
               <IssueDescriptionEditor
                 control={control}
                 isDraft={isDraft}
@@ -427,6 +441,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 setSelectedParentIssue={setSelectedParentIssue}
               />
             </div>
+            {/* ATLANTE: what the task takes from the view of the Sfera it is made from (pezzo 9) */}
+            <AtlanteViewTaskNote />
           </DialogMain>
           {showActionButtons && (
             <DialogActions>
@@ -447,7 +463,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   size="md"
                   stretch="auto"
                   onClick={() => {
-                    if (editorRef.current?.isEditorReadyToDiscard()) {
+                    // ATLANTE: without a project there is no description to wait for
+                    if (atlanteNoProject || editorRef.current?.isEditorReadyToDiscard()) {
                       onClose();
                     } else {
                       setToast({
@@ -468,7 +485,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   type="submit"
                   ref={submitBtnRef}
                   loading={isSubmitting}
-                  disabled={isDisabled}
+                  disabled={isDisabled || atlanteNoProject} // ATLANTE: without a project the task is not made
                   label={isSubmitting ? primaryButtonText.loading : primaryButtonText.default}
                 />
               </div>

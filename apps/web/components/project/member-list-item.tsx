@@ -55,16 +55,16 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
         .catch((err) => {
           setToast({
             type: "error",
-            title: "You can’t leave this project yet.",
-            message: err?.error || "Something went wrong. Please try again.",
+            title: "Non puoi ancora lasciare questo progetto.", // ATLANTE: in Italian
+            message: err?.error || "Qualcosa non è andato. Riprova.", // ATLANTE: in Italian
           });
         });
     } else
       await removeMemberFromProject(workspaceSlug.toString(), projectId.toString(), memberId).catch((err) =>
         setToast({
           type: "error",
-          title: "You can't remove the member from this project yet.",
-          message: err?.error || "Something went wrong. Please try again.",
+          title: "Non puoi ancora togliere questa persona dal progetto.", // ATLANTE: in Italian
+          message: err?.error || "Qualcosa non è andato. Riprova.", // ATLANTE: in Italian
         })
       );
   };

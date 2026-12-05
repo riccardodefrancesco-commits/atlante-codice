@@ -16,7 +16,7 @@ export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
   { label: "简体中文", value: "zh-CN" },
   { label: "繁體中文", value: "zh-TW" },
   { label: "Русский", value: "ru" },
-  { label: "Italian", value: "it" },
+  { label: "Italiano", value: "it" }, // ATLANTE: in its own language, as the others
   { label: "Čeština", value: "cs" },
   { label: "Slovenčina", value: "sk" },
   { label: "Deutsch", value: "de" },

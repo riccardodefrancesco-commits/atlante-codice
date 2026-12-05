@@ -41,6 +41,7 @@ export const IssueLabelActivity = observer(function IssueLabelActivity(props: TI
           color={activity.old_value === "" ? newLabelColor : oldLabelColor}
         />
         {showIssue && (activity.old_value === "" ? ` a ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}
       </>
     </IssueActivityBlockComponent>

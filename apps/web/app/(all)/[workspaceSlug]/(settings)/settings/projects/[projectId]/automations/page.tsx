@@ -49,7 +49,7 @@ function AutomationSettingsPage({ params }: Route.ComponentProps) {
   };
 
   // derived values
-  const pageTitle = projectDetails?.name ? `${projectDetails?.name} - Automations` : undefined;
+  const pageTitle = projectDetails?.name ? `${projectDetails?.name} - Automazioni` : undefined; // ATLANTE: tab title in Italian
 
   if (workspaceUserInfo && !canPerformProjectAdminActions) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;

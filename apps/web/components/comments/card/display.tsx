@@ -24,6 +24,8 @@ import { CommentReactions } from "../comment-reaction";
 import { CommentCardEditForm } from "./edit-form";
 import { EmojiReactionButton, EmojiReactionPicker } from "@plane/blocks/emoji-reaction";
 import { useMember } from "@/hooks/store/use-member";
+import { personName } from "@/atlante/person-name";
+import { ATLANTE_SHOW_REACTIONS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export type TCommentCardDisplayProps = {
   activityOperations: TCommentsOperations;
@@ -66,7 +68,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
   const userDetails = getUserDetails(comment?.actor);
   const displayName = comment?.actor_detail?.is_bot
     ? comment?.actor_detail?.first_name + `Bot`
-    : (userDetails?.display_name ?? comment?.actor_detail?.display_name);
+    : personName(userDetails ?? comment?.actor_detail) || comment?.actor_detail?.display_name; // ATLANTE: the name
   const avatarUrl = userDetails?.avatar_url ?? comment?.actor_detail?.avatar_url;
 
   const userReactions = activityOperations.userReactions(comment.id);
@@ -104,7 +106,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
     [activityOperations, comment.id, userReactions]
   );
 
-  const shouldRenderReactions = hasReactions && !disabled;
+  const shouldRenderReactions = hasReactions && !disabled && ATLANTE_SHOW_REACTIONS; // ATLANTE: reactions hidden
 
   return (
     <div id={commentBlockId} className="relative flex flex-col gap-2">
@@ -122,30 +124,34 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
         <div className="flex flex-1 flex-wrap items-center gap-1">
           <div className="text-caption-sm-medium">{displayName}</div>
           <div className="text-caption-sm-regular text-tertiary">
-            commented{" "}
+            ha commentato {/* ATLANTE: in italiano */}
             <Tooltip
-              label={`${renderFormattedDate(comment.created_at)} at ${renderFormattedTime(comment.created_at)}`}
+              // ATLANTE: in italiano
+              label={`${renderFormattedDate(comment.created_at)} alle ${renderFormattedTime(comment.created_at)}`}
               side="bottom"
               layout="single"
               delay={200}
             >
               <span className="text-tertiary">
                 {calculateTimeAgo(comment.created_at)}
-                {comment.edited_at && " (edited)"}
+                {comment.edited_at && " (modificato)" /* ATLANTE: in italiano */}
               </span>
             </Tooltip>
           </div>
         </div>
         {!disabled && (
           <div className="flex shrink-0 items-center gap-1">
-            <EmojiReactionPicker
-              isOpen={isPickerOpen}
-              handleToggle={setIsPickerOpen}
-              onChange={handleEmojiSelect}
-              disabled={disabled}
-              label={<EmojiReactionButton onAddReaction={() => setIsPickerOpen(true)} />}
-              placement="bottom-start"
-            />
+            {/* ATLANTE: the reactions with emoji are hidden (screen 9) */}
+            {ATLANTE_SHOW_REACTIONS && (
+              <EmojiReactionPicker
+                isOpen={isPickerOpen}
+                handleToggle={setIsPickerOpen}
+                onChange={handleEmojiSelect}
+                disabled={disabled}
+                label={<EmojiReactionButton onAddReaction={() => setIsPickerOpen(true)} />}
+                placement="bottom-start"
+              />
+            )}
             {renderQuickActions ? renderQuickActions() : null}
           </div>
         )}

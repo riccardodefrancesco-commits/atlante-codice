@@ -3,7 +3,7 @@
     "workitems": {
       "step_zero": {
         "title": "Benvenuto nel tuo spazio di lavoro",
-        "description": "Per aiutarti a iniziare, abbiamo creato un Progetto Demo per te. Aggiungiamo la tua prima task."
+        "description": "Per aiutarti a iniziare, abbiamo creato un progetto Demo per te. Aggiungiamo la tua prima task."
       },
       "step_one": {
         "title": "Fai clic su \"+ Aggiungi task\"",
@@ -25,11 +25,11 @@
     "cycle": {
       "step_zero": {
         "title": "Fai progressi con i Cicli",
-        "description": "Premi Q per creare un Ciclo. Nominalo e imposta le date—solo un ciclo per progetto."
+        "description": "Premi Q per creare un Ciclo. Dagli un nome e scegli le date: un solo ciclo per progetto."
       },
       "step_one": {
         "title": "Crea un nuovo ciclo",
-        "description": "Premi Q per creare un Ciclo. Nominalo e imposta le date—solo un ciclo per progetto."
+        "description": "Premi Q per creare un Ciclo. Dagli un nome e scegli le date: un solo ciclo per progetto."
       },
       "step_two": {
         "title": "Fai clic su \"+\"",
@@ -37,7 +37,7 @@
       },
       "step_three": {
         "title": "Riepilogo del ciclo",
-        "description": "Traccia i progressi del ciclo, la produttività del team e le priorità—e indaga se qualcosa è in ritardo."
+        "description": "Segui l'avanzamento del ciclo, il lavoro del team e le urgenze, e scopri se qualcosa è in ritardo."
       },
       "step_four": {
         "title": "Trasferisci task",
@@ -46,16 +46,16 @@
     },
     "module": {
       "step_zero": {
-        "title": "Dividi il tuo progetto in Sezioni",
+        "title": "Dividi il tuo progetto in sezioni",
         "description": "Le sezioni sono progetti più piccoli e focalizzati che aiutano gli utenti a raggruppare e organizzare le task entro tempi specifici."
       },
       "step_one": {
-        "title": "Crea Sezione",
+        "title": "Crea sezione",
         "description": "Le sezioni sono progetti più piccoli e focalizzati che aiutano gli utenti a raggruppare e organizzare le task entro tempi specifici."
       },
       "step_two": {
         "title": "Fai clic su \"+\"",
-        "description": "Inizia facendo clic sul pulsante \"+\". Aggiungi task nuove o esistenti direttamente dalla pagina Sezione."
+        "description": "Inizia facendo clic sul pulsante \"+\". Aggiungi task nuove o esistenti direttamente dalla pagina sezione."
       },
       "step_three": {
         "title": "Stati della sezione",
@@ -68,8 +68,8 @@
     },
     "page": {
       "step_zero": {
-        "title": "Documenta con Pagine potenziate dall IA",
-        "description": "Le Pagine in Atlante ti consentono di acquisire, organizzare e collaborare su informazioni di progetto—senza strumenti esterni."
+        "title": "Documenta con pagine potenziate dall IA",
+        "description": "Le pagine di Atlante ti fanno raccogliere, ordinare e scrivere insieme le informazioni del progetto, senza programmi esterni."
       },
       "step_one": {
         "title": "Rendi la pagina Pubblica o Privata",
@@ -103,11 +103,11 @@
       },
       "step_two": {
         "title": "Accetta/rifiuta una richiesta in sospeso",
-        "description": "Accetta per modificare e spostare l task nel tuo progetto, o rifiutalo per contrassegnarlo come Annullato."
+        "description": "Accetta la task per modificarla e spostarla nel tuo progetto, oppure rifiutala per segnarla come Annullata."
       },
       "step_three": {
         "title": "Posponi per ora",
-        "description": "Una task può essere posticipato per rivederlo in un secondo momento. Verrà spostato in fondo all elenco delle richieste aperte."
+        "description": "Una task si può posticipare per rivederla più tardi: va in fondo all'elenco delle richieste aperte."
       }
     },
     "mcp_connectors": {
@@ -127,14 +127,14 @@
       },
       "step_zero": {
         "title": "Trova qualsiasi cosa istantaneamente",
-        "description": "Usa la ricerca universale per passare a attività, progetti, pagine e persone—senza lasciare il tuo flusso."
+        "description": "Usa la ricerca per passare a task, progetti, pagine e persone, senza lasciare quello che stai facendo."
       },
       "step_one": {
         "title": "Mantieni il controllo sugli aggiornamenti",
         "description": "La tua casella di posta mantiene tutte le menzioni, approvazioni e attività in un unico posto, così non perdi mai il lavoro importante."
       },
       "step_two": {
-        "title": "Personalizza la tua Navigazione",
+        "title": "Personalizza la tua navigazione",
         "description": "Personalizza ciò che vedi e come navighi nelle Preferenze."
       }
     },

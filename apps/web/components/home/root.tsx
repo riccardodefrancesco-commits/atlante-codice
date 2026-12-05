@@ -17,7 +17,8 @@ import { TourRoot } from "@/components/onboarding/tour/root";
 // local imports
 import { DashboardWidgets } from "./home-dashboard-widgets";
 import { UserGreetingsView } from "./user-greetings";
-import { AtlanteHomeTasks } from "@/atlante/components/phases/home-tasks"; // ATLANTE
+import { AtlanteHome } from "@/atlante/components/home/home"; // ATLANTE: Atlante part used below
+import { ATLANTE_SHOW_PLANE_GREETING } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { HomePeekOverviewsRoot } from "../issues/peek-overview/peek-overviews";
 
 export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
@@ -56,10 +57,11 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
       <>
         <HomePeekOverviewsRoot />
         <ContentWrapper className="mx-auto scrollbar-hide gap-6 bg-surface-1 px-page-x">
-          <div className="mx-auto w-full max-w-[800px]">
-            {currentUser && <UserGreetingsView user={currentUser} />}
-            {/* ATLANTE: tasks to assign and tasks without a responsible person (design system, table 14) */}
-            <AtlanteHomeTasks workspaceSlug={workspaceSlug?.toString() ?? ""} />
+          {/* ATLANTE: the Home by role (screen 2, compito 03, pezzo 2), 1120 px; Plane's greeting and the old
+              Atlante boxes (table 14) are in it. Plane's widgets follow, if someone switches them on. */}
+          <div className="mx-auto w-full max-w-[1120px]">
+            {ATLANTE_SHOW_PLANE_GREETING && currentUser && <UserGreetingsView user={currentUser} />}
+            <AtlanteHome workspaceSlug={workspaceSlug?.toString() ?? ""} />
             <DashboardWidgets />
           </div>
         </ContentWrapper>

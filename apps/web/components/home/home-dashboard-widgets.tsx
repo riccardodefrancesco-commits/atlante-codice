@@ -23,6 +23,7 @@ import { StickiesWidget } from "../stickies/widget";
 import { HomeLoader, NoProjectsEmptyState, RecentActivityWidget } from "./widgets";
 import { DashboardQuickLinks } from "./widgets/links";
 import { ManageWidgetsModal } from "./widgets/manage";
+import { ATLANTE_SHOW_PLANE_GREETING } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export const HOME_WIDGETS_LIST: {
   [key in THomeWidgetKeys]: {
@@ -41,6 +42,13 @@ export const HOME_WIDGETS_LIST: {
     fullWidth: false,
     title: "home.recents.title",
   },
+  // ATLANTE: the panels of the Home by role, switched on and off here; they are drawn by the Home itself.
+  atlante_ti_chiedono: { component: null, fullWidth: false, title: "atlante.home.panels.ti_chiedono" },
+  atlante_tuoi_progetti: { component: null, fullWidth: false, title: "atlante.home.panels.tuoi_progetti" },
+  atlante_da_assegnare: { component: null, fullWidth: false, title: "atlante.home.panels.da_assegnare" },
+  atlante_approvazioni: { component: null, fullWidth: false, title: "atlante.home.panels.approvazioni" },
+  atlante_stato_progetti: { component: null, fullWidth: false, title: "atlante.home.panels.stato_progetti" },
+  atlante_chi_libero: { component: null, fullWidth: false, title: "atlante.home.panels.chi_libero" },
   my_stickies: {
     component: StickiesWidget,
     fullWidth: false,
@@ -101,7 +109,7 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
             );
           })}
         </div>
-      ) : (
+      ) : ATLANTE_SHOW_PLANE_GREETING ? ( // ATLANTE: no picture "no widgets" under the Home of Atlante
         <div className="grid h-full w-full place-items-center">
           <SimpleEmptyState
             title={t("home.empty.widgets.title")}
@@ -109,7 +117,8 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
             assetPath={noWidgetsResolvedPath}
           />
         </div>
-      )}
+      ) : null}
+      {/* ATLANTE: nothing under the Home of Atlante */}
     </div>
   );
 });

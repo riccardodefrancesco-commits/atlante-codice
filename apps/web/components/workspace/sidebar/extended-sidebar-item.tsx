@@ -138,7 +138,7 @@ export const ExtendedSidebarItem = observer(function ExtendedSidebarItem(props: 
 
   const itemHref =
     item.key === "your_work"
-      ? `/${workspaceSlug.toString()}${item.href}${data?.id}`
+      ? `/${workspaceSlug.toString()}${item.href}${data?.id}/assigned/` // ATLANTE: Il tuo lavoro opens on Assegnate
       : `/${workspaceSlug.toString()}${item.href}`;
   const isActive = itemHref === pathname;
 

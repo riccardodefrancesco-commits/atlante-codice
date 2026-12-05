@@ -99,8 +99,10 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti ad aggiornare i tuoi dati. Riprova.",
       });
     }
   };
@@ -147,7 +149,11 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Plane." />
+      {/* ATLANTE: in Italian */}
+      <CommonOnboardingHeader
+        title="Crea il tuo profilo."
+        description="Così ti vedranno le altre persone in Atlante."
+      />
 
       {/* Profile Picture Section */}
       <Controller
@@ -207,11 +213,13 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             control={control}
             name="first_name"
             rules={{
-              required: "Name is required",
+              // ATLANTE: in Italian
+              required: "Il nome è obbligatorio",
               validate: validatePersonName,
               maxLength: {
                 value: 50,
-                message: "Name must be within 50 characters.",
+                // ATLANTE: in Italian
+                message: "Il nome può avere al massimo 50 caratteri.",
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -230,7 +238,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                     "border-danger-strong": errors.first_name,
                   }
                 )}
-                placeholder="Enter your full name"
+                // ATLANTE: in Italian
+                placeholder="Nome e cognome"
                 autoComplete="on"
               />
             )}
@@ -247,7 +256,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
         )}
       </div>
       {/* Continue Button */}
-      <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+      {/* ATLANTE: in Italian */}
+      <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continua" />
 
       {/* Marketing Consent */}
       {!instanceConfig?.is_self_managed && (

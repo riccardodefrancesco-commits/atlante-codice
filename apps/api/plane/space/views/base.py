@@ -26,7 +26,7 @@ from rest_framework.viewsets import ModelViewSet
 # Module imports
 from plane.db.models import DeployBoard
 from plane.utils.exception_logger import log_exception
-from plane.atlante.error_codes import message as error_message  # ATLANTE
+from plane.atlante.error_codes import message as error_message  # ATLANTE: error codes with Italian messages
 from plane.utils.paginator import BasePaginator
 from plane.authentication.session import BaseSessionAuthentication
 

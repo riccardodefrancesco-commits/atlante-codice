@@ -16,14 +16,14 @@ export const getRelationActivityContent = (activity: TIssueActivity | undefined)
         : `ha tolto il blocco sulla task `;
     case "blocked_by":
       return activity.old_value === ""
-        ? `ha segnato che questa task è bloccata da ` // ATLANTE
+        ? `ha segnato che questa task è bloccata da ` // ATLANTE: history in Italian
         : `ha tolto il blocco da parte della task `;
     case "duplicate":
       return activity.old_value === ""
-        ? `ha segnato questa task come doppione di ` // ATLANTE
+        ? `ha segnato questa task come doppione di ` // ATLANTE: history in Italian
         : `ha tolto questa task come doppione di `;
     case "relates_to":
-      return activity.old_value === "" ? `ha collegato questa task a ` : `ha tolto il collegamento con `; // ATLANTE
+      return activity.old_value === "" ? `ha collegato questa task a ` : `ha tolto il collegamento con `; // ATLANTE: history in Italian
   }
 
   return;

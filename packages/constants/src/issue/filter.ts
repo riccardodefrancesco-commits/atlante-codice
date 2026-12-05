@@ -187,7 +187,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
     ],
     layoutOptions: {
       spreadsheet: {
-        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES,
+        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES, // ATLANTE: without the hidden cycles
         display_filters: {
           order_by: [],
           type: ["active", "backlog"],
@@ -198,7 +198,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         },
       },
       list: {
-        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES,
+        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES, // ATLANTE: without the hidden cycles
         display_filters: {
           // ATLANTE: groups across projects (phases, not each project's states), ordering
           group_by: ["state_detail.group", "client", "project", "priority", "labels", "assignees", "created_by", null],
@@ -212,7 +212,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       },
       // ATLANTE: the agency board, columns by phase and rows by client
       kanban: {
-        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES,
+        display_properties: ATLANTE_PROPERTIES_WITHOUT_CYCLES, // ATLANTE: without the hidden cycles
         display_filters: {
           group_by: ["state_detail.group", "client", "project", "priority", "labels", "assignees", "created_by"],
           sub_group_by: [

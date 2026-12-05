@@ -183,7 +183,7 @@ export function ResizableSidebar({
           "z-20 h-full border-r border-subtle bg-surface-1",
           !isResizing && "transition-all duration-300 ease-in-out",
           isCollapsed ? "w-0 translate-x-[-100%] opacity-0" : "translate-x-0 opacity-100",
-          isMobile && "absolute",
+          isMobile ? "absolute" : "max-md:absolute", // ATLANTE: above the page in a narrow window too (#80)
           className
         )}
         style={{
@@ -192,7 +192,7 @@ export function ResizableSidebar({
           maxWidth: `${isCollapsed ? 0 : width}px`,
         }}
         role="complementary"
-        aria-label="Main sidebar"
+        aria-label="Menu a sinistra" /* ATLANTE: in italiano */
         data-prevent-outside-click={isMobile}
       >
         <aside
@@ -215,7 +215,7 @@ export function ResizableSidebar({
             onDoubleClick={() => toggleCollapsed()}
             onMouseDown={(e) => startResizing(e)}
             role="separator"
-            aria-label="Resize sidebar"
+            aria-label="Cambia la larghezza del menu" /* ATLANTE: in italiano */
           />
         </aside>
       </div>
@@ -257,7 +257,7 @@ export function ResizableSidebar({
             onDoubleClick={() => toggleCollapsed()}
             onMouseDown={(e) => startResizing(e)}
             role="separator"
-            aria-label="Resize sidebar"
+            aria-label="Cambia la larghezza del menu" /* ATLANTE: in italiano */
           />
         </aside>
       </div>

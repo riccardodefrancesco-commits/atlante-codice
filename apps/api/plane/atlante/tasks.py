@@ -6,7 +6,7 @@
 
 from celery import shared_task
 
-from plane.atlante import approvals
+from plane.atlante import approvals, rules
 from plane.atlante.monthly_reports import create_monthly_reports
 
 
@@ -20,3 +20,9 @@ def monthly_reports():
 def client_approvals():
     """Every morning: the reminder day and, from the sixteenth day, silent consent to confirm or a late yes."""
     return approvals.daily()
+
+
+@shared_task
+def automatic_rules():
+    """Every morning: the automatic rules valid for many projects together (assaggio C)."""
+    return len(rules.daily())

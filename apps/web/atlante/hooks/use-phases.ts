@@ -9,7 +9,7 @@ import useSWR from "swr";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useUserPermissions } from "@/hooks/store/user";
 import { StoreContext } from "@/lib/store-context";
-import { refreshAfterPhaseChange, taskChoicesKey } from "@/atlante/store/phase-refresh";
+import { refreshAfterPhaseChange, refreshBoard, sheetKey, taskChoicesKey } from "@/atlante/store/phase-refresh";
 import { AtlantePhasesService } from "@/atlante/services/phases.service";
 
 export const atlantePhasesService = new AtlantePhasesService();
@@ -44,9 +44,24 @@ export const useAtlanteTaskChoices = (workspaceSlug: string, projectId: string, 
   );
 };
 
+/** The sheet of a task (screen 9): "Passa a", the sections remembered for this person, the @ mention. */
+export const useAtlanteSheet = (workspaceSlug: string, projectId: string, issueId: string) => {
+  const canSee = useAtlanteCanSeePhases(workspaceSlug, projectId);
+  return useSWR(canSee && workspaceSlug && projectId && issueId ? sheetKey(issueId) : null, () =>
+    atlantePhasesService.getSheet(workspaceSlug, projectId, issueId)
+  );
+};
+
 /** Reads back executors and deadline after a change the phase rule may follow. */
 export const useAtlanteRefreshTask = () => {
   const context = useContext(StoreContext);
   return (workspaceSlug: string, projectId: string, issueId: string) =>
     context ? refreshAfterPhaseChange(context.issue, workspaceSlug, projectId, issueId) : undefined;
+};
+
+/** The board of the project and the Sfera read again: what the server adds to the cards is there at once. */
+export const useAtlanteRefreshBoard = () => {
+  const context = useContext(StoreContext);
+  return (workspaceSlug: string, projectId: string) =>
+    context ? refreshBoard(context.issue, workspaceSlug, projectId) : undefined;
 };

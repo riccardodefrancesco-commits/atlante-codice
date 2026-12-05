@@ -8,6 +8,7 @@ import { orderBy } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 import { AtlanteClientService } from "@/atlante/services/client.service";
+import { AtlanteProjectService } from "@/atlante/services/project.service";
 import type { TAtlanteClient, TAtlanteClientFormData } from "@/atlante/types";
 
 export interface IAtlanteClientStore {
@@ -20,6 +21,9 @@ export interface IAtlanteClientStore {
   getProjectClientId: (projectId: string | null | undefined) => string | undefined;
   getClientProjectIds: (clientId: string) => string[];
   fetchClients: (workspaceSlug: string) => Promise<void>;
+  /** For a guest, who does not see the list of the clients: only the clients of their projects, from the list of
+   * projects, for the squares of the menu and the labels (prova del pezzo 6). */
+  fetchClientsOfMyProjects: (workspaceSlug: string) => Promise<void>;
   createClient: (workspaceSlug: string, data: Partial<TAtlanteClientFormData>) => Promise<TAtlanteClient>;
   updateClient: (
     workspaceSlug: string,
@@ -29,6 +33,8 @@ export interface IAtlanteClientStore {
   archiveClient: (workspaceSlug: string, clientId: string) => Promise<void>;
   restoreClient: (workspaceSlug: string, clientId: string) => Promise<void>;
   setProjectClient: (workspaceSlug: string, projectId: string, clientId: string | null) => Promise<void>;
+  /** The logo and the symbol in use, after a change (pezzo 6). */
+  setClientImages: (clientId: string, images: NonNullable<TAtlanteClient["images"]>) => void;
   reset: () => void;
 }
 
@@ -41,8 +47,12 @@ export class AtlanteClientStore implements IAtlanteClientStore {
   projectClientMap: Record<string, string> = {};
   fetchedWorkspaceSlug: string | null = null;
   clientService: AtlanteClientService;
+  projectService: AtlanteProjectService;
 
-  constructor(clientService: AtlanteClientService = new AtlanteClientService()) {
+  constructor(
+    clientService: AtlanteClientService = new AtlanteClientService(),
+    projectService: AtlanteProjectService = new AtlanteProjectService()
+  ) {
     makeObservable(this, {
       clientMap: observable,
       projectClientMap: observable,
@@ -50,14 +60,17 @@ export class AtlanteClientStore implements IAtlanteClientStore {
       activeClients: computed,
       archivedClients: computed,
       fetchClients: action,
+      fetchClientsOfMyProjects: action,
       createClient: action,
       updateClient: action,
       archiveClient: action,
       restoreClient: action,
       setProjectClient: action,
+      setClientImages: action,
       reset: action,
     });
     this.clientService = clientService;
+    this.projectService = projectService;
   }
 
   /** Clients not archived, by name: the ones offered as choices. */
@@ -95,6 +108,33 @@ export class AtlanteClientStore implements IAtlanteClientStore {
     });
   };
 
+  fetchClientsOfMyProjects = async (workspaceSlug: string) => {
+    const rows = await this.projectService.getProjectsList(workspaceSlug);
+    runInAction(() => {
+      const clients: Record<string, TAtlanteClient> = {};
+      const links: Record<string, string> = {};
+      for (const { id, client } of rows) {
+        if (!client) continue;
+        // Only what the squares and the labels need: the guest gets nothing else of the client.
+        clients[client.id] = {
+          ...client,
+          internal_contact: null,
+          email: "",
+          website: "",
+          internal_notes: "",
+          included_revisions: 0,
+          archived_at: null,
+          created_at: "",
+          updated_at: "",
+        };
+        links[id] = client.id;
+      }
+      this.clientMap = clients;
+      this.projectClientMap = links;
+      this.fetchedWorkspaceSlug = workspaceSlug;
+    });
+  };
+
   createClient = async (workspaceSlug: string, data: Partial<TAtlanteClientFormData>) => {
     const created = await this.clientService.createClient(workspaceSlug, data);
     const client = { project_count: 0, open_issues: 0, overdue_issues: 0, ...created };
@@ -102,6 +142,11 @@ export class AtlanteClientStore implements IAtlanteClientStore {
       this.clientMap[client.id] = client;
     });
     return client;
+  };
+
+  setClientImages = (clientId: string, images: NonNullable<TAtlanteClient["images"]>) => {
+    const client = this.clientMap[clientId];
+    if (client) this.clientMap[clientId] = { ...client, images };
   };
 
   /** The server answers without the numbers (projects, open items): the ones in memory stay. */

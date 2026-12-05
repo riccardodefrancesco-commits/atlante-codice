@@ -85,7 +85,7 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
           variant="secondary"
           size="sm"
           stretch="auto"
-          label={filter.clearFilterOptions?.label ?? "Clear all"}
+          label={filter.clearFilterOptions?.label ?? "Pulisci tutto"} // ATLANTE: in Italian (was "Clear all")
           onClick={filter.clearFilters}
         />
       </ElementTransition>
@@ -94,7 +94,7 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
           variant="secondary"
           size="sm"
           stretch="auto"
-          label={filter.saveViewOptions?.label ?? "Save view"}
+          label={filter.saveViewOptions?.label ?? "Salva la vista"} // ATLANTE: in Italian (was "Save view")
           onClick={filter.saveView}
         />
       </ElementTransition>
@@ -103,7 +103,7 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
           variant="secondary"
           size="sm"
           stretch="auto"
-          label={isUpdating ? "Confirming" : (filter.updateViewOptions?.label ?? "Update view")}
+          label={isUpdating ? "Conferma in corso" : (filter.updateViewOptions?.label ?? "Aggiorna la vista")} // ATLANTE: in Italian
           onClick={handleUpdate}
           loading={isUpdating}
           disabled={isUpdating}

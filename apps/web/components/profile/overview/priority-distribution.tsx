@@ -12,7 +12,7 @@ import type { IUserProfileData } from "@plane/types";
 import { Card } from "@plane/blocks/card";
 import { Loader } from "@plane/blocks/skeleton";
 import { capitalizeFirstLetter } from "@plane/utils";
-import { ISSUE_PRIORITIES } from "@plane/constants"; // ATLANTE
+import { ISSUE_PRIORITIES } from "@plane/constants"; // ATLANTE: urgency names in Italian
 
 type Props = {
   userProfile: IUserProfileData | undefined;

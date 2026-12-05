@@ -34,6 +34,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   activeVersionDescription: string | undefined;
@@ -81,7 +82,7 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
     setToast({
       type: "success",
       title: t("toast.success"),
-      message: "Markdown copied to clipboard.",
+      message: "Il testo in Markdown è negli appunti.", // ATLANTE: in italiano
     });
   }, [t]);
 
@@ -107,8 +108,8 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
                 {t("description_versions.edited_by")}
                 <span className="flex-shrink-0">
                   <Avatar
-                    alt={versionCreator?.display_name}
-                    fallback={versionCreator?.display_name?.[0]?.toUpperCase()}
+                    alt={avatarName(versionCreator)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                    fallback={personInitial(avatarName(versionCreator))} // ATLANTE: one initial
                     size="2xs"
                     src={getFileURL(versionCreator?.avatar_url ?? "")}
                   />

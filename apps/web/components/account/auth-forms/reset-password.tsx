@@ -100,7 +100,8 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Reset password" description="Create a new password." />
+      {/* ATLANTE: in Italian */}
+      <AuthFormHeader title="Reimposta la password" description="Crea una nuova password." />
 
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
         <Banner

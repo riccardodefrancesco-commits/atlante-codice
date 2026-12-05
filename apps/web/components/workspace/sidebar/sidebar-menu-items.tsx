@@ -75,6 +75,11 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
     // Sort personal items by sort_order
     personalItems.sort((a, b) => a.sort_order - b.sort_order);
 
+    // ATLANTE: Notifiche always there, under Il tuo lavoro, with the number of the unread ones (pezzo 5)
+    const inbox = WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["inbox"];
+    const yourWork = personalItems.findIndex((item) => item.key === "your_work");
+    if (inbox) personalItems.splice(yourWork + 1, 0, { ...inbox, sort_order: 0 });
+
     // Merge static items with sorted personal items
     return [...items, ...personalItems];
   }, [personalPreferences]);
@@ -124,14 +129,13 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
               className="flex flex-grow items-center gap-1.5 text-13 font-medium text-tertiary"
               id="extended-sidebar-toggle"
               aria-label={t(
-                isExtendedSidebarOpened
-                  ? "aria_labels.app_sidebar.close_extended_sidebar"
-                  : "aria_labels.app_sidebar.open_extended_sidebar"
+                // ATLANTE: la chiave di Plane non esiste, in italiano
+                isExtendedSidebarOpened ? "atlante.plane.hide_menu_label" : "atlante.plane.more_menu_label"
               )}
             >
               <MoreHorizontalOutline className="size-4 flex-shrink-0" />
               <span>{isExtendedSidebarOpened ? t("atlante.plane.hide") : t("atlante.plane.more")}</span>
-              {/* ATLANTE */}
+              {/* ATLANTE: texts in Italian */}
             </button>
           </SidebarNavItem>
         </div>

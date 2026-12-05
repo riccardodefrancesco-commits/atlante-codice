@@ -16,6 +16,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
+from plane.atlante.timezones import in_italian  # ATLANTE: the time zones in Italian
+
 
 class TimezoneEndpoint(APIView):
     permission_classes = [AllowAny]
@@ -206,5 +208,7 @@ class TimezoneEndpoint(APIView):
         # Remove offset from final output
         for tz in timezone_list:
             del tz["offset"]
+
+        timezone_list = in_italian(timezone_list)  # ATLANTE: the names in Italian, and Rome
 
         return Response({"timezones": timezone_list}, status=status.HTTP_200_OK)

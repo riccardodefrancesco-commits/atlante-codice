@@ -92,6 +92,11 @@ function memberAvatarAlt(member: MemberOption): string {
   return getAvatarName(member.name || member.display_name);
 }
 
+/** ATLANTE: one initial on the photo ("V"), as in the designs; the color still comes from the full name. */
+function memberInitial(member: MemberOption): string | undefined {
+  return memberAvatarAlt(member).charAt(0).toUpperCase() || undefined;
+}
+
 type MemberSelectCommonProps = {
   /** Paginated fetcher, bound by the client to the members-lite service (cursor + optional server search). */
   getValues: (params: SelectPaginationParams) => Promise<TPaginatedResponse<MemberOption[]>>;
@@ -240,7 +245,12 @@ export function MemberSelect(props: MemberSelectProps) {
         </span>
       ) : (
         <span className={OPTION_ICON_SLOT_CLASSNAME}>
-          <Avatar alt={memberAvatarAlt(member)} src={member.avatar_url ?? ""} size="xs" />
+          <Avatar
+            alt={memberAvatarAlt(member)}
+            fallback={memberInitial(member)} // ATLANTE: one initial
+            src={member.avatar_url ?? ""}
+            size="xs"
+          />
         </span>
       ),
     // Suspended members cannot be newly picked; an already-selected one stays toggleable so it can be removed.
@@ -249,7 +259,12 @@ export function MemberSelect(props: MemberSelectProps) {
       member.suspended ? <Badge variant="neutral" size="xs" label={suspendedLabel} /> : undefined,
     renderChip: (member: MemberOption) => (
       <>
-        <Avatar alt={memberAvatarAlt(member)} src={member.avatar_url ?? ""} size="2xs" />
+        <Avatar
+          alt={memberAvatarAlt(member)}
+          fallback={memberInitial(member)} // ATLANTE: one initial
+          src={member.avatar_url ?? ""}
+          size="2xs"
+        />
         <span className="min-w-0 truncate">{member.display_name}</span>
       </>
     ),
@@ -279,7 +294,12 @@ export function MemberSelect(props: MemberSelectProps) {
                   instead of a "+1" chip when `total` is exactly `max + 1`; `total` covers the rest. */}
               <AvatarGroup size={avatarSize} max={MAX_TRIGGER_AVATARS} total={members.length}>
                 {members.slice(0, MAX_TRIGGER_AVATARS + 1).map((member) => (
-                  <Avatar key={member.id} alt={memberAvatarAlt(member)} src={member.avatar_url ?? ""} />
+                  <Avatar
+                    key={member.id}
+                    alt={memberAvatarAlt(member)}
+                    fallback={memberInitial(member)} // ATLANTE: one initial
+                    src={member.avatar_url ?? ""}
+                  />
                 ))}
               </AvatarGroup>
             </span>

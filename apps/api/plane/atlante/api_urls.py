@@ -14,6 +14,8 @@ from plane.atlante.phase_views import (
     PublicProjectRolesEndpoint,
     PublicProjectTemplateEndpoint,
     PublicTaskApprovalEndpoint,
+    PublicTaskMaterialsEndpoint,
+    PublicTaskReviewsEndpoint,
     PublicTaskChoicesEndpoint,
 )
 from plane.atlante.views import (
@@ -28,7 +30,9 @@ from plane.atlante.views import (
 urlpatterns = [
     path("workspaces/<str:slug>/da-assegnare/", PublicHomeTasksEndpoint.as_view(), name="atlante-public-home-tasks"),
     path("workspaces/<str:slug>/clients/", PublicClientEndpoint.as_view(), name="atlante-public-clients"),
-    path("workspaces/<str:slug>/clients/<uuid:pk>/", PublicClientDetailEndpoint.as_view(), name="atlante-public-client"),
+    path(
+        "workspaces/<str:slug>/clients/<uuid:pk>/", PublicClientDetailEndpoint.as_view(), name="atlante-public-client"
+    ),
     path(
         "workspaces/<str:slug>/clients/<uuid:pk>/archive/",
         PublicClientArchiveEndpoint.as_view(),
@@ -68,5 +72,15 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/approvazione/",
         PublicTaskApprovalEndpoint.as_view(),
         name="atlante-public-task-approval",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/materiali/",
+        PublicTaskMaterialsEndpoint.as_view(),
+        name="atlante-public-task-materials",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/revisioni/",
+        PublicTaskReviewsEndpoint.as_view(),
+        name="atlante-public-task-reviews",
     ),
 ]

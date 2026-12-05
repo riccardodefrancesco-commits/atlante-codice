@@ -17,6 +17,7 @@ import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
+import { personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type MemberSelectWebCommonProps = {
   /** value-agnostic e2e selector — forwarded to the block's trigger as data-testid */
@@ -28,6 +29,9 @@ type MemberSelectWebCommonProps = {
    * client-filtered by the search box.
    */
   memberIds?: string[];
+  /** ATLANTE: offer `memberIds` in the order given, without moving the current user first (the Editor of a task:
+   * the project's editors first, then the others; Rick, 16 November 2026). */
+  atlanteKeepOrder?: boolean;
   /** Ids to hide from the options even though they're in scope (e.g. members picked in sibling rows). */
   excludeIds?: string[];
   variant: MemberSelectVariant;
@@ -66,6 +70,7 @@ export type MemberSelectWebProps = MemberSelectWebCommonProps &
  */
 export const MemberSelect = observer(function MemberSelect(props: MemberSelectWebProps) {
   const {
+    atlanteKeepOrder, // ATLANTE: keep the order chosen by Atlante
     projectId,
     memberIds,
     excludeIds,
@@ -109,11 +114,11 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
   const toOption = useCallback(
     (id: string): MemberOption => {
       const member = getUserDetails(id);
-      const name = member?.display_name ?? "";
+      const name = personName(member); // ATLANTE: the name ("Alessandra Prova"), not the lowercase display name
       return {
         id,
         display_name: id === currentUser?.id ? `${name} (${youLabel})` : name,
-        name,
+        name, // ATLANTE: the full name gives the color of the photo, the same everywhere (second test of the pezzo 5)
         avatar_url: getFileURL(member?.avatar_url ?? ""),
         suspended: !!slug && isUserSuspended(id, slug),
       };
@@ -136,13 +141,15 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
         const searchText = `${member.display_name} ${member.first_name} ${member.last_name}`.toLowerCase();
         if (query && !searchText.includes(query)) continue;
         // Legacy CE ordering: the current user leads the roster (the block then pins the selected ones).
-        if (id === currentUser?.id) results.unshift(toOption(id));
+        if (id === currentUser?.id && !atlanteKeepOrder)
+          results.unshift(toOption(id)); // ATLANTE: unless the order is given
         else results.push(toOption(id));
       }
       return { results, next_page_results: false };
     },
     [
       memberIds,
+      atlanteKeepOrder, // ATLANTE: keep the order chosen by Atlante
       projectId,
       slug,
       workspaceMemberIds,
@@ -169,6 +176,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
         showLabel={showLabel}
         disabled={disabled}
         placeholder={placeholder}
+        searchPlaceholder={t("atlante.people.search")} // ATLANTE: in Italian, not "Search members..."
         onClose={onClose}
         className={className}
         tooltip={resolvedTooltip}
@@ -190,6 +198,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
       clearLabel={clearLabel}
       disabled={disabled}
       placeholder={placeholder}
+      searchPlaceholder={t("atlante.people.search")} // ATLANTE: in Italian, not "Search members..."
       onClose={onClose}
       className={className}
       tooltip={resolvedTooltip}

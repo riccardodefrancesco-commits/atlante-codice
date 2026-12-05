@@ -62,8 +62,8 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
           .catch(() => {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "File could not be attached. Try uploading again.",
+              title: "Errore", // ATLANTE: in italiano
+              message: "Il file non è stato allegato. Riprova a caricarlo.", // ATLANTE: in italiano
             });
           })
           .finally(() => {
@@ -76,11 +76,11 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
 
       setToast({
         type: "error",
-        title: "Error!",
+        title: "Errore", // ATLANTE: in italiano
         message:
           totalAttachedFiles > 1
-            ? "Only one file can be uploaded at a time."
-            : `File must be of ${maxFileSize / 1024 / 1024}MB or less in size.`,
+            ? "Si carica un file alla volta." // ATLANTE: in italiano
+            : `Il file deve essere al massimo di ${maxFileSize / 1024 / 1024} MB.`, // ATLANTE: in italiano
       });
       return;
     },

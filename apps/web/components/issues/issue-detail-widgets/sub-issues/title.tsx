@@ -45,7 +45,7 @@ export const SubIssuesCollapsibleTitle = observer(function SubIssuesCollapsibleT
           value={percentage}
           size="md"
           variant={percentage === 100 ? "success" : "brand"}
-          aria-label={t("atlante.plane.sub_task_progress")} /* ATLANTE */
+          aria-label={t("atlante.plane.sub_task_progress")} /* ATLANTE: label in Italian */
         />
         <span>
           {completedCount}/{totalCount} {t("common.done")}

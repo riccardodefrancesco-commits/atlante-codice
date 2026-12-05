@@ -55,9 +55,9 @@ export function WorkspaceActiveLayout(props: TWorkspaceLayoutProps) {
           issuesLoading={issuesLoading}
         />
       );
-    case EIssueLayoutTypes.LIST: // ATLANTE
+    case EIssueLayoutTypes.LIST: // ATLANTE: Atlante layouts of All tasks
       return <AtlanteWorkspaceListLayout />;
-    case EIssueLayoutTypes.KANBAN: // ATLANTE
+    case EIssueLayoutTypes.KANBAN: // ATLANTE: Atlante layouts of All tasks
       return <AtlanteWorkspaceKanBanLayout />;
     default:
       return <></>;

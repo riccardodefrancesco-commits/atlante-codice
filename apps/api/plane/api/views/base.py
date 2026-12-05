@@ -25,7 +25,7 @@ from rest_framework.generics import GenericAPIView
 from plane.api.middleware.api_authentication import APIKeyAuthentication
 from plane.api.rate_limit import ApiKeyRateThrottle
 from plane.utils.exception_logger import log_exception
-from plane.atlante.error_codes import message as error_message  # ATLANTE
+from plane.atlante.error_codes import message as error_message  # ATLANTE: error codes with Italian messages
 from plane.utils.paginator import BasePaginator
 from plane.utils.core.mixins import ReadReplicaControlMixin
 

@@ -28,13 +28,13 @@ export const IssueInboxActivity = observer(function IssueInboxActivity(props: TI
       case "-1":
         return "ha rifiutato questa task tra le richieste in arrivo."; // ATLANTE: in italiano
       case "0":
-        return "ha rimandato questa task."; // ATLANTE
+        return "ha rimandato questa task."; // ATLANTE: history in Italian
       case "1":
-        return "ha accettato questa task tra le richieste in arrivo."; // ATLANTE
+        return "ha accettato questa task tra le richieste in arrivo."; // ATLANTE: history in Italian
       case "2":
-        return "ha rifiutato questa task tra le richieste in arrivo, segnandola come doppione."; // ATLANTE
+        return "ha rifiutato questa task tra le richieste in arrivo, segnandola come doppione."; // ATLANTE: history in Italian
       default:
-        return "ha aggiornato lo stato della richiesta in arrivo."; // ATLANTE
+        return "ha aggiornato lo stato della richiesta in arrivo."; // ATLANTE: history in Italian
     }
   };
 

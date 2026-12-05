@@ -271,6 +271,14 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname === url,
   },
+  // ATLANTE: the Sfera di cristallo (compito 03, pezzo 4), only for admins and project managers (Atlante checks it)
+  sfera: {
+    key: "sfera",
+    labelTranslationKey: "atlante.sfera.title",
+    href: `/sfera/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.startsWith(url),
+  },
   // ATLANTE: Clients, always visible to the team (never to guests)
   clients: {
     key: "clients",
@@ -286,6 +294,7 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarN
 ];
 
 export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["sfera"], // ATLANTE: above Projects
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["clients"], // ATLANTE: under Projects
 ];

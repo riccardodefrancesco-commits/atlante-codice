@@ -6,7 +6,6 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
-import { useRouter } from "next/navigation";
 import { LogOutOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -18,17 +17,18 @@ import { setToast } from "@plane/blocks/toast";
 import { getFileURL } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
+import { ensureTrailingSlash } from "@/app/compat/next/helper";
 import { AppSidebarItem } from "@/components/sidebar/sidebar-item";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useUser } from "@/hooks/store/user";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
+import { ATLANTE_SHOW_ACCOUNT_MENU_PREFERENCES } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export const UserMenuRoot = observer(function UserMenuRoot() {
   // states
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  // router
-  const router = useRouter();
   // store hooks
   const { toggleAnySidebarDropdown } = useAppTheme();
   const { data: currentUser } = useUser();
@@ -71,8 +71,8 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
               <AppSidebarItem.Icon
                 icon={
                   <Avatar
-                    alt={currentUser?.display_name}
-                    fallback={currentUser?.display_name?.[0]?.toUpperCase()}
+                    alt={avatarName(currentUser)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                    fallback={personInitial(avatarName(currentUser))} // ATLANTE: one initial
                     src={getFileURL(currentUser?.avatar_url ?? "")}
                     size="xs"
                   />
@@ -96,8 +96,8 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                 <div className="flex flex-col items-center gap-y-2">
                   <div>
                     <Avatar
-                      alt={currentUser?.display_name}
-                      fallback={currentUser?.display_name?.[0]?.toUpperCase()}
+                      alt={avatarName(currentUser)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                      fallback={personInitial(avatarName(currentUser))} // ATLANTE: one initial
                       src={getFileURL(currentUser?.avatar_url ?? "")}
                       size="xl"
                     />
@@ -122,7 +122,10 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                   })
                 }
               />
+              {/* ATLANTE: "Preferenze" hidden (it opened the same window as Impostazioni on another tab; Rick, 31 October) */}
               <MenuItem
+                hidden={!ATLANTE_SHOW_ACCOUNT_MENU_PREFERENCES} // ATLANTE: see above
+                disabled={!ATLANTE_SHOW_ACCOUNT_MENU_PREFERENCES} // ATLANTE: the arrows of the keyboard skip it
                 icon={<Icon icon={SettingsOutline} />}
                 label={t("preferences")}
                 onClick={() =>
@@ -136,7 +139,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
             <div>
               <MenuItem icon={<Icon icon={LogOutOutline} />} label={t("sign_out")} onClick={handleSignOut} />
               {isUserInstanceAdmin && (
-                <MenuItem variant="accent" label={t("enter_god_mode")} onClick={() => router.push(GOD_MODE_URL)} />
+                <MenuItem
+                  variant="accent"
+                  label={t("enter_god_mode")}
+                  // God mode is the admin app, usually on another origin, which router navigation refuses to leave for.
+                  onClick={() => window.location.assign(ensureTrailingSlash(GOD_MODE_URL))}
+                />
               )}
             </div>
           </div>

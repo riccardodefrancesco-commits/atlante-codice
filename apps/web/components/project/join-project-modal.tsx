@@ -68,24 +68,25 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Join Project?</DialogTitle>
+              <DialogTitle>Entri nel progetto?</DialogTitle> {/* ATLANTE: in Italian */}
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p>
-              Are you sure you want to join the project{" "}
-              <span className="font-semibold break-words">{project?.name}</span>? Please click the &apos;Join
-              Project&apos; button below to continue.
+              {/* ATLANTE: in Italian */}
+              Vuoi entrare nel progetto <span className="font-semibold break-words">{project?.name}</span>? Premi
+              &laquo;Entra&raquo; qui sotto per continuare.
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="Annulla" onClick={handleClose} />
+          {/* ATLANTE: button in Italian */}
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isJoiningLoading ? "Joining..." : "Join Project"}
+            label={isJoiningLoading ? "Entro…" : "Entra"} // ATLANTE: in Italian
             onClick={handleJoin}
             loading={isJoiningLoading}
           />

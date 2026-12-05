@@ -136,10 +136,11 @@ def test_the_video_goes_through_its_phases(team, video):
     assert issue.target_date == add_working_days(today(), 3)
 
     issue = move(member, video, issue, "revisione_interna")
-    assert executors(issue) == {video.giulia.id, video.rick.id}
+    # Who corrects is the executor (Rick, 28 October); Giulia and Rick, the reviewers, look at it.
+    assert executors(issue) == {video.edoardo.id}
     assert issue.target_date == add_working_days(today(), 2)
 
-    # Changes asked: back to "In montaggio" with the same urgency.
+    # Moved back by hand: "In montaggio" with the same urgency.
     issue = move(member, video, issue, "montaggio")
     assert executors(issue) == {video.edoardo.id}
     assert issue.target_date == add_working_days(today(), 3)
@@ -240,7 +241,9 @@ def test_without_reviewers_the_responsible_person_reviews(team, video):
     member = logged_in(team.membro)
     issue, _ = create(member, video)
     issue = move(member, video, issue, "revisione_interna")
-    assert executors(issue) == {video.davide.id}
+    reviews = member.get(f"{video.atlante}/issues/{issue.id}/revisioni/").data["reviews"]
+    assert [reviewer["name"] for reviewer in reviews["blocks"][0]["reviewers"]] == ["Davide"]
+    assert executors(issue) == {video.giulia.id}  # who wrote the script corrects it
     assert issue.target_date == add_working_days(today(), 2)
 
 

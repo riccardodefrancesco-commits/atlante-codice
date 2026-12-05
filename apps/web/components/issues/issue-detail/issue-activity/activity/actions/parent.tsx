@@ -38,6 +38,7 @@ export const IssueParentActivity = observer(function IssueParentActivity(props: 
           <span className="font-medium text-primary">{activity.old_value}</span>
         )}
         {showIssue && (activity.new_value ? ` per ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

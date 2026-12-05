@@ -6,6 +6,7 @@
 
 import type { IGroupByColumn, TGetColumns } from "@plane/types";
 import { store } from "@/lib/store-context";
+import { atlanteText } from "@/atlante/text";
 
 /** The groups (columns, rows) when the board, list or table is grouped by client.
  *
@@ -26,7 +27,7 @@ export const getAtlanteClientColumns = ({ projectId, isWorkspaceLevel }: TGetCol
   }));
   columns.push({
     id: "None",
-    name: "Senza cliente",
+    name: atlanteText("atlante.client.none"),
     icon: <span className="h-[12px] w-[12px] rounded-full border border-dashed border-strong" />,
     payload: {},
   });

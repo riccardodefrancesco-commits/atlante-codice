@@ -46,7 +46,7 @@ export const IssueCycleActivity = observer(function IssueCycleActivity(props: TI
           </>
         ) : activity.verb === "updated" ? (
           <>
-            <span>ha impostato il ciclo a </span>
+            <span>{/* ATLANTE: history in Italian */}ha impostato il ciclo a </span>
             <a
               href={`/${activity.workspace_detail?.slug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
               target="_blank"
@@ -58,7 +58,7 @@ export const IssueCycleActivity = observer(function IssueCycleActivity(props: TI
           </>
         ) : (
           <>
-            <span>ha tolto la task dal ciclo </span>
+            <span>{/* ATLANTE: history in Italian */}ha tolto la task dal ciclo </span>
             <a
               href={`/${activity.workspace_detail?.slug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
               target="_blank"

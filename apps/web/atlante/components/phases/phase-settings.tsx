@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
@@ -14,9 +14,13 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { SettingsHeading } from "@/components/settings/heading";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserPermissions } from "@/hooks/store/user";
+import { ACCOUNT_SETTINGS_ANCHOR } from "@/atlante/home";
 import { atlantePhasesService, useAtlanteProjectTemplate } from "@/atlante/hooks/use-phases";
 
 type Props = { workspaceSlug: string; projectId: string };
+
+// The responsible person of the tasks (RESPONSIBLE_ROLE in apps/api/plane/atlante/project_templates.py).
+const ACCOUNT_ROLE = "account";
 
 const errorMessage = (error: unknown) => (error as { error?: string } | undefined)?.error ?? "";
 
@@ -29,10 +33,18 @@ export const AtlantePhaseSettings = observer(function AtlantePhaseSettings({ wor
   const { data, mutate } = useAtlanteProjectTemplate(workspaceSlug, projectId);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
+  // "Scegli l'Account" of the Home arrives here: the roles are far down the page, and they come after the data.
+  const rolesRef = useRef<HTMLDivElement>(null);
+  const ready = !!data;
+  useEffect(() => {
+    if (ready && window.location.hash === `#${ACCOUNT_SETTINGS_ANCHOR}`)
+      rolesRef.current?.scrollIntoView({ block: "start" });
+  }, [ready]);
 
   if (!data) return null;
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
   const current = data.templates.find((template) => template.key === data.template);
+  const withoutAccount = data.roles.some((role) => role.key === ACCOUNT_ROLE && role.member_ids.length === 0);
 
   const apply = async (key: string) => {
     setApplying(true);
@@ -124,9 +136,19 @@ export const AtlantePhaseSettings = observer(function AtlantePhaseSettings({ wor
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
+      <div className="flex scroll-mt-6 flex-col gap-2" id={ACCOUNT_SETTINGS_ANCHOR} ref={rolesRef}>
         <h5 className="text-body-sm-medium text-primary">{t("atlante.phases.roles_heading")}</h5>
         <p className="text-body-xs-regular text-tertiary">{t("atlante.phases.roles_description")}</p>
+        {/* A project made before the Account was obligatory (decision of 28 October): the settings say so. */}
+        {withoutAccount && (
+          <p
+            className="rounded-lg bg-warning-subtle px-4 py-3 text-body-xs-medium text-warning-primary"
+            role="alert"
+            data-atlante="account-missing-settings"
+          >
+            {t("atlante.project.account_settings_missing")}
+          </p>
+        )}
         <div className="divide-y divide-subtle-1 rounded-lg border border-subtle">
           {data.roles.map((role) => (
             <div

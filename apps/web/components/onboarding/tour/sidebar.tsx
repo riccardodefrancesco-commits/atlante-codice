@@ -17,27 +17,32 @@ const sidebarOptions: {
 }[] = [
   {
     key: "work-items",
-    label: "Work items",
+    // ATLANTE: in Italian
+    label: "Task",
     Icon: WorkItemsOutline,
   },
   {
     key: "cycles",
-    label: "Cycles",
+    // ATLANTE: in Italian
+    label: "Cicli",
     Icon: CyclesOutline,
   },
   {
     key: "modules",
-    label: "Modules",
+    // ATLANTE: in Italian
+    label: "Sezioni",
     Icon: ModuleOutline,
   },
   {
     key: "views",
-    label: "Views",
+    // ATLANTE: in Italian
+    label: "Viste",
     Icon: ViewsOutline,
   },
   {
     key: "pages",
-    label: "Pages",
+    // ATLANTE: in Italian
+    label: "Pagine",
     Icon: PagesOutline,
   },
 ];

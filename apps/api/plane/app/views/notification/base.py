@@ -25,6 +25,7 @@ from plane.db.models import (
 from plane.utils.paginator import BasePaginator
 from plane.utils.order_queryset import NOTIFICATION_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.app.permissions import allow_permission, ROLE
+from plane.atlante.notices import of_live_tasks  # ATLANTE: the notices of the tasks that are still there
 
 # Module imports
 from ..base import BaseAPIView, BaseViewSet
@@ -62,7 +63,8 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         )
 
         notifications = (
-            Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id)
+            # ATLANTE: never the notices of a task that has been deleted (prova del pezzo 9, segnalazione 1)
+            of_live_tasks(Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id))
             .filter(entity_name="issue")
             .annotate(is_inbox_issue=Exists(intake_issue))
             .annotate(is_intake_issue=Exists(intake_issue))
@@ -204,25 +206,30 @@ class UnreadNotificationEndpoint(BaseAPIView):
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
         # Watching Issues Count
+        # ATLANTE: the notices of a task that has been deleted are not counted (prova del pezzo 9, segnalazione 1)
         unread_notifications_count = (
+            of_live_tasks(
+                Notification.objects.filter(
+                    workspace__slug=slug,
+                    receiver_id=request.user.id,
+                    read_at__isnull=True,
+                    archived_at__isnull=True,
+                    snoozed_till__isnull=True,
+                )
+            )
+            .exclude(sender__icontains="mentioned")
+            .count()
+        )
+
+        mention_notifications_count = of_live_tasks(  # ATLANTE: only tasks still alive
             Notification.objects.filter(
                 workspace__slug=slug,
                 receiver_id=request.user.id,
                 read_at__isnull=True,
                 archived_at__isnull=True,
                 snoozed_till__isnull=True,
+                sender__icontains="mentioned",  # ATLANTE: only tasks still alive
             )
-            .exclude(sender__icontains="mentioned")
-            .count()
-        )
-
-        mention_notifications_count = Notification.objects.filter(
-            workspace__slug=slug,
-            receiver_id=request.user.id,
-            read_at__isnull=True,
-            archived_at__isnull=True,
-            snoozed_till__isnull=True,
-            sender__icontains="mentioned",
         ).count()
 
         return Response(

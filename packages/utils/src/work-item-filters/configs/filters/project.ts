@@ -24,7 +24,7 @@ export const getProjectFilterConfig =
   (params: TCreateProjectFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Projects",
+      label: "Progetti", // ATLANTE: in Italian (was "Projects")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

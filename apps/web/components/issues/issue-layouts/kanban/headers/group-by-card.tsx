@@ -21,6 +21,7 @@ import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 // constants
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { CreateUpdateEpicModal } from "@/components/epic-modal";
+import { AtlanteCollapseHint } from "@/atlante/components/board/closed-phases"; // ATLANTE: Atlante part used below
 
 interface IHeaderGroupByCard {
   sub_group_by: TIssueGroupByOptions | undefined;
@@ -139,12 +140,14 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
         </div>
 
         {sub_group_by === null && (
-          <button
-            className="flex h-[20px] w-[20px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-layer-transparent transition-all hover:bg-layer-transparent-hover"
-            onClick={() => handleCollapsedGroups("group_by", column_id)}
-          >
-            {verticalAlignPosition ? <FullScreenOutline width={14} /> : <ArrowCollapseOutline width={14} />}
-          </button>
+          <AtlanteCollapseHint /* ATLANTE: "Chiudi la fase", it goes into the bar on the left */>
+            <button
+              className="flex h-[20px] w-[20px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-layer-transparent transition-all hover:bg-layer-transparent-hover"
+              onClick={() => handleCollapsedGroups("group_by", column_id)}
+            >
+              {verticalAlignPosition ? <FullScreenOutline width={14} /> : <ArrowCollapseOutline width={14} />}
+            </button>
+          </AtlanteCollapseHint>
         )}
 
         {!disableIssueCreation &&

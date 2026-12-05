@@ -98,21 +98,35 @@ def test_approve_moves_the_task_on(team, video):
 def test_changes_go_back_with_the_same_urgency_and_count_the_rounds(team, video):
     member = logged_in(team.membro)
     issue, _ = create(member, video, priority="high")
-    for _ in range(2):
+    # Rick, 10 November: a round is a request for changes. With 2 included the client asks twice for free, the
+    # third request is the first paid.
+    def last_line():
+        return IssueActivity.objects.filter(issue=issue, comment__startswith="Il cliente ha chiesto").latest(
+            "created_at"
+        )
+
+    for number in (1, 2):
         issue = to_client(member, video, issue, "approvazione_cliente")
         issue, data = answer(member, video, issue, esito="modifiche", nota="Il logo alla fine resta di più.")
         assert issue.state_id == video.states["montaggio"].id
         assert issue.priority == "high"
+        assert f"Comincia il giro di revisione {number} di 2 inclusi." in last_line().comment
     assert approvals.used_rounds(issue) == 2
-    last = IssueActivity.objects.filter(issue=issue, comment__startswith="Il cliente ha chiesto").latest("created_at")
-    assert "«Il logo alla fine resta di più.»" in last.comment
-    assert "giro extra, a pagamento" in last.comment  # the third round, with 2 included
+    assert "«Il logo alla fine resta di più.»" in last_line().comment
 
-    # A micro fix (file _1.1) does not count.
+    # A micro fix (file _3.1) does not count.
     issue = to_client(member, video, issue, "approvazione_cliente")
-    assert member.get(approval_url(video, issue)).data["approval"]["round"] == 3
+    box = member.get(approval_url(video, issue)).data["approval"]
+    assert (box["round"], box["used"], box["included"]) == (3, 2, 2)  # the third file; the rounds are all used
     issue, _ = answer(member, video, issue, esito="modifiche", nota="Una virgola.", conta=False)
     assert approvals.used_rounds(issue) == 2
+    assert "Micro correzione: il giro non conta." in last_line().comment
+
+    # The third request that counts: the first paid.
+    issue = to_client(member, video, issue, "approvazione_cliente")
+    issue, _ = answer(member, video, issue, esito="modifiche", nota="Rifacciamo il finale.")
+    assert approvals.used_rounds(issue) == 3
+    assert "Comincia il giro extra 1, a pagamento: il contratto comprende 2 giri." in last_line().comment
 
 
 @pytest.mark.contract
@@ -172,6 +186,49 @@ def test_a_person_confirms_the_silent_consent(team, video):
     assert data["status"] == "approvata_auto" and data["decided_by"] == "Membro"
     line = IssueActivity.objects.filter(issue=issue, comment__startswith="Approvata per silenzio-assenso").get()
     assert "Confermata da Membro" in line.comment
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_changes_asked_after_the_15_days_count_as_a_usual_round_until_the_confirmation(team, video):
+    """Rick, 10 November (second round): while nobody has confirmed the silent consent the team can still record the
+    client's changes, when the client answered after the 15 days. They count as a usual round, with the usual
+    count, and the history says they came after the 15 days. After the confirmation it is no more possible."""
+    member = logged_in(team.membro)
+    issue, _ = create(member, video)
+    issue = to_client(member, video, issue, "approvazione_cliente")
+    sent_days_ago(issue, 16)
+    assert member.get(approval_url(video, issue)).data["approval"]["to_confirm"] is True
+    issue, data = answer(member, video, issue, esito="modifiche", nota="Musica più bassa", conta=True)
+    assert issue.state_id == video.states["montaggio"].id
+    assert (data["status"], data["used"], data["included"]) == ("modifiche", 1, 2)
+    line = IssueActivity.objects.filter(issue=issue, comment__startswith="Il cliente ha chiesto").get()
+    assert (
+        "registrato da Membro. La richiesta è arrivata dopo i 15 giorni, prima che il silenzio-assenso fosse "
+        "confermato. Comincia il giro di revisione 1 di 2 inclusi."
+    ) in line.comment
+
+    # In time, the history says nothing about the days.
+    issue = to_client(member, video, issue, "approvazione_cliente")
+    issue, data = answer(member, video, issue, esito="modifiche", nota="Voce più chiara", conta=True)
+    last = IssueActivity.objects.filter(issue=issue, comment__startswith="Il cliente ha chiesto").latest("created_at")
+    assert "dopo i 15 giorni" not in last.comment and "Comincia il giro di revisione 2 di 2 inclusi." in last.comment
+
+    # Late again, with the rounds of the contract used: a paid round, as always.
+    issue = to_client(member, video, issue, "approvazione_cliente")
+    sent_days_ago(issue, 20)
+    issue, data = answer(member, video, issue, esito="modifiche", nota="Logo più lungo", conta=True)
+    last = IssueActivity.objects.filter(issue=issue, comment__startswith="Il cliente ha chiesto").latest("created_at")
+    assert "dopo i 15 giorni" in last.comment and "Comincia il giro extra 1, a pagamento" in last.comment
+
+    # Once the silent consent is confirmed the task has moved on: no changes can be recorded any more.
+    issue = to_client(member, video, issue, "approvazione_cliente")
+    sent_days_ago(issue, 16)
+    issue, data = answer(member, video, issue, esito="silenzio_assenso")
+    assert data["status"] == "approvata_auto"
+    response = member.post(approval_url(video, issue), {"esito": "modifiche", "nota": "Tardi"}, format="json")
+    assert response.status_code == 400 and response.data["error"] == "Questa task non aspetta il cliente."
+    assert approvals.used_rounds(issue) == 3
 
 
 @pytest.mark.contract
@@ -238,3 +295,44 @@ def test_only_the_team_answers_for_the_client(team, video):
         assert client.post(approval_url(video, issue), {"esito": "approvata"}, format="json").status_code == 403
     assert member.post(approval_url(video, issue), {"esito": "forse"}, format="json").status_code == 400
     assert Issue.objects.get(pk=issue.pk).state_id == video.states["approvazione_script"].id
+
+
+@pytest.mark.unit
+def test_the_article_in_front_of_a_date():
+    """Riprova breve dell'11 novembre, segnalazione 1: "il 11", "dal 8". Otto and undici begin with a vowel."""
+    from plane.atlante.phases import with_article
+
+    eleven, eight, twelve, first = date(2026, 11, 11), date(2026, 11, 8), date(2026, 11, 12), date(2026, 11, 1)
+    assert with_article("il", eleven) == "l'11 novembre 2026"
+    assert with_article("Il", eleven) == "L'11 novembre 2026"
+    assert with_article("dal", eleven) == "dall'11 novembre 2026"
+    assert with_article("al", eight) == "all'8 novembre 2026"
+    assert with_article("del", eight) == "dell'8 novembre 2026"
+    assert with_article("dal", eight) == "dall'8 novembre 2026"
+    assert with_article("il", twelve) == "il 12 novembre 2026"
+    assert with_article("dal", twelve) == "dal 12 novembre 2026"
+    assert with_article("al", date(2026, 11, 18)) == "al 18 novembre 2026"
+    assert with_article("il", first) == "il 1 novembre 2026"  # read "il primo"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_the_history_writes_all_8_and_dall_11(team, video):
+    """The sentences of the server with a date after an article: sent on 24 October, the client has "fino all'8
+    novembre"; the reminder says "entro l'8 novembre 2026, dal 9". A day of example, with the clock of the rules
+    standing still on it: no fixed date meets the real clock."""
+    from plane.atlante.phases import as_on
+
+    member = logged_in(team.membro)
+    with as_on(date(2026, 10, 24)):
+        issue, _ = create(member, video)
+        issue = to_client(member, video, issue, "approvazione_cliente")
+    sent = IssueActivity.objects.filter(issue=issue, comment__startswith="Inviato al cliente").latest("created_at")
+    assert "ha tempo fino all'8 novembre 2026 compreso per rispondere." in sent.comment
+    # The twelfth day: the reminder, to the responsible.
+    approvals.daily(day=date(2026, 11, 5), workspace_id=team.ws.id)
+    reminder = Notification.objects.filter(entity_identifier=issue.id, title__startswith="Giorno del promemoria")
+    assert [notice.title for notice in reminder] == [
+        "Giorno del promemoria: va ricordato al cliente. Se non risponde entro l'8 novembre 2026, dal 9 novembre "
+        "2026 il lavoro si considera approvato (articolo 9.1)."
+    ]

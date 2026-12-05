@@ -114,17 +114,11 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
       handleSubmit={handleIssueDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title={t("entity.delete.label", { entity: isEpic ? t("common.epic") : t("common.work_item") })}
-      content={
-        <>
-          {/* TODO: Translate here */}
-          {`Are you sure you want to delete ${isEpic ? "epic" : "work item"} `}
-          <span className="font-medium break-words text-primary">
-            {projectDetails?.identifier}-{issue?.sequence_id}
-          </span>
-          {` ? All of the data related to the ${isEpic ? "epic" : "work item"} will be permanently removed. This action cannot be undone.`}
-        </>
-      }
+      // ATLANTE: in Italian, the code of the task in the title (prova del pezzo 9, segnalazione 3)
+      title={t("atlante.delete_task.title", {
+        code: `${projectDetails?.identifier ?? ""}-${issue?.sequence_id ?? ""}`,
+      })}
+      content={t("atlante.delete_task.text")}
     />
   );
 });

@@ -42,10 +42,10 @@ export const IssueDefaultActivity = observer(function IssueDefaultActivity(props
               <span className="font-medium">{capitalizeFirstLetter(source.toLowerCase() || "")}</span>.
             </span>
           ) : (
-            <span> ha creato la task.</span>
+            <span>{/* ATLANTE: history in Italian */} ha creato la task.</span>
           )
         ) : (
-          <span> ha eliminato una task.</span>
+          <span>{/* ATLANTE: history in Italian */} ha eliminato una task.</span>
         )}
       </>
     </IssueActivityBlockComponent>

@@ -69,7 +69,11 @@ export function WorkspaceJoinInvitesStep(props: Props) {
 
   return invitations && invitations.length > 0 ? (
     <div className="flex flex-col gap-10">
-      <CommonOnboardingHeader title="Join invites or create a workspace" description="All your work — unified." />
+      {/* ATLANTE: in Italian */}
+      <CommonOnboardingHeader
+        title="Accetta gli inviti o crea uno spazio di lavoro"
+        description="Tutto il tuo lavoro in un posto solo."
+      />
       <div className="flex flex-col gap-3">
         {invitations &&
           invitations.length > 0 &&
@@ -94,7 +98,11 @@ export function WorkspaceJoinInvitesStep(props: Props) {
                   <p className="text-11 text-secondary">{ROLE[invitation.role]}</p>
                 </div>
                 <span className="pointer-events-none flex-shrink-0">
-                  <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />
+                  {/* ATLANTE: in Italian */}
+                  <Checkbox
+                    checked={isSelected}
+                    aria-label={invitedWorkspace?.name ?? "Seleziona l'invito allo spazio di lavoro"}
+                  />
                 </span>
               </div>
             );
@@ -108,19 +116,22 @@ export function WorkspaceJoinInvitesStep(props: Props) {
           onClick={submitInvitations}
           disabled={isJoiningWorkspaces || !invitationsRespond.length}
         >
-          {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continue"}
+          {/* ATLANTE: in Italian */}
+          {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continua"}
         </ButtonElement>
         <Button
           variant="ghost"
           size="lg"
           stretch="full"
-          label="Create new workspace"
+          // ATLANTE: in Italian
+          label="Crea un nuovo spazio di lavoro"
           onClick={handleCurrentViewChange}
           disabled={isJoiningWorkspaces}
         />
       </div>
     </div>
   ) : (
-    <div>No Invitations found</div>
+    // ATLANTE: in Italian
+    <div>Nessun invito trovato</div>
   );
 }

@@ -5,6 +5,7 @@
  */
 
 import type { ReactNode } from "react";
+import { useContext } from "react"; // ATLANTE: tooltip side from the context
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
@@ -13,6 +14,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IconElement } from "../types/icon";
 import { cn } from "@plane/utils";
 import type { SelectVariant } from "../select/types";
+import { SelectTooltipSideContext } from "../select/context"; // ATLANTE: tooltip side from the context
 import { SelectTriggerChrome } from "../select/trigger-chrome";
 import { splitSelectVariant } from "../select/utils";
 
@@ -127,6 +129,7 @@ export function DateSelectShell(props: DateSelectShellProps) {
   const { t } = useTranslation();
   // derived values
   const split = splitSelectVariant(variant);
+  const tooltipSide = useContext(SelectTooltipSideContext); // ATLANTE: tooltip side from the context
   const active = isActive ?? isOpen;
 
   const trigger = (
@@ -160,6 +163,7 @@ export function DateSelectShell(props: DateSelectShellProps) {
               : tooltipContent || (tooltipEmptyContent ?? placeholder ?? "")
           }
           layout="stacked"
+          side={tooltipSide} // ATLANTE: tooltip side from the context
         >
           <span className={cn("flex h-full max-w-full min-w-0 items-center", split.isSelectKind && "w-full")}>
             {trigger}

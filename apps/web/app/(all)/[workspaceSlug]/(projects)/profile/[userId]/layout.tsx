@@ -14,6 +14,7 @@ import { useTranslation } from "@plane/i18n";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { ProfileSidebar } from "@/components/profile/sidebar";
+import { ATLANTE_SHOW_PROFILE_SIDEBAR_ON_YOUR_WORK } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 // constants
 import { USER_PROFILE_PROJECT_SEGREGATION } from "@plane/constants";
 // hooks
@@ -51,6 +52,8 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
   const isAuthorizedPath =
     pathname.includes("assigned") || pathname.includes("created") || pathname.includes("subscribed");
   const isIssuesTab = pathname.includes("assigned") || pathname.includes("created") || pathname.includes("subscribed");
+  // ATLANTE: Il tuo lavoro (Assegnate) without the profile column, as in the design of screen 3
+  const showSidebar = ATLANTE_SHOW_PROFILE_SIDEBAR_ON_YOUR_WORK || !pathname.includes("assigned");
 
   const tabsList = isAuthorized ? [...PROFILE_VIEWER_TAB, ...PROFILE_ADMINS_TAB] : PROFILE_VIEWER_TAB;
   const currentTab = tabsList.find((tab) => pathname === `/${workspaceSlug}/profile/${userId}${tab.selected}`);
@@ -85,11 +88,13 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
                   </div>
                 )}
               </div>
-              {!isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+              {!isSmallerScreen && showSidebar && <ProfileSidebar userProjectsData={userProjectsData} />}
+              {/* ATLANTE: no profile column on Il tuo lavoro */}
             </div>
           </ContentWrapper>
         </div>
-        {isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+        {isSmallerScreen && showSidebar && <ProfileSidebar userProjectsData={userProjectsData} />}
+        {/* ATLANTE: no profile column on Il tuo lavoro */}
       </div>
     </>
   );

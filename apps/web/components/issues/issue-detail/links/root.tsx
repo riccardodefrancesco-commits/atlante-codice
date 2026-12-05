@@ -52,16 +52,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await createLink(workspaceSlug, projectId, issueId, data);
           setToast({
-            message: "The link has been successfully created",
+            message: "Il link è stato aggiunto", // ATLANTE: in italiano
             type: "success",
-            title: "Link created",
+            title: "Link aggiunto", // ATLANTE: in italiano
           });
           toggleIssueLinkModal(false);
         } catch (error: any) {
           setToast({
-            message: error?.data?.error ?? "The link could not be created",
+            message: error?.data?.error ?? "Non è stato possibile aggiungere il link", // ATLANTE: in italiano
             type: "error",
-            title: "Link not created",
+            title: "Link non aggiunto", // ATLANTE: in italiano
           });
           throw error;
         }
@@ -71,16 +71,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await updateLink(workspaceSlug, projectId, issueId, linkId, data);
           setToast({
-            message: "The link has been successfully updated",
+            message: "Il link è stato aggiornato", // ATLANTE: in italiano
             type: "success",
-            title: "Link updated",
+            title: "Link aggiornato", // ATLANTE: in italiano
           });
           toggleIssueLinkModal(false);
         } catch (error) {
           setToast({
-            message: "The link could not be updated",
+            message: "Non è stato possibile aggiornare il link", // ATLANTE: in italiano
             type: "error",
-            title: "Link not updated",
+            title: "Link non aggiornato", // ATLANTE: in italiano
           });
           throw error;
         }
@@ -90,16 +90,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeLink(workspaceSlug, projectId, issueId, linkId);
           setToast({
-            message: "The link has been successfully removed",
+            message: "Il link è stato tolto", // ATLANTE: in italiano
             type: "success",
-            title: "Link removed",
+            title: "Link tolto", // ATLANTE: in italiano
           });
           toggleIssueLinkModal(false);
         } catch {
           setToast({
-            message: "The link could not be removed",
+            message: "Non è stato possibile togliere il link", // ATLANTE: in italiano
             type: "error",
-            title: "Link not removed",
+            title: "Link non tolto", // ATLANTE: in italiano
           });
         }
       },

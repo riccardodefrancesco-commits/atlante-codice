@@ -14,6 +14,8 @@ import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.sto
 import { useIssueDetail } from "./store/use-issue-detail";
 import { useIssues } from "./store/use-issues";
 import { useIssuesActions } from "./use-issues-actions";
+// ATLANTE: closing in Fatto (pezzo 7)
+import { rememberSave } from "@/atlante/closing";
 
 type DNDStoreType =
   | EIssuesStoreType.PROJECT
@@ -95,7 +97,10 @@ export const useGroupIssuesDragNDrop = (
       delete data[moduleKey];
     }
 
-    updateIssue && updateIssue(projectId, issueId, data).catch(() => setToast(errorToastProps));
+    // ATLANTE: the closing in Fatto waits for this save before its notice and Faust (pezzo 7)
+    const save = updateIssue ? updateIssue(projectId, issueId, data) : undefined;
+    if (save) rememberSave(issueId, save);
+    save?.catch(() => setToast(errorToastProps));
   };
 
   const handleOnDrop = async (source: GroupDropLocation, destination: GroupDropLocation) => {

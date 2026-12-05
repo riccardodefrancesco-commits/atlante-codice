@@ -6,7 +6,7 @@
 first day of every month, in every social project, a task for the report of the month just ended, with
 the list of the sections to prepare, for the social media manager.
 
-The sections are a proposal, to check with the report of today's client portal (not in this repository).
+The sections and the 5 working days were approved with the validation of version 1 (26 October).
 """
 
 from html import escape
@@ -26,7 +26,7 @@ REPORT_SECTIONS = (
     "Cosa faremo il mese prossimo",
 )
 SOCIAL_TEMPLATES = ("post", "video")
-REPORT_DAYS = 5  # working days to prepare it (proposal)
+REPORT_DAYS = 5  # working days to prepare it
 
 
 def report_name(day):

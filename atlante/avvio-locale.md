@@ -39,3 +39,4 @@ La cartella sta in `~/Sviluppo/atlante`, **fuori dalla cartella Documenti**: Doc
 
 - L'accesso con Google: serve il progetto su Google Cloud, si farà sul server di prova. In locale si entra con email e password di prova.
 - Le email: in locale non partono.
+- La conversione dei documenti del server delle Pagine, usata da **Duplica** di una Pagina: il lavoro in sottofondo gira in Docker e cerca il server delle Pagine a `localhost:3100`, che dentro il contenitore non porta da nessuna parte. La copia riesce lo stesso, ma ogni Duplica scrive nel registro **un errore già noto**: "Lavori in sottofondo: ... /live/convert-document/ ... Connection refused" (per esempio ATL-27N5 del 5 dicembre 2026), che la diagnosi conta tra gli "Errori delle ultime 24 ore". Non è un errore nuovo: sul collaudo la conversione arriva. Si sistema nella prossima pulizia (`docs/stato.md` di zeta3-progetti).

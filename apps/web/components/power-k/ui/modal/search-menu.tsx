@@ -89,13 +89,14 @@ export function PowerKModalSearchMenu(props: Props) {
               "animate-pulse": isSearching,
             })}
           >
-            Search results for{" "}
+            {/* ATLANTE: in Italian */}
+            Risultati per{" "}
             <span className="font-medium">
               {'"'}
               {searchTerm}
               {'"'}
             </span>{" "}
-            in {isWorkspaceLevel ? "workspace" : "project"}:
+            {isWorkspaceLevel ? "nello spazio di lavoro" : "nel progetto"}:{/* ATLANTE: in Italian */}
           </h5>
         </div>
       )}

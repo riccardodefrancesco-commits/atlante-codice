@@ -8,8 +8,8 @@
 #
 #   sh atlante/server/controlla-server.sh atlante@<server> collaudo.zeta3.it
 #
-# Some checks look from the internet, as anybody could; the others look inside the server. At the end it
-# checks on the data every row of "Cosa deve succedere" (atlante_verifica_collaudo), without changing them.
+# Some checks look from the internet, as anybody could; the others look inside the server. It also checks on
+# the data every row of "Cosa deve succedere" (atlante_verifica_collaudo), without changing them.
 # It never prints a secret. It exits with 1 if a point is not in order.
 
 set -u
@@ -18,7 +18,8 @@ cd "$(git rev-parse --show-toplevel)"
 SERVER=${1:?"Indica l'accesso, per esempio atlante@203.0.113.10"}
 DOMINIO=${2:?"Indica il dominio, per esempio collaudo.zeta3.it"}
 SITO="https://$DOMINIO"
-CODICE="https://github.com/riccardodefrancesco-commits/atlante"
+# The public repository of the code (decision of 21 October); the working one stays private.
+CODICE="https://github.com/riccardodefrancesco-commits/atlante-codice"
 SERVIZI="cd ~/atlante/codice/atlante/server && docker compose -f docker-compose.collaudo.yml"
 PROBLEMI=0
 
@@ -104,7 +105,7 @@ PAGINA=$(curl -s --max-time 15 "$SITO/")
 if echo "$PAGINA" | grep -q '/@vite/client'; then
 	no "è l'interfaccia di sviluppo"
 elif echo "$PAGINA" | grep -q '/assets/'; then
-	ok "interfaccia costruita: file statici, versione $(dentro cat ~/atlante/codice/VERSIONE)"
+	ok "interfaccia costruita: file statici, versione $(dentro 'cat ~/atlante/codice/VERSIONE')"
 else
 	no "la pagina non sembra Atlante"
 fi
@@ -146,6 +147,66 @@ RIGHE_OK=$(echo "$VERIFICA" | grep -c '^OK ')
 RIGHE_NO=$(echo "$VERIFICA" | grep -c '^NO ')
 [ "$RIGHE_NO" -eq 0 ] && [ "$RIGHE_OK" -gt 0 ] && ok "$RIGHE_OK righe su $RIGHE_OK come scritto" \
 	|| no "$RIGHE_NO righe diverse: $(echo "$VERIFICA" | grep '^NO ' | cut -c5- | tr '\n' ';')"
+
+# Point 11 is a script of its own, so that it can run also by itself (4 November).
+sh atlante/server/controlla-accessi.sh "$SERVER" "$DOMINIO" || PROBLEMI=$((PROBLEMI + 1))
+
+# Read with Plane's own model, so that it works on every version, also before an update (Rick, 16 November).
+echo "12. Nessun progetto pubblicato sul web"
+CONTA="from plane.db.models import DeployBoard; print('pubblicati', DeployBoard.objects.count())"
+PUBBLICATI=$(dentro "$SERVIZI exec -T api python manage.py shell -c \"$CONTA\"" | awk '$1 == "pubblicati" {print $2}' | tail -1)
+case "$PUBBLICATI" in
+	0) ok "nessun progetto pubblicato sul web" ;;
+	"") no "non si legge quanti progetti sono pubblicati sul web" ;;
+	*) no "$PUBBLICATI pubblicati sul web: togli la pubblicazione dal menu del progetto, prima di aggiornare" ;;
+esac
+
+echo "13. Lavori in sottofondo e lavori pianificati accesi"
+ACCESI=$(dentro "$SERVIZI ps --status running --services")
+echo "$ACCESI" | grep -qx worker && ok "lavori in sottofondo accesi (Storico, avvisi, esportazioni)" \
+	|| no "lavori in sottofondo spenti (worker)"
+echo "$ACCESI" | grep -qx beat-worker \
+	&& ok "lavori pianificati accesi: promemoria del dodicesimo giorno, regole del mattino, report del primo del mese" \
+	|| no "lavori pianificati spenti (beat-worker): niente promemoria né report del primo del mese"
+
+# A real export, made by the worker on the server and downloaded from the internet with its signed link, as a
+# person would from Esporta; then removed. The link opens the file for 24 hours: it is never printed.
+echo "14. Un'esportazione CSV vera, scaricata dal link firmato"
+ESPORTA="$SERVIZI exec -T api python manage.py atlante_controllo_server"
+RISPOSTA=$(dentro "$ESPORTA --esportazione" | grep '^esportazione ' | tail -1)
+CODICE=$(echo "$RISPOSTA" | awk '{print $2}' | tr -cd 'a-z0-9-')
+LINK=$(echo "$RISPOSTA" | awk '{print $3}')
+case "$RISPOSTA" in
+	"") no "il controllo dell'esportazione non risponde (atlante_controllo_server)" ;;
+	"esportazione non-riuscita "*) no "l'esportazione non è riuscita: $(echo "$RISPOSTA" | cut -d' ' -f3-)" ;;
+	*)
+		case "$LINK" in
+			"https://$DOMINIO/"*)
+				ZIP=$(mktemp)
+				SCARICATO=$(curl -s -o "$ZIP" -w '%{http_code}' --max-time 60 "$LINK")
+				if [ "$SCARICATO" = 200 ] && unzip -l "$ZIP" 2>/dev/null | grep -q '\.csv$'; then
+					ok "esportazione fatta dal server e scaricata da internet con il link firmato: uno zip con il CSV"
+				else
+					no "l'esportazione è pronta ma il link firmato risponde $SCARICATO, o lo zip non ha il CSV"
+				fi
+				rm -f "$ZIP"
+				;;
+			*) no "il link firmato dell'esportazione non porta a https://$DOMINIO" ;;
+		esac
+		dentro "$ESPORTA --togli-esportazione $CODICE" | grep -qx tolta \
+			|| da_vedere "esportazione di prova non tolta: $ESPORTA --togli-esportazione $CODICE"
+		;;
+esac
+
+echo "15. Indirizzi che l'interfaccia non usa, chiusi da internet"
+[ "$(stato -X POST "$SITO/live/pdf-export")" = 404 ] \
+	&& ok "il PDF del server delle Pagine non si raggiunge (il PDF lo fa il browser)" \
+	|| no "/live/pdf-export risponde da internet"
+# The conversion is reachable through Caddy (/live/*): since Plane's SECU-2 fix (2 December) the shared key is its only
+# barrier, so a request without the key must be refused (security reviewer of the 2 December update).
+[ "$(stato -X POST -H 'Content-Type: application/json' -d '{}' "$SITO/live/convert-document/")" = 401 ] \
+	&& ok "la conversione del server delle Pagine vuole la chiave segreta (401 senza)" \
+	|| no "/live/convert-document/ risponde da internet senza la chiave segreta"
 
 echo
 if [ "$PROBLEMI" -eq 0 ]; then

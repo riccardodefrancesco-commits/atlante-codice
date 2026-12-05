@@ -9,15 +9,24 @@
 #
 #   sh atlante/server/crea-segreti.sh collaudo.zeta3.it
 #
-# If the files are already there it changes nothing: the database keeps its password.
+# If the files are already there it changes no password: it only adds the settings that came later
+# (NUM_PROXIES, 4 November), so it can run again after an update.
 
 set -eu
 cd "$(dirname "$0")"
 
 DOMINIO=${1:?"Indica il dominio, per esempio collaudo.zeta3.it"}
 
+# Settings that are not secrets, added later: written into api.env only if missing, nothing else changes.
+# NUM_PROXIES=1: between the internet and Atlante there is one proxy, Caddy. The address that counts for the
+# limit of the sign-ins is the one Caddy writes, not one a browser can make up (docs/regole/sicurezza.md).
+aggiungi() {
+	grep -q "^$1=" api.env || printf '%s=%s\n' "$1" "$2" >> api.env
+}
+
 if [ -e .env ] || [ -e api.env ] || [ -e live.env ]; then
-	echo "I segreti esistono già: non li riscrivo."
+	[ -e api.env ] && aggiungi NUM_PROXIES 1
+	echo "I segreti esistono già: non li riscrivo (aggiunte solo le impostazioni nuove che mancavano)."
 	exit 0
 fi
 
@@ -46,6 +55,7 @@ EOF
 
 cat > api.env <<EOF
 DEBUG=0
+NUM_PROXIES=1
 SECRET_KEY=$DJANGO
 ALLOWED_HOSTS=$DOMINIO,localhost,api
 CORS_ALLOWED_ORIGINS=https://$DOMINIO,http://localhost:8080

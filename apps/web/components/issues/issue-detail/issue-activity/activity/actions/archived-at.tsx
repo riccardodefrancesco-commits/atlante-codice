@@ -36,7 +36,7 @@ export const IssueArchivedAtActivity = observer(function IssueArchivedAtActivity
       }
       activityId={activityId}
       ends={ends}
-      customUserName={activity.new_value === "archive" ? "Plane" : undefined}
+      customUserName={activity.new_value === "archive" ? "Atlante" : undefined} // ATLANTE: "Atlante" as author
     >
       {activity.new_value === "restore" ? "ha ripristinato la task" : "ha archiviato la task"}.
       {/* ATLANTE: storico in italiano */}

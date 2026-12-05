@@ -27,30 +27,42 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Bentornato in Atlante.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Bentornato in Atlante.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Bentornato in Atlante.",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Crea il tuo account Atlante.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Crea il tuo account Atlante.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      // ATLANTE: in Italian
+      header: "Lavora in tutte le dimensioni.",
+      // ATLANTE: in Italian
+      subHeader: "Crea il tuo account Atlante.",
     },
   },
 };

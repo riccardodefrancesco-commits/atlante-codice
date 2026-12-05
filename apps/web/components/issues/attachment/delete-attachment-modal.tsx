@@ -72,10 +72,10 @@ export const IssueAttachmentDeleteModal = observer(function IssueAttachmentDelet
       title={t("attachment.delete")}
       content={
         <>
-          {/* TODO: Translate here */}
-          Are you sure you want to delete attachment-{" "}
-          <span className="font-bold">{getFileName(attachment.attributes.name)}</span>? This attachment will be
-          permanently removed. This action cannot be undone.
+          {/* ATLANTE: in italiano */}
+          Vuoi davvero togliere l&apos;allegato{" "}
+          <span className="font-bold">{getFileName(attachment.attributes.name)}</span>? L&apos;allegato sparisce dalla
+          task e non si può riprendere.
         </>
       }
     />

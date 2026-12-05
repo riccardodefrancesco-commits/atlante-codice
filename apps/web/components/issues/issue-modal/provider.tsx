@@ -33,7 +33,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
   const { projectsWithCreatePermissions } = useUser();
   // derived values
   const projectIdsWithCreatePermissions = Object.keys(projectsWithCreatePermissions ?? {});
-  const atlanteClient = useAtlanteIssueModalClientState(); // ATLANTE
+  const atlanteClient = useAtlanteIssueModalClientState(); // ATLANTE: client of the new task
 
   return (
     <IssueModalContext.Provider
@@ -53,7 +53,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         getIssueTypeIdOnProjectChange: () => null,
         getActiveAdditionalPropertiesLength: () => 0,
         handlePropertyValuesValidation: () => true,
-        handleCreateUpdatePropertyValues: atlanteClient.save, // ATLANTE
+        handleCreateUpdatePropertyValues: atlanteClient.save, // ATLANTE: client of the new task
         handleProjectEntitiesFetch: () => Promise.resolve(),
         handleTemplateChange: () => Promise.resolve(),
         handleConvert: () => Promise.resolve(),
@@ -61,6 +61,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
       }}
     >
       <AtlanteIssueModalClientProvider value={atlanteClient}>{children}</AtlanteIssueModalClientProvider>
+      {/* ATLANTE: client of the new task */}
     </IssueModalContext.Provider>
   );
 });

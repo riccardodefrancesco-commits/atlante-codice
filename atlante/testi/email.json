@@ -1,0 +1,123 @@
+{
+  "LEGGIMI": "Testi italiani delle email che il team riceve, applicati da atlante/script/marchio.py dopo il nome di Atlante (punto 21 del revisore delle regole, 16 novembre 2026). Per ogni file: coppie [testo di Plane, già con Atlante; testo italiano]. Valgono per tutti i modelli: \"Atlante Software, Inc.\" diventa Zeta3 e la lingua della pagina diventa l'italiano. Le email che il team non riceve (webhook, utenti attivati e disattivati dall'amministratore) restano in inglese fino alla 0.9.",
+  "tutti": [
+    ["Atlante Software, Inc.", "Zeta3"],
+    ["<html lang=\"en\"", "<html lang=\"it\""],
+    [
+      "If the button doesn’t work, copy and paste this link into your browser:",
+      "Se il pulsante non funziona, copia questo link e incollalo nel browser:"
+    ]
+  ],
+  "apps/api/templates/emails/auth/magic_signin.html": [
+    [
+      "Your Atlante login code {{code}} is valid for 10 minutes.",
+      "Il codice {{code}} per entrare in Atlante vale 10 minuti."
+    ],
+    ["Your login code for Atlante", "Il tuo codice per entrare in Atlante"],
+    ["Your Atlante login code", "Il tuo codice per entrare in Atlante"],
+    [
+      "This code is valid for the next 10 minutes. Enter it on the sign-in page to complete your login.",
+      "Il codice vale per i prossimi 10 minuti. Scrivilo nella pagina di accesso per entrare."
+    ],
+    ["Note: This email was sent to", "Nota: questa email è stata mandata a"],
+    [
+      ". If you were not expecting a sign-in code, you can safely ignore this message.",
+      ". Se non hai chiesto un codice di accesso, puoi ignorare questo messaggio."
+    ]
+  ],
+  "apps/api/templates/emails/auth/forgot_password.html": [
+    ["Reset your Atlante password with this secure link.", "Cambia la password di Atlante con questo link sicuro."],
+    ["Reset your Atlante password", "Cambia la password di Atlante"],
+    [
+      "We received a request to reset your Atlante password. To reset your password, click the button below.",
+      "Abbiamo ricevuto una richiesta di cambiare la tua password di Atlante. Per cambiarla, clicca il pulsante qui sotto."
+    ],
+    ["Reset password", "Cambia password"],
+    ["Note: This email was sent to", "Nota: questa email è stata mandata a"],
+    [
+      ". If you weren’t expecting a password reset, you can safely ignore this email.",
+      ". Se non hai chiesto di cambiare la password, puoi ignorare questa email."
+    ]
+  ],
+  "apps/api/templates/emails/invitations/workspace_invitation.html": [
+    [
+      "{{first_name}} invited you to {{workspace_name}} on Atlante",
+      "{{first_name}} ti ha invitato in {{workspace_name}} su Atlante"
+    ],
+    [
+      "{{first_name}} has invited you to join {{workspace_name}} on Atlante.",
+      "{{first_name}} ti ha invitato a entrare in {{workspace_name}} su Atlante."
+    ],
+    ["Join {{workspace_name}} on Atlante", "Entra in {{workspace_name}} su Atlante"],
+    [
+      "{{first_name}} has invited you to collaborate with them in",
+      "{{first_name}} ti ha invitato a lavorare insieme nello spazio di lavoro"
+    ],
+    ["workspace on Atlante.", "su Atlante."],
+    ["Accept invite", "Accetta l'invito"],
+    ["Note: This invitation was intended for", "Nota: questo invito era per"],
+    [
+      ". If you were not expecting this invitation, you can ignore this email.",
+      ". Se non aspettavi questo invito, puoi ignorare questa email."
+    ]
+  ],
+  "apps/api/templates/emails/notifications/project_addition.html": [
+    [
+      "{{inviter_first_name}} invited you to {{project_name}} on Atlante",
+      "{{inviter_first_name}} ti ha aggiunto a {{project_name}} su Atlante"
+    ],
+    [
+      "{{inviter_first_name}} has invited you to the {{project_name}} project in {{workspace_name}} on Atlante.",
+      "{{inviter_first_name}} ti ha aggiunto al progetto {{project_name}} di {{workspace_name}} su Atlante."
+    ],
+    ["You've been invited to the {{project_name}} project on Atlante", "Sei nel progetto {{project_name}} su Atlante"],
+    [
+      "{{inviter_first_name}} has invited you to work with them in",
+      "{{inviter_first_name}} ti ha aggiunto al progetto"
+    ],
+    ["in the workspace", "nello spazio di lavoro"],
+    ["Go to project", "Vai al progetto"],
+    ["Note: This email was sent to", "Nota: questa email è stata mandata a"],
+    [
+      ". If you weren’t expecting this invitation, you can safely ignore this email.",
+      ". Se non aspettavi questo invito, puoi ignorare questa email."
+    ]
+  ],
+  "apps/api/templates/emails/exports/analytics.html": [
+    [
+      "Your requested Atlante Analytics data export is attached as a CSV file.",
+      "In allegato, in un file CSV, i dati di Analisi che hai chiesto."
+    ],
+    ["Your Atlante Analytics export is ready", "I dati di Analisi di Atlante sono pronti"],
+    [
+      "Your requested data export from Atlante Analytics is ready. We’ve attached it as a CSV file for your convenience.",
+      "I dati di Analisi che hai chiesto sono pronti: li trovi in allegato, in un file CSV."
+    ],
+    [
+      "You can open the CSV in any spreadsheet or BI tool to analyze the data, build reports, or share insights with your team.",
+      "Puoi aprire il file con qualsiasi foglio di calcolo per studiare i dati, fare un resoconto o condividerlo con il team."
+    ]
+  ],
+  "apps/api/plane/bgtasks/forgot_password_task.py": [
+    ["\"A new password to your Atlante account has been requested\"", "\"Cambio della password di Atlante\""]
+  ],
+  "apps/api/plane/bgtasks/magic_link_code_task.py": [
+    ["f\"Your unique Atlante login code is {token}\"", "f\"Il tuo codice per entrare in Atlante: {token}\""]
+  ],
+  "apps/api/plane/bgtasks/workspace_invitation_task.py": [
+    [
+      " has invited you to join them in {workspace.name} on Atlante\"",
+      " ti ha invitato in {workspace.name} su Atlante\""
+    ]
+  ],
+  "apps/api/plane/bgtasks/project_invitation_task.py": [
+    [" invited you to join {project.name} on Atlante\"", " ti ha invitato nel progetto {project.name} su Atlante\""]
+  ],
+  "apps/api/plane/bgtasks/project_add_user_email_task.py": [
+    ["\"You have been invited to a Atlante project\"", "\"Ti hanno aggiunto a un progetto di Atlante\""]
+  ],
+  "apps/api/plane/bgtasks/user_email_update_task.py": [
+    ["\"Verify your new email address\"", "\"Conferma il tuo nuovo indirizzo email\""],
+    ["\"Atlante email address successfully updated\"", "\"Indirizzo email di Atlante aggiornato\""]
+  ]
+}

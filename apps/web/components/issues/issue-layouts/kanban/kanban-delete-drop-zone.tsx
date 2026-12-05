@@ -60,7 +60,8 @@ export const KanbanDeleteDropZone = observer(function KanbanDeleteDropZone({ onR
           isDragOverDelete ? "bg-danger-primary blur-2xl" : ""
         } transition duration-300`}
       >
-        Drop here to delete the work item.
+        {/* ATLANTE: in Italian (zeta3-progetti#53; pezzo 7, it shows while a card is dragged) */}
+        Lascia qui la card per eliminare la task.
       </div>
     </div>
   );

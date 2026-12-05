@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
+import os  # ATLANTE: the internal address of the storage (delete_old_s3_link)
 import boto3
 from datetime import timedelta
 
@@ -37,6 +38,9 @@ def delete_old_s3_link():
         s3 = boto3.client(
             "s3",
             region_name=settings.AWS_REGION,
+            # ATLANTE: the internal address of the storage when there is one (on the Mac plane-minio:9000, as
+            # export_task): without it the cleaning looked for the files on Amazon and never deleted them
+            endpoint_url=os.environ.get("AWS_S3_INTERNAL_ENDPOINT_URL") or None,
             aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
             config=Config(signature_version="s3v4"),

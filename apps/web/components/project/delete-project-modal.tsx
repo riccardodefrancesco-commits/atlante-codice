@@ -54,7 +54,7 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
     watch,
   } = useForm({ defaultValues });
 
-  const canDelete = watch("projectName") === project?.name && watch("confirmDelete") === "delete my project";
+  const canDelete = watch("projectName") === project?.name && watch("confirmDelete") === "elimina il progetto"; // ATLANTE: in Italian
 
   const handleClose = () => {
     const timer = setTimeout(() => {
@@ -74,14 +74,14 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
       handleClose();
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Project deleted successfully.",
+        title: "Eliminato", // ATLANTE: in Italian
+        message: "Il progetto è stato eliminato.",
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Something went wrong. Please try again later.",
+        title: "Errore", // ATLANTE: in Italian
+        message: "Qualcosa non è andato. Riprova tra poco.",
       });
     }
   };
@@ -102,21 +102,22 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
                   <WarningTriangleOutline className="h-6 w-6 text-danger-primary" aria-hidden="true" />
                 </span>
                 <DialogHeading>
-                  <DialogTitle>Delete project</DialogTitle>
+                  <DialogTitle>Elimina il progetto</DialogTitle> {/* ATLANTE: in Italian */}
                 </DialogHeading>
               </div>
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-6">
                 <p className="text-13 leading-7 text-secondary">
-                  Are you sure you want to delete project{" "}
-                  <span className="font-semibold break-words">{project?.name}</span>? All of the data related to the
-                  project will be permanently removed. This action cannot be undone
+                  {/* ATLANTE: in Italian */}
+                  Vuoi davvero eliminare il progetto <span className="font-semibold break-words">{project?.name}</span>?
+                  Tutti i suoi dati verranno tolti per sempre: non si può tornare indietro.
                 </p>
                 <div className="text-secondary">
                   <p className="text-13 break-words">
-                    Enter the project name <span className="font-medium text-primary">{project?.name}</span> to
-                    continue:
+                    {/* ATLANTE: in Italian */}
+                    Scrivi il nome del progetto <span className="font-medium text-primary">{project?.name}</span> per
+                    continuare:
                   </p>
                   <Controller
                     control={control}
@@ -132,7 +133,7 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
                             value={value}
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Project name"
+                            placeholder="Nome del progetto" // ATLANTE: in Italian
                             autoComplete="off"
                           />
                         </InputGroup>
@@ -142,7 +143,9 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
                 </div>
                 <div className="text-secondary">
                   <p className="text-13">
-                    To confirm, type <span className="font-medium text-primary">delete my project</span> below:
+                    {/* ATLANTE: in Italian */}
+                    Per confermare scrivi qui sotto{" "}
+                    <span className="font-medium text-primary">elimina il progetto</span>:
                   </p>
                   <Controller
                     control={control}
@@ -158,7 +161,7 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
                             value={value}
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Enter 'delete my project'"
+                            placeholder="Scrivi «elimina il progetto»" // ATLANTE: in Italian
                             autoComplete="off"
                           />
                         </InputGroup>
@@ -170,13 +173,14 @@ export function DeleteProjectModal(props: DeleteProjectModal) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+            <Button variant="secondary" size="md" stretch="auto" label="Annulla" onClick={handleClose} />{" "}
+            {/* ATLANTE: button in Italian */}
             <Button
               variant="danger"
               size="md"
               stretch="auto"
               type="submit"
-              label={isSubmitting ? "Deleting" : "Delete project"}
+              label={isSubmitting ? "Elimino…" : "Elimina il progetto"} // ATLANTE: in Italian
               disabled={!canDelete}
               loading={isSubmitting}
             />

@@ -16,6 +16,8 @@ from django.utils import timezone
 # Module imports
 from plane.license.models import Instance, InstanceEdition
 
+# ATLANTE: Plane's telemetry (push_instance_metrics) is not imported: it stays off
+
 
 class Command(BaseCommand):
     help = "Check if instance in registered else register"

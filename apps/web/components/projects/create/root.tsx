@@ -23,8 +23,10 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import type { TProject } from "@plane/types";
 import { ProjectAttributes } from "./attributes";
 import { getProjectFormValues } from "./utils";
-import { enableStartingFeatures } from "@/atlante/project-features"; // ATLANTE
-import { AtlanteTemplatePicker, applyChosenTemplate } from "@/atlante/components/phases/template-picker"; // ATLANTE
+import { enableStartingFeatures } from "@/atlante/project-features"; // ATLANTE: Atlante part used below
+import { AtlanteTemplatePicker, applyChosenTemplate } from "@/atlante/components/phases/template-picker"; // ATLANTE: Atlante part used below
+import { AtlanteAccountPicker } from "@/atlante/components/phases/account-picker"; // ATLANTE: Atlante part used below
+import { ACCOUNT_FIELD } from "@/atlante/project-account"; // ATLANTE: Atlante part used below
 
 export type TCreateProjectFormProps = {
   setToFavorite?: boolean;
@@ -44,6 +46,8 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   // states
   const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
   const [atlanteTemplate, setAtlanteTemplate] = useState<string | null>(null); // ATLANTE: the project template
+  const [atlanteAccount, setAtlanteAccount] = useState<string | null>(null); // ATLANTE: the Account, obligatory
+  const [atlanteAccountMissing, setAtlanteAccountMissing] = useState(false); // ATLANTE: required agency account
   // form info
   const methods = useForm<TProject>({
     defaultValues: { ...getProjectFormValues(), ...data },
@@ -64,6 +68,11 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   };
 
   const onSubmit = async (formData: Partial<TProject>) => {
+    // ATLANTE: without the Account the project is not created (decision of 28 October)
+    if (!atlanteAccount) {
+      setAtlanteAccountMissing(true);
+      return;
+    }
     // Upper case identifier
     formData.identifier = formData.identifier?.toUpperCase();
     const coverImage = formData.cover_image_url;
@@ -95,7 +104,8 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
       }
     }
 
-    return createProject(workspaceSlug.toString(), formData)
+    const payload: Partial<TProject> & { [ACCOUNT_FIELD]: string } = { ...formData, [ACCOUNT_FIELD]: atlanteAccount }; // ATLANTE: required agency account
+    return createProject(workspaceSlug.toString(), payload)
       .then(async (res) => {
         if (uploadedAssetUrl) {
           await updateCoverImageStatus(res.id, uploadedAssetUrl);
@@ -129,6 +139,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           const nameError = errorData.name?.includes("PROJECT_NAME_ALREADY_EXIST");
           const identifierError = errorData?.identifier?.includes("PROJECT_IDENTIFIER_ALREADY_EXIST");
           const nameSpecialCharError = errorData?.name?.includes("PROJECT_NAME_CANNOT_CONTAIN_SPECIAL_CHARACTERS");
+          const atlanteAccountError: string | undefined = errorData?.[ACCOUNT_FIELD]?.[0]; // ATLANTE: required agency account
 
           if (nameError || identifierError || nameSpecialCharError) {
             if (nameError) {
@@ -154,6 +165,9 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
                 message: t("project_name_cannot_contain_special_characters"),
               });
             }
+          } else if (atlanteAccountError) {
+            // ATLANTE: the server's reason, already in Italian
+            setToast({ type: "error", title: t("toast.error"), message: atlanteAccountError });
           } else {
             setToast({
               type: "error",
@@ -194,12 +208,15 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
             setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
           />
           <ProjectAttributes isMobile={isMobile} />
-          {/* ATLANTE: the template the project starts with */}
-          <AtlanteTemplatePicker
-            workspaceSlug={workspaceSlug.toString()}
-            value={atlanteTemplate}
-            onChange={setAtlanteTemplate}
-          />
+          {/* ATLANTE: the template the project starts with and its Account, obligatory */}
+          <div className="flex flex-wrap items-start gap-2">
+            <AtlanteTemplatePicker
+              workspaceSlug={workspaceSlug.toString()}
+              value={atlanteTemplate}
+              onChange={setAtlanteTemplate}
+            />
+            <AtlanteAccountPicker value={atlanteAccount} onChange={setAtlanteAccount} missing={atlanteAccountMissing} />
+          </div>
         </div>
         <ProjectCreateButtons handleClose={handleClose} />
       </form>

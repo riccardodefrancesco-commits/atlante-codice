@@ -9,6 +9,7 @@ import { Outlet } from "react-router";
 import type { Route } from "./+types/layout";
 
 export const meta: Route.MetaFunction = () => [
+  { title: "Accedi - Atlante" }, // ATLANTE: in italiano (zeta3-progetti#115)
   { name: "robots", content: "index, nofollow" },
   { name: "viewport", content: "width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" },
 ];

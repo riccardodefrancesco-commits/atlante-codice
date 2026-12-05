@@ -17,6 +17,9 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 // local imports
 import { ExtendedAppSidebar } from "./extended-sidebar";
 import { AppSidebar } from "./sidebar";
+import { AtlantePhoneMenuBackdrop } from "@/atlante/components/phone-top-bar"; // ATLANTE: #80
+
+const ATLANTE_MENU_ON_NOTIFICATIONS = true; // ATLANTE: menu also on the notifications page
 
 export const ProjectAppSidebar = observer(function ProjectAppSidebar() {
   // store hooks
@@ -42,10 +45,13 @@ export const ProjectAppSidebar = observer(function ProjectAppSidebar() {
   // handlers
   const handleWidthChange = (width: number) => setValue(width);
 
-  if (isNotificationsPath) return null;
+  // ATLANTE: the menu stays on the page Notifiche, with its entry and the number (design of 28 October)
+  if (isNotificationsPath && !ATLANTE_MENU_ON_NOTIFICATIONS) return null;
 
   return (
     <>
+      <AtlantePhoneMenuBackdrop />
+      {/* ATLANTE: on the phone a touch outside the open menu closes it (#80) */}
       <ResizableSidebar
         showPeek={sidebarPeek}
         defaultWidth={storedValue ?? 250}

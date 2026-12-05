@@ -81,30 +81,53 @@ def client_stats(workspace):
     return stats
 
 
-def client_projects(workspace, client):
-    """The projects of a client, with progress."""
+def client_projects(workspace, client, user=None):
+    """The projects of a client, with progress: the same rule as the list of projects (pezzo 6), the month for the
+    continuous projects and the whole project for the ones with an end."""
+    from plane.atlante.models import ProjectTemplate
+    from plane.atlante.phases import today as rome_today
+    from plane.atlante.projects_list import progress_of, progress_texts
+
     today = workspace_today(workspace)
     links = active_project_links(workspace).filter(client=client).select_related("project")
+    # Who sees which projects of a client is a permission of release 0.6 (compito 03: not now); a guest who sees only
+    # their own tasks does not get the numbers of the others (security reviewer, piece 6).
+    limited = set()
+    if user is not None:
+        from plane.atlante.projects_list import visible_projects
+
+        limited = visible_projects(workspace, user)[2]
     projects = {link.project_id: link.project for link in links}
     counts = {
         row["project_id"]: row
-        for row in _issue_counts(
-            Issue.issue_objects.filter(project_id__in=projects.keys()), "project_id", today
-        )
+        for row in _issue_counts(Issue.issue_objects.filter(project_id__in=projects.keys()), "project_id", today)
     }
+    templates = dict(
+        ProjectTemplate.objects.filter(project_id__in=projects.keys()).values_list("project_id", "template")
+    )
+    archived = [project_id for project_id, project in projects.items() if project.archived_at]
+    progress = progress_of(projects.keys(), templates, rome_today(), archived)
     result = []
     for project_id, project in projects.items():
+        hidden = project_id in limited
         row = counts.get(project_id, {})
+        done, total, month = progress.get(project_id, (0, 0, None))
         result.append(
             {
                 "id": project.id,
                 "name": project.name,
                 "identifier": project.identifier,
                 "archived_at": project.archived_at,
-                "total_issues": row.get("total", 0),
-                "completed_issues": row.get("completed", 0),
-                "open_issues": row.get("open", 0),
-                "overdue_issues": row.get("overdue", 0),
+                # A guest who sees only their own tasks does not get the numbers of the others, not even a zero:
+                # the row stays empty, as on the cards (riprova del pezzo 6).
+                "limited": hidden,
+                "total_issues": None if hidden else row.get("total", 0),
+                "completed_issues": None if hidden else row.get("completed", 0),
+                "open_issues": None if hidden else row.get("open", 0),
+                "overdue_issues": None if hidden else row.get("overdue", 0),
+                "done": None if hidden else done,
+                "total": None if hidden else total,
+                "progress_text": "" if hidden else progress_texts(done, total, month)[0],
             }
         )
     return sorted(result, key=lambda p: p["name"].lower())

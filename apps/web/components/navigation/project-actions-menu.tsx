@@ -18,6 +18,7 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { ATLANTE_SHOW_PUBLISH_PROJECT } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type Props = {
   workspaceSlug: string;
@@ -66,7 +67,8 @@ export function ProjectActionsMenu({
         />
         <MenuContent side="bottom" align="start">
           {/* Publish project settings */}
-          {isAdmin && (
+          {/* ATLANTE: "Pubblica progetto" is hidden, the projects are not published on the web */}
+          {ATLANTE_SHOW_PUBLISH_PROJECT && isAdmin && (
             <MenuItem icon={<Icon icon={ShareAltOutline} />} label={t("publish_project")} onClick={onPublishModal} />
           )}
           <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={onCopyText} />

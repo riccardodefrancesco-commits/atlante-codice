@@ -48,10 +48,10 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       const error =
         err && typeof err === "object" && "error" in err && typeof err.error === "string" && err.error
           ? err.error
-          : "Label could not be deleted. Please try again.";
+          : "Non siamo riusciti a eliminare l'etichetta. Riprova."; // ATLANTE: in Italian
       setToast({
         type: "error",
-        title: "Error!",
+        title: "Errore", // ATLANTE: in Italian
         message: error,
       });
     }
@@ -63,11 +63,12 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete Label"
+      title="Elimina etichetta" // ATLANTE: in Italian
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          {/* ATLANTE: in Italian */}
+          Vuoi eliminare l&apos;etichetta <span className="font-medium text-primary">{data?.name}</span>? Verrà tolta da
+          tutte le task e dalle viste che la usano come filtro.
         </>
       }
     />

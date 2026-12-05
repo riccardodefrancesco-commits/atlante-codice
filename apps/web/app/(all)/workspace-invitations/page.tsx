@@ -87,36 +87,38 @@ function WorkspaceInvitationPage() {
         {invitationDetail && !invitationDetail.responded_at ? (
           error ? (
             <div className="shadow-2xl flex w-full flex-col space-y-4 rounded-sm border border-subtle bg-surface-1 px-4 py-8 text-center md:w-1/3">
-              <h2 className="text-18 uppercase">INVITATION NOT FOUND</h2>
+              <h2 className="text-18 uppercase">Invito non trovato</h2>
+              {/* ATLANTE: in Italian */}
             </div>
           ) : (
             <EmptySpace
-              title={`You have been invited to ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              title={`Invito allo spazio di lavoro ${invitationDetail.workspace.name}`} // ATLANTE: in Italian
+              description="Nello spazio di lavoro trovi i progetti e le task del team, e lavori insieme agli altri." // ATLANTE: in Italian, without Plane
             >
-              <EmptySpaceItem Icon={TickOutline} title="Accept" action={handleAccept} />
-              <EmptySpaceItem Icon={CloseOutline} title="Ignore" action={handleReject} />
+              <EmptySpaceItem /* ATLANTE: in Italian */ Icon={TickOutline} title="Accetta" action={handleAccept} />
+              <EmptySpaceItem /* ATLANTE: in Italian */ Icon={CloseOutline} title="Ignora" action={handleReject} />
             </EmptySpace>
           )
         ) : error || invitationDetail?.responded_at ? (
           invitationDetail?.accepted ? (
             <EmptySpace
-              title={`You are already a member of ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              title={`Fai già parte di ${invitationDetail.workspace.name}`} // ATLANTE: in Italian
+              description="Nello spazio di lavoro trovi i progetti e le task del team, e lavori insieme agli altri." // ATLANTE: in Italian, without Plane
             >
-              <EmptySpaceItem Icon={BoxesOutline} title="Continue to home" href="/" />
+              <EmptySpaceItem /* ATLANTE: in Italian */ Icon={BoxesOutline} title="Vai alla Home" href="/" />
             </EmptySpace>
           ) : (
             <EmptySpace
-              title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-              link={{ text: "Or start from an empty project", href: "/" }}
+              title="Questo invito non è più valido." // ATLANTE: in Italian
+              description="Nello spazio di lavoro trovi i progetti e le task del team, e lavori insieme agli altri." // ATLANTE: in Italian, without Plane
+              link={{ text: "Oppure vai alla Home", href: "/" }} // ATLANTE: in Italian
             >
               {!currentUser ? (
-                <EmptySpaceItem Icon={UserOutline} title="Sign in to continue" href="/" />
+                <EmptySpaceItem /* ATLANTE: in Italian */ Icon={UserOutline} title="Accedi per continuare" href="/" />
               ) : (
-                <EmptySpaceItem Icon={BoxesOutline} title="Continue to home" href="/" />
+                <EmptySpaceItem /* ATLANTE: in Italian */ Icon={BoxesOutline} title="Vai alla Home" href="/" />
               )}
+              {/* ATLANTE: the two links of Plane below are hidden by EmptySpaceItem (ATLANTE_SHOW_PLANE_LINKS) */}
               <EmptySpaceItem Icon={StarOutline} title="Star us on GitHub" href="https://github.com/makeplane" />
               <EmptySpaceItem
                 Icon={ShareAltOutline}

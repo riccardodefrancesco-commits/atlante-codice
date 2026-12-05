@@ -33,8 +33,8 @@ export const IssueModuleActivity = observer(function IssueModuleActivity(props: 
       <>
         {activity.verb === "created" ? (
           <>
-            <span>ha aggiunto questa task al modulo </span>
-            {/* ATLANTE: storico in italiano */}
+            <span>ha aggiunto questa task alla sezione </span>
+            {/* ATLANTE: storico in italiano, "sezione" come nel glossario */}
             <a
               href={`/${activity.workspace_detail?.slug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -46,7 +46,8 @@ export const IssueModuleActivity = observer(function IssueModuleActivity(props: 
           </>
         ) : activity.verb === "updated" ? (
           <>
-            <span>ha impostato il modulo a </span>
+            <span>ha spostato la task nella sezione </span>
+            {/* ATLANTE: "sezione" come nel glossario */}
             <a
               href={`/${activity.workspace_detail?.slug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -58,7 +59,8 @@ export const IssueModuleActivity = observer(function IssueModuleActivity(props: 
           </>
         ) : (
           <>
-            <span>ha tolto la task dal modulo </span>
+            <span>ha tolto la task dalla sezione </span>
+            {/* ATLANTE: "sezione" come nel glossario */}
             <a
               href={`/${activity.workspace_detail?.slug}/projects/${activity.project}/modules/${activity.old_identifier}`}
               target="_blank"

@@ -8,7 +8,7 @@
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import { create } from "axios";
 import { normalizeAPIRequestURL } from "@plane/services";
-import { reportErrorCode } from "@/atlante/error-codes"; // ATLANTE
+import { reportErrorCode } from "@/atlante/error-codes"; // ATLANTE: error codes shown to the person
 
 export abstract class APIService {
   protected baseURL: string;
@@ -48,8 +48,12 @@ export abstract class APIService {
           // "/" to "/?next_path=/" reloads the page in an endless loop instead of
           // letting the sign-in screen render. Only bounce away from private
           // routes.
+          // The query string goes along too: an invite link keeps its
+          // invitation id and token there, and they have to survive sign-in.
           if (currentPath !== "/") {
-            window.location.replace(`/${currentPath ? `?next_path=${encodeURIComponent(currentPath)}` : ``}`);
+            window.location.replace(
+              `/${currentPath ? `?next_path=${encodeURIComponent(currentPath + window.location.search)}` : ``}`
+            );
           }
         }
         reportErrorCode(error); // ATLANTE: shows the code of an unexpected server error, once

@@ -13,6 +13,7 @@ import { MembersOutline } from "@makeplane/propel/icons";
 import { cn, getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+import { personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type AvatarProps = {
   showTooltip: boolean;
@@ -44,7 +45,8 @@ export const ButtonAvatars = observer(function ButtonAvatars(props: AvatarProps)
             <Avatar
               key={userId}
               src={getFileURL(userDetails.avatar_url)}
-              alt={userDetails.display_name}
+              alt={personName(userDetails)} // ATLANTE: the name, not the lowercase display name; one initial
+              fallback={personName(userDetails).charAt(0).toUpperCase() || undefined}
               tooltip={!showTooltip}
             />
           ))}
@@ -56,7 +58,8 @@ export const ButtonAvatars = observer(function ButtonAvatars(props: AvatarProps)
       return (
         <Avatar
           src={getFileURL(userDetails?.avatar_url ?? "")}
-          alt={userDetails?.display_name}
+          alt={personName(userDetails)} // ATLANTE: the name, not the lowercase display name; one initial
+          fallback={personName(userDetails).charAt(0).toUpperCase() || undefined}
           size={size}
           tooltip={!showTooltip}
         />

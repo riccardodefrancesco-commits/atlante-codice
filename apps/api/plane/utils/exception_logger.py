@@ -21,10 +21,10 @@ def log_exception(e, warning=False):
     fields = log_fields(code)
 
     if warning:
-        logger.warning(str(e), extra=fields)
+        logger.warning(str(e), extra=fields)  # ATLANTE: error code in the log
     else:
-        logger.exception(e, extra=fields)
+        logger.exception(e, extra=fields)  # ATLANTE: error code in the log
 
     if settings.DEBUG:
         logger.debug(traceback.format_exc())
-    return code  # ATLANTE
+    return code  # ATLANTE: error code for the response

@@ -13,10 +13,11 @@ import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { ProjectIssueQuickActions } from "../../quick-action-dropdowns";
 import { BaseCalendarRoot } from "../base-calendar-root";
+import { AtlanteProjectCalendar } from "@/atlante/components/calendar/pages"; // ATLANTE: Atlante calendar
 
 export const CalendarLayout = observer(function CalendarLayout() {
   // router
-  const { workspaceSlug } = useParams();
+  const { workspaceSlug, projectId: routeProjectId } = useParams(); // ATLANTE: projectId
   // hooks
   const { allowPermissions } = useUserPermissions();
   // derived values
@@ -27,6 +28,10 @@ export const CalendarLayout = observer(function CalendarLayout() {
       workspaceSlug?.toString(),
       projectId
     );
+
+  // ATLANTE: the calendar of the project (screen 6, compito 03 pezzo 3): Consegna or Pubblicazione, the person
+  if (workspaceSlug && routeProjectId)
+    return <AtlanteProjectCalendar workspaceSlug={workspaceSlug.toString()} projectId={routeProjectId.toString()} />;
 
   return (
     <BaseCalendarRoot

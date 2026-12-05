@@ -5,7 +5,7 @@
  */
 
 export { Select } from "./select";
-export { useSelectContext } from "./context";
+export { SelectTooltipSideContext, useSelectContext } from "./context"; // ATLANTE: SelectTooltipSideContext
 export { useSelectEngine } from "./engine-context";
 export type { SelectEngineContextValue } from "./engine-context";
 export { VirtualListBody } from "./virtual-list-body";

@@ -12,7 +12,7 @@
       "label": "Aggiungi task",
       "cycle": {
         "failed": "Impossibile aggiungere la task al ciclo. Per favore, riprova.",
-        "success": "{count, plural, one {Task} other {Task}} aggiunto al ciclo con successo.",
+        "success": "{count, plural, one {Task aggiunta} other {Task aggiunte}} al ciclo con successo.",
         "loading": "Aggiungendo {count, plural, one {task} other {task}} al ciclo"
       },
       "assignee": "Assegna",
@@ -88,13 +88,13 @@
       "backlog": "Da pianificare"
     },
     "comments": {
-      "placeholder": "Aggiungi commento",
+      "placeholder": "Scrivi un commento… con @ chiami qualcuno",
       "switch": {
         "private": "Passa a commento privato",
         "public": "Passa a commento pubblico"
       },
       "create": {
-        "success": "Commento creato con successo",
+        "success": "Commento pubblicato",
         "error": "Creazione del commento fallita. Per favore, riprova più tardi."
       },
       "update": {
@@ -153,7 +153,7 @@
     "empty_state": {
       "issue_detail": {
         "title": "La task non esiste",
-        "description": "La task che stai cercando non esiste, è stato archiviato o eliminato.",
+        "description": "La task che stai cercando non esiste, è stata archiviata o eliminata.",
         "primary_button": {
           "text": "Visualizza altri task"
         }
@@ -163,9 +163,9 @@
       "label": "Task correlati"
     },
     "archive": {
-      "description": "Solo le task completate o annullati possono essere archiviati",
+      "description": "Solo le task completate o annullate si possono archiviare",
       "label": "Archivia task",
-      "confirm_message": "Sei sicuro di voler archiviare la task? Tutte le task archiviate possono essere ripristinati in seguito.",
+      "confirm_message": "Sei sicuro di voler archiviare la task? Tutte le task archiviate si possono ripristinare in seguito.",
       "success": {
         "label": "Archiviazione riuscita",
         "message": "I tuoi archivi sono disponibili negli archivi del progetto."
@@ -173,7 +173,7 @@
       "failed": {
         "message": "Impossibile archiviare la task. Per favore, riprova."
       },
-      "banner_message": "Questa task è stata archiviata. Vai alla sezione Archivi per ripristinarlo.",
+      "banner_message": "Questa task è stata archiviata. Vai alla sezione Archivi per ripristinarla.",
       "go_to_archives": "Vai agli archivi"
     },
     "restore": {
@@ -204,8 +204,8 @@
     },
     "subscription": {
       "actions": {
-        "subscribed": "Iscrizione alla task avvenuta con successo",
-        "unsubscribed": "Disiscrizione dalla task avvenuta con successo"
+        "subscribed": "Ora segui la task",
+        "unsubscribed": "Non segui più la task"
       }
     },
     "select": {
@@ -376,8 +376,8 @@
     "toasts": {
       "create": {
         "success": {
-          "title": "Task ricorrente creato",
-          "message": "{name}, la task ricorrente, è ora disponibile nel tuo workspace."
+          "title": "Task ricorrente creata",
+          "message": "{name}, la task ricorrente, è ora disponibile nel tuo spazio di lavoro."
         },
         "error": {
           "title": "Non siamo riusciti a creare questa task ricorrente.",
@@ -386,8 +386,8 @@
       },
       "update": {
         "success": {
-          "title": "Task ricorrente aggiornato",
-          "message": "{name}, la task ricorrente, è stato aggiornato."
+          "title": "Task ricorrente aggiornata",
+          "message": "{name}, la task ricorrente, è stata aggiornata."
         },
         "error": {
           "title": "Non siamo riusciti a salvare le modifiche a questa task ricorrente.",
@@ -396,8 +396,8 @@
       },
       "delete": {
         "success": {
-          "title": "Task ricorrente eliminato",
-          "message": "{name}, la task ricorrente, è stato eliminato dal tuo workspace."
+          "title": "Task ricorrente eliminata",
+          "message": "{name}, la task ricorrente, è stata eliminata dal tuo spazio di lavoro."
         },
         "error": {
           "title": "Non siamo riusciti a eliminare questa task ricorrente.",
@@ -408,7 +408,7 @@
     "delete_confirmation": {
       "title": "Elimina task ricorrente",
       "description": {
-        "prefix": "Sei sicuro di voler eliminare la task ricorrente-",
+        "prefix": "Sei sicuro di voler eliminare la task ricorrente ",
         "suffix": "? Tutti i dati relativi alla task ricorrente saranno rimossi definitivamente. Questa azione non può essere annullata."
       }
     }

@@ -55,12 +55,10 @@ export const IssueSubscription = observer(function IssueSubscription(props: TIss
     try {
       if (isSubscribed) await removeSubscription(workspaceSlug, projectId, issueId);
       else await createSubscription(workspaceSlug, projectId, issueId);
+      // ATLANTE: one line, "Ora segui la task", without "Successo!" in front
       setToast({
         type: "success",
-        title: t("toast.success"),
-        message: isSubscribed
-          ? t("issue.subscription.actions.unsubscribed")
-          : t("issue.subscription.actions.subscribed"),
+        title: isSubscribed ? t("issue.subscription.actions.unsubscribed") : t("issue.subscription.actions.subscribed"),
       });
       setLoading(false);
     } catch {

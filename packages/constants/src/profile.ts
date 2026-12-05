@@ -60,33 +60,34 @@ export const PREFERENCE_OPTIONS: {
  * @type {Array<{value: EStartOfTheWeek, label: string}>}
  * @constant
  */
+// ATLANTE: the days in Italian
 export const START_OF_THE_WEEK_OPTIONS = [
   {
     value: EStartOfTheWeek.SUNDAY,
-    label: "Sunday",
+    label: "Domenica", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.MONDAY,
-    label: "Monday",
+    label: "Lunedì", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.TUESDAY,
-    label: "Tuesday",
+    label: "Martedì", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.WEDNESDAY,
-    label: "Wednesday",
+    label: "Mercoledì", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.THURSDAY,
-    label: "Thursday",
+    label: "Giovedì", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.FRIDAY,
-    label: "Friday",
+    label: "Venerdì", // ATLANTE: days in Italian
   },
   {
     value: EStartOfTheWeek.SATURDAY,
-    label: "Saturday",
+    label: "Sabato", // ATLANTE: days in Italian
   },
 ];

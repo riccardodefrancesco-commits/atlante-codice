@@ -100,6 +100,11 @@ app.conf.beat_schedule = {
         "task": "plane.atlante.tasks.client_approvals",
         "schedule": crontab(hour=5, minute=15),  # UTC 05:15, 6:15 or 7:15 in Rome
     },
+    # ATLANTE: the automatic rules valid for many projects (assaggio C), after the approvals
+    "atlante-automatic-rules": {
+        "task": "plane.atlante.tasks.automatic_rules",
+        "schedule": crontab(hour=5, minute=30),  # UTC 05:30, 6:30 or 7:30 in Rome
+    },
     # ATLANTE: the monthly report task of every social project, on the first day of the month
     "atlante-monthly-reports": {
         "task": "plane.atlante.tasks.monthly_reports",

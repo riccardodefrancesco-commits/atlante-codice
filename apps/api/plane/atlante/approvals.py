@@ -11,7 +11,9 @@ Until the portal (release 0.10), as decided by Rick on 22 October:
   count: sent on 20 October, the client has until 4 November included. The reminder is the twelfth day;
 - "Approva" takes the task to the next phase; "Chiedi modifiche" takes it back to the production phase
   with the same urgency, and the revision round goes up if it is a full round (file _2), not a micro
-  fix. The rounds included are those of the client's contract; the others are paid;
+  fix. The rounds included are those of the client's contract; the others are paid. A round is a request
+  for changes: with 2 rounds included the client asks twice for free, the third request is the first paid
+  (Rick, 10 November; before, the first version counted as round 1 and the second request was already paid);
 - from the sixteenth day the content is approved by silent consent, but Atlante does not approve by
   itself: it shows "Silenzio-assenso da confermare" and a person confirms it. The presentations of
   strategy, brand and site need an explicit yes: the task stays where it is;
@@ -23,18 +25,21 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
-from plane.atlante.models import Client, ClientApproval, PhaseBinding
+from plane.atlante.models import Client, ClientApproval, Correction, PhaseBinding
 from plane.atlante.phases import (
+    _covers_follow,
     _notify,
     _record,
+    _set_deadline,
     _state_name,
-    italian_date,
     person_name,
     phase_of,
     responsible,
     today,
+    with_article,
     work_type,
 )
+from plane.atlante.notices import client_decided, instead_of_tocca_a_te
 from plane.atlante.services import effective_client_id
 from plane.db.models import Issue, State
 
@@ -54,7 +59,18 @@ def included_rounds(issue):
 
 
 def used_rounds(issue):
+    """The full revision rounds the client asked: the requests for changes that count (not the micro fixes)."""
     return ClientApproval.objects.filter(issue=issue, status=ClientApproval.CHANGES, counts_round=True).count()
+
+
+def rounds_word(count):
+    """ "1 giro", "2 giri": singular and plural always right."""
+    return "nessun giro" if count == 0 else "1 giro" if count == 1 else f"{count} giri"
+
+
+def round_of_included(number, included):
+    """ "1 di 2 inclusi", "1 di 1 incluso"."""
+    return f"{number} di {included} {'incluso' if included == 1 else 'inclusi'}"
 
 
 def open_approval(issue):
@@ -103,8 +119,17 @@ def send(issue, approval, user):
     if approval.consent:
         until = "serve il suo sì, senza silenzio-assenso"
     else:
-        until = f"ha tempo fino al {italian_date(approval.due_on)} compreso per rispondere"
-    _record(issue, _state_name(issue), f"Inviato al cliente da {person_name(user)}: {until}.")
+        until = f"ha tempo fino {with_article('al', approval.due_on)} compreso per rispondere"
+    # The delivery of a client's phase is the client's last day: it counts from the sending, not from the day the
+    # task entered the phase (decision of 22 October; rules reviewer, 9 November, point 4). Otherwise the task
+    # would be "in ritardo" while the client still has days.
+    moved = ""
+    if issue.target_date != approval.due_on:
+        _set_deadline(issue, approval.due_on)
+        moved = f" La consegna passa {with_article('al', approval.due_on)}: i {ANSWER_DAYS} giorni contano dall'invio."
+    _record(issue, _state_name(issue), f"Inviato al cliente da {person_name(user)}: {until}.{moved}", actor=user)
+    if moved:
+        _covers_follow(issue)
     return approval
 
 
@@ -129,11 +154,16 @@ def approval_target_name(issue, approval):
     return target.name if target else None
 
 
-def decide(issue, approval, *, approved, user, note="", counts=True, silent=False):
+def decide(issue, approval, *, approved, user, note="", counts=True, silent=False, corrections=()):
     """The client's answer, or the silent consent confirmed by a person: the task moves on, or goes
-    back, by itself. Returns the approval."""
+    back, by itself. With the changes, the corrections the client asked: rows with a tick in the Revisioni
+    section, as (text, reference, attachment asset) already checked. Returns the approval."""
     template, phase = phase_of(approval.state_id)
     target = _target_state(issue, template, phase, approved) if phase else None
+    # The client answered after the 15 days, before anybody confirmed the silent consent: the changes can still be
+    # recorded, as a usual round, and the history says when they came (Rick, 10 November). After the confirmation
+    # the task has moved on and nothing is open any more.
+    after_the_days = not approved and silent_consent_due(approval)
     with transaction.atomic():
         approval.status = (
             ClientApproval.AUTO_APPROVED if silent else ClientApproval.APPROVED if approved else ClientApproval.CHANGES
@@ -145,6 +175,10 @@ def decide(issue, approval, *, approved, user, note="", counts=True, silent=Fals
             approval.note = note.strip()
             approval.counts_round = counts
         approval.save()
+        for text, reference, asset in corrections if not approved else ():
+            row = Correction(issue=issue, approval=approval, text=text, reference=reference, attachment=asset)
+            row.created_by = user
+            row.save()
         where = f" La task passa alla fase {target.name}." if target else ""
         if silent:
             text = (
@@ -157,28 +191,58 @@ def decide(issue, approval, *, approved, user, note="", counts=True, silent=Fals
             included, used = included_rounds(issue), used_rounds(issue)
             asked = f": «{approval.note}»" if approval.note else ""
             if not counts:
-                rounds = "Micro correzione: il giro non conta."
-            elif used + 1 <= included:
-                rounds = f"Comincia il giro di revisione {used + 1} di {included} inclusi."
+                rounds, changes = "Micro correzione: il giro non conta.", "micro correzione"
+            elif used <= included:  # `used` already counts this request
+                rounds = f"Comincia il giro di revisione {round_of_included(used, included)}."
+                # The same words as the history and the section (test of 10 November: it said "revisione 2 di 2
+                # incluse").
+                changes = f"giro di revisione {round_of_included(used, included)}"
             else:
-                rounds = f"Comincia un giro extra, a pagamento: il contratto comprende {included} giri."
+                # Rick, 11 November: the paid rounds are numbered, "giro extra 1", "giro extra 2".
+                extra = used - included
+                rounds = (
+                    f"Comincia il giro extra {extra}, a pagamento: il contratto comprende {rounds_word(included)}."
+                )
+                changes = f"giro extra {extra}, a pagamento"
             back = f" La task torna alla fase {target.name} con la stessa urgenza." if target else ""
-            text = f"Il cliente ha chiesto modifiche{asked}, registrato da {person_name(user)}. {rounds}{back}"
-        _record(issue, _state_name(issue), text)
-        if target is not None:
-            issue.state = target
-            issue.save()
+            listed = f" Le correzioni sono {len(corrections)}." if corrections else ""
+            late = ""
+            if after_the_days:
+                late = (
+                    f" La richiesta è arrivata dopo i {ANSWER_DAYS} giorni, "
+                    "prima che il silenzio-assenso fosse confermato."
+                )
+            text = (
+                f"Il cliente ha chiesto modifiche{asked}, registrato da {person_name(user)}.{late} "
+                f"{rounds}{listed}{back}"
+            )
+        _record(issue, _state_name(issue), text, actor=user)
+        quiet = () if approved or target is None else list(fixers_of_changes_after(issue, approval))
+        with instead_of_tocca_a_te(quiet):
+            if target is not None:
+                issue.state = target
+                issue.save()
+        if not silent:  # the silent consent is confirmed by the responsible: nothing to tell
+            client_decided(issue, approval, approved, "" if approved else changes)
     return approval
+
+
+def fixers_of_changes_after(issue, approval):
+    """Who will correct, as reviews.fixers_of_changes says once the task is back."""
+    from plane.atlante.reviews import fixers_of_changes
+
+    return fixers_of_changes(issue, approval)
 
 
 def daily(day=None, workspace_id=None):
     """Every morning: the reminder of the twelfth day and, from the sixteenth, the notice to the
     responsible person: silent consent to confirm, or an explicit yes that is late. Atlante never
     approves by itself. Returns what it did, for the log. With workspace_id, only that workspace
-    (the mornings of invented data being prepared)."""
+    (the mornings of invented data being prepared). Archived projects are skipped, as the automatic rules
+    and the monthly report do: an archived round of the online trial stays as it was."""
     day = day or today()
     done = {"reminders": 0, "to_confirm": 0, "late": 0}
-    waiting = ClientApproval.objects.filter(status=ClientApproval.WAITING)
+    waiting = ClientApproval.objects.filter(status=ClientApproval.WAITING, issue__project__archived_at__isnull=True)
     if workspace_id is not None:
         waiting = waiting.filter(issue__workspace_id=workspace_id)
     for approval in waiting:
@@ -215,9 +279,10 @@ def daily(day=None, workspace_id=None):
                     "Serve il suo sì: senza risposta la task resta ferma."
                 )
             else:
-                due, after = italian_date(approval.due_on), italian_date(approval.due_on + timedelta(days=1))
+                due = with_article("il", approval.due_on)
+                after = with_article("dal", approval.due_on + timedelta(days=1))
                 text = (
-                    f"Giorno del promemoria: va ricordato al cliente. Se non risponde entro il {due}, dal {after} "
+                    f"Giorno del promemoria: va ricordato al cliente. Se non risponde entro {due}, {after} "
                     "il lavoro si considera approvato (articolo 9.1)."
                 )
             _record(issue, _state_name(issue), text)

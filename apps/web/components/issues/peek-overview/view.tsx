@@ -26,6 +26,8 @@ import { IssuePeekOverviewHeader } from "./header";
 import { PeekOverviewIssueDetails } from "./issue-detail";
 import { IssuePeekOverviewLoader } from "./loader";
 import { PeekOverviewProperties } from "./properties";
+import { AtlanteTaskSheet } from "@/atlante/components/task-sheet/sheet"; // ATLANTE: Atlante part used below
+import { ATLANTE_TASK_SHEET } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 interface IIssueView {
   workspaceSlug: string;
@@ -121,9 +123,13 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
   const peekOverviewIssueClassName = cn(
     !embedIssue
       ? "absolute z-[25] flex flex-col overflow-hidden rounded-sm border border-subtle bg-surface-1 transition-all duration-300"
-      : `h-full w-full`,
+      : ATLANTE_TASK_SHEET
+        ? "flex h-full w-full flex-col overflow-hidden" // ATLANTE: in Notifiche only the sheet scrolls, the buttons on top stay (pezzo 5)
+        : `h-full w-full`,
     !embedIssue && {
-      "top-0 right-0 bottom-0 w-full border-0 border-l md:w-[50%]": peekMode === "side-peek",
+      // ATLANTE: the panel of the board is 640 px wide (screen 9)
+      "top-0 right-0 bottom-0 w-full border-0 border-l md:w-[50%]": peekMode === "side-peek" && !ATLANTE_TASK_SHEET,
+      "top-0 right-0 bottom-0 w-full border-0 border-l md:w-[640px]": peekMode === "side-peek" && ATLANTE_TASK_SHEET,
       "top-[8.33%] left-[8.33%] size-5/6": peekMode === "modal",
       "absolute inset-0 m-4": peekMode === "full-screen",
     }
@@ -134,7 +140,8 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
   const portalContainer = document.getElementById("full-screen-portal") as HTMLElement;
 
   const content = (
-    <div className="w-full text-body-sm-regular">
+    // ATLANTE: in Notifiche as high as the panel, so that only the sheet scrolls (second test of the pezzo 5)
+    <div className={cn("w-full text-body-sm-regular", { "h-full": embedIssue && ATLANTE_TASK_SHEET })}>
       {issueId && (
         <div
           ref={issuePeekOverviewRef}
@@ -173,7 +180,18 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
               />
               {/* content */}
               <div className="vertical-scrollbar relative scrollbar-md h-full w-full overflow-hidden overflow-y-auto">
-                {["side-peek", "modal"].includes(peekMode) ? (
+                {/* ATLANTE: the same sheet as the full page (screen 9), with shorter summaries */}
+                {ATLANTE_TASK_SHEET ? (
+                  <AtlanteTaskSheet
+                    workspaceSlug={workspaceSlug}
+                    projectId={projectId}
+                    issueId={issueId}
+                    issueOperations={issueOperations}
+                    isEditable={!disabled}
+                    isArchived={is_archived}
+                    variant="panel"
+                  />
+                ) : ["side-peek", "modal"].includes(peekMode) ? (
                   <div className="relative flex flex-col gap-3 space-y-3 px-8 py-5">
                     <PeekOverviewIssueDetails
                       editorRef={editorRef}

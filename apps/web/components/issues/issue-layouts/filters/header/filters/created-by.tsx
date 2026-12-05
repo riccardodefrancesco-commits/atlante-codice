@@ -17,6 +17,7 @@ import { FilterHeader, FilterOption } from "@/components/issues/issue-layouts/fi
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   appliedFilters: string[] | null;
@@ -79,8 +80,8 @@ export const FilterCreatedBy = observer(function FilterCreatedBy(props: Props) {
                       onClick={() => handleUpdate(member.id)}
                       icon={
                         <Avatar
-                          alt={member.display_name}
-                          fallback={member.display_name?.[0]?.toUpperCase()}
+                          alt={avatarName(member)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                          fallback={personInitial(avatarName(member))} // ATLANTE: one initial
                           src={getFileURL(member.avatar_url)}
                           size="xs"
                         />

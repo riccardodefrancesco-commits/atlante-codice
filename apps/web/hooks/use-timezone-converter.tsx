@@ -29,7 +29,7 @@ export const useTimeZoneConverter = (projectId: string) => {
       // convert the date to the user's timezone
       const convertedDate = new Date(date).toLocaleString("en-US", { timeZone: userTimezone });
       // return the formatted date
-      return format(convertedDate, formatToken, { locale: italian }); // ATLANTE
+      return format(convertedDate, formatToken, { locale: italian }); // ATLANTE: dates in Italian
     },
     [userTimezone]
   );

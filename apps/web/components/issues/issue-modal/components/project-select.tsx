@@ -10,6 +10,7 @@ import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 // plane imports
 import { ETabIndices } from "@plane/constants";
+import { useTranslation } from "@plane/i18n"; // ATLANTE: Italian texts
 // types
 import type { TIssue } from "@plane/types";
 import { getTabIndex } from "@plane/utils";
@@ -18,6 +19,7 @@ import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useAtlanteViewTask } from "@/atlante/components/issue-modal/view-context"; // ATLANTE: Atlante part used below
 
 type TIssueProjectSelectProps = {
   control: Control<TIssue>;
@@ -31,6 +33,8 @@ export const IssueProjectSelect = observer(function IssueProjectSelect(props: TI
   const { isMobile } = usePlatformOS();
   // context hooks
   const { allowedProjectIds } = useIssueModal();
+  const atlanteView = useAtlanteViewTask(); // ATLANTE: the window opened from a view of the Sfera (pezzo 9)
+  const { t } = useTranslation(); // ATLANTE: Italian texts
 
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
 
@@ -52,6 +56,10 @@ export const IssueProjectSelect = observer(function IssueProjectSelect(props: TI
           multiple={false}
           variant="pill-md"
           filterOption={(id) => allowedProjectIds.includes(id)}
+          // ATLANTE: from a view of the Sfera no project is chosen for the person: the choice says what to do
+          placeholder={atlanteView ? t("atlante.sfera.views.task.choose_project") : undefined}
+          // ATLANTE: the whole name of the project when there is room ("Gamma Palestre · Video"; prova del pezzo 9)
+          className="max-w-80"
           tabIndex={getIndex("project_id")}
           disabled={disabled}
         />

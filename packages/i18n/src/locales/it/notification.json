@@ -7,22 +7,22 @@
       "mark_read": "Segna come letto",
       "mark_unread": "Segna come non letto",
       "refresh": "Aggiorna",
-      "filters": "Filtri Notifiche",
+      "filters": "Filtri delle notifiche",
       "show_unread": "Mostra non lette",
-      "show_snoozed": "Mostra snoozate",
+      "show_snoozed": "Mostra rimandate",
       "show_archived": "Mostra archiviate",
       "mark_archive": "Archivia",
       "mark_unarchive": "Rimuovi da archivio",
-      "mark_snooze": "Snoozed",
-      "mark_unsnooze": "Annulla snooze"
+      "mark_snooze": "Rimanda",
+      "mark_unsnooze": "Annulla"
     },
     "toasts": {
       "read": "Notifica segnata come letta",
       "unread": "Notifica segnata come non letta",
       "archived": "Notifica archiviata",
       "unarchived": "Notifica rimossa dall'archivio",
-      "snoozed": "Notifica snoozata",
-      "unsnoozed": "Notifica desnoozata"
+      "snoozed": "Notifica rimandata",
+      "unsnoozed": "Di nuovo nell'elenco"
     },
     "empty_state": {
       "detail": {
@@ -38,13 +38,13 @@
       }
     },
     "tabs": {
-      "all": "Tutti",
+      "all": "Tutte",
       "mentions": "Menzioni"
     },
     "filter": {
-      "assigned": "Assegnati a me",
-      "created": "Creati da me",
-      "subscribed": "Iscritti da me"
+      "assigned": "Assegnate a me",
+      "created": "Create da me",
+      "subscribed": "Che segui"
     },
     "snooze": {
       "1_day": "1 giorno",

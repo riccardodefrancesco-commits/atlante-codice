@@ -29,7 +29,7 @@ function ProjectSettingsPage({ params }: Route.ComponentProps) {
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
 
-  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - General Settings` : undefined;
+  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - Impostazioni generali` : undefined; // ATLANTE: tab title in Italian
 
   return (
     <SettingsContentWrapper header={<GeneralProjectSettingsHeader />}>

@@ -8,7 +8,19 @@ import type { TLogoProps } from "./common";
 import type { TIssuePriorities } from "./issues";
 
 export type TRecentActivityFilterKeys = "all item" | "issue" | "page" | "project" | "workspace_page";
-export type THomeWidgetKeys = "quick_links" | "recents" | "my_stickies" | "quick_tutorial" | "new_at_plane";
+export type THomeWidgetKeys =
+  | "quick_links"
+  | "recents"
+  | "my_stickies"
+  | "quick_tutorial"
+  | "new_at_plane"
+  // ATLANTE: the panels of the Home by role (compito 03, pezzo 2)
+  | "atlante_ti_chiedono"
+  | "atlante_tuoi_progetti"
+  | "atlante_da_assegnare"
+  | "atlante_approvazioni"
+  | "atlante_stato_progetti"
+  | "atlante_chi_libero";
 
 export type THomeWidgetProps = {
   workspaceSlug: string;

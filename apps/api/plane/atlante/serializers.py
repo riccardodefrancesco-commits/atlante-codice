@@ -7,6 +7,7 @@ import re
 from rest_framework import serializers
 
 from plane.app.serializers.base import BaseSerializer
+from plane.atlante.client_images import versions
 from plane.atlante.models import Client
 from plane.db.models import User, WorkspaceMember
 
@@ -17,6 +18,14 @@ MEMBER_ROLES = (15, 20)
 
 class ClientSerializer(BaseSerializer):
     internal_contact = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), allow_null=True, required=False)
+    # The versions of the logo and of the symbol (pezzo 6): {"logo": "1730...", "simbolo": "..."}, only the ones there.
+    images = serializers.SerializerMethodField()
+
+    def get_images(self, client):
+        known = self.context.get("images")
+        if known is not None:
+            return known.get(client.id, {})
+        return versions([client.id]).get(client.id, {})
 
     class Meta:
         model = Client
@@ -30,12 +39,13 @@ class ClientSerializer(BaseSerializer):
             "website",
             "internal_notes",
             "included_revisions",
+            "images",
             "archived_at",
             "created_at",
             "updated_at",
             "created_by",
         ]
-        read_only_fields = ["id", "archived_at", "created_at", "updated_at", "created_by"]
+        read_only_fields = ["id", "images", "archived_at", "created_at", "updated_at", "created_by"]
 
     def validate_name(self, value):
         value = value.strip()

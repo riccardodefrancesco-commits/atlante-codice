@@ -38,42 +38,52 @@ const TOUR_STEPS: {
 }[] = [
   {
     key: "work-items",
-    title: "Plan with work items",
+    // ATLANTE: in Italian
+    title: "Pianifica con le task",
     description:
-      "The work item is the building block of the Plane. Most concepts in Plane are either associated with work items and their properties.",
+      // ATLANTE: in Italian
+      "La task è il mattone di Atlante. Quasi tutto in Atlante è legato alle task e alle loro proprietà.",
     image: IssuesTour,
     nextStep: "cycles",
   },
   {
     key: "cycles",
-    title: "Move with cycles",
+    // ATLANTE: in Italian
+    title: "Avanza con i cicli",
     description:
-      "Cycles help you and your team to progress faster, similar to the sprints commonly used in agile development.",
+      // ATLANTE: in Italian
+      "I cicli aiutano te e il tuo team ad andare più veloci, a periodi di tempo fissi.",
     image: CyclesTour,
     prevStep: "work-items",
     nextStep: "modules",
   },
   {
     key: "modules",
-    title: "Break into modules",
-    description: "Modules break your big thing into Projects or Features, to help you organize better.",
+    // ATLANTE: in Italian
+    title: "Dividi in sezioni",
+    // ATLANTE: in Italian
+    description: "Le sezioni dividono il lavoro grande in gruppi di task, per tenerlo più in ordine.",
     image: ModulesTour,
     prevStep: "cycles",
     nextStep: "views",
   },
   {
     key: "views",
-    title: "Views",
+    // ATLANTE: in Italian
+    title: "Viste",
     description:
-      "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks.",
+      // ATLANTE: in Italian
+      "Crea filtri su misura per vedere solo le task che ti servono. Salvali e condividili in pochi clic.",
     image: ViewsTour,
     prevStep: "modules",
     nextStep: "pages",
   },
   {
     key: "pages",
-    title: "Document with pages",
-    description: "Use Pages to quickly jot down work items when you're in a meeting or starting a day.",
+    // ATLANTE: in Italian
+    title: "Scrivi con le pagine",
+    // ATLANTE: in Italian
+    description: "Usa le pagine per annotare al volo le task durante una riunione o all'inizio della giornata.",
     image: PagesTour,
     prevStep: "views",
   },
@@ -99,12 +109,13 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
               <PlaneLockup className="h-10 w-auto text-on-color" />
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
+              {/* ATLANTE: in Italian, with Atlante */}
               <h3 className="font-semibold sm:text-18">
-                Welcome to Plane, {currentUser?.first_name} {currentUser?.last_name}
+                Benvenuto in Atlante, {currentUser?.first_name} {currentUser?.last_name}
               </h3>
+              {/* ATLANTE: in Italian, with Atlante */}
               <p className="mt-3 text-13 text-secondary">
-                We{"'"}re glad that you decided to try out Plane. You can now manage your projects with ease. Get
-                started by creating a project.
+                Qui segui i progetti e le task del team. Per cominciare apri un progetto dal menu a sinistra.
               </p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">
@@ -112,7 +123,8 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Take a Product Tour"
+                    // ATLANTE: in Italian
+                    label="Fai il giro di Atlante"
                     onClick={() => {
                       setStep("work-items");
                     }}
@@ -159,7 +171,8 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Back"
+                      // ATLANTE: in Italian
+                      label="Indietro"
                       onClick={() => setStep(currentStep.prevStep ?? "welcome")}
                     />
                   )}
@@ -168,7 +181,8 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="primary"
                       size="sm"
                       stretch="auto"
-                      label="Next"
+                      // ATLANTE: in Italian
+                      label="Avanti"
                       onClick={() => setStep(currentStep.nextStep ?? "work-items")}
                     />
                   )}
@@ -178,7 +192,8 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Create your first project"
+                    // ATLANTE: in Italian
+                    label="Crea il tuo primo progetto"
                     onClick={() => {
                       onComplete();
                       toggleCreateProjectModal(true);

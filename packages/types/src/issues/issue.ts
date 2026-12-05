@@ -64,9 +64,18 @@ export type TBaseIssue = {
   module_ids: string[] | null;
   type_id: string | null;
   atlante_client_id?: string | null; // ATLANTE: effective client (own or of the project)
+  atlante_copy_by?: string | null; // ATLANTE: who made this copy with "Duplica", while it can still be taken away
   atlante_publish_date?: string | null; // ATLANTE: the publication date, second date of every task
   atlante_work_type?: string | null; // ATLANTE: the kind of work (video, copertina, post...)
   atlante_approval_due?: string | null; // ATLANTE: last day for the client's answer, while it waits
+  atlante_approval_status?: string | null; // ATLANTE: the client's approval in the phase, da_inviare or attesa
+  atlante_approval_consent?: boolean | null; // ATLANTE: that approval needs an explicit yes
+  atlante_rounds_used?: number | null; // ATLANTE: full revision rounds asked by the client
+  atlante_rounds_included?: number | null; // ATLANTE: revision rounds of the client's contract
+  atlante_review_open?: boolean | null; // ATLANTE: an internal review is open
+  atlante_seen_ids?: string[] | null; // ATLANTE: the reviewers who have marked "Visto"
+  atlante_reviewer_ids?: string[] | null; // ATLANTE: the reviewers who have to look, while the internal review is open
+  atlante_choose_role?: string | null; // ATLANTE: the role still to choose on the task in its phase ("editor" in Girato)
 
   created_at: string;
   updated_at: string;

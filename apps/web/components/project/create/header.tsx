@@ -40,15 +40,21 @@ function ProjectCreateHeader(props: Props) {
 
   return (
     <div className="group relative h-44 w-full rounded-lg">
-      <CoverImage
-        src={coverImage}
-        alt={t("project_cover_image_alt")}
-        className="absolute top-0 left-0 h-full w-full rounded-lg"
-      />
+      {/* ATLANTE: without an image a plain area, not the waiting animation: the image is chosen only if wanted */}
+      {coverImage ? (
+        <CoverImage
+          src={coverImage}
+          alt={t("project_cover_image_alt")}
+          className="absolute top-0 left-0 h-full w-full rounded-lg"
+        />
+      ) : (
+        <div className="absolute top-0 left-0 h-full w-full rounded-lg bg-layer-3" data-atlante="project-no-image" />
+      )}
       {isClosable && (
         <div className="absolute top-2 right-2 p-2">
           <button type="button" aria-label={t("close")} onClick={handleClose} tabIndex={getIndex("close")}>
-            <CloseOutline className="h-5 w-5 text-on-color" />
+            {/* ATLANTE: visible also on the plain area */}
+            <CloseOutline className={coverImage ? "h-5 w-5 text-on-color" : "h-5 w-5 text-secondary"} />
           </button>
         </div>
       )}
@@ -58,7 +64,7 @@ function ProjectCreateHeader(props: Props) {
           control={control}
           render={({ field: { value, onChange } }) => (
             <ImagePickerPopover
-              label={t("change_cover")}
+              label={value ? t("change_cover") : t("atlante.projects.choose_image")} // ATLANTE: no image yet
               onChange={(data) => {
                 onChange(data);
                 handleFormOnChange?.();

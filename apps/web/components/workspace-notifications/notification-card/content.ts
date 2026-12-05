@@ -6,7 +6,7 @@
 
 import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 import type { TNotificationContentMap } from "@/components/workspace-notifications/sidebar/notification-card/content";
-import { ATLANTE_NOTIFICATION_CONTENT_MAP } from "@/atlante/notifications"; // ATLANTE
+import { ATLANTE_NOTIFICATION_CONTENT_MAP } from "@/atlante/notifications"; // ATLANTE: Atlante part used below
 
 // Additional notification content map for CE (empty - EE extends this)
 export const ADDITIONAL_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = { ...ATLANTE_NOTIFICATION_CONTENT_MAP }; // ATLANTE: notices of the phase rules

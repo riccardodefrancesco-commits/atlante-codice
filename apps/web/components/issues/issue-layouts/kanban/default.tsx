@@ -35,6 +35,7 @@ import { getGroupByColumns, isWorkspaceLevel, getApproximateCardHeight } from ".
 // components
 import { HeaderGroupByCard } from "./headers/group-by-card";
 import { KanbanGroup } from "./kanban-group";
+import { useAtlanteClosedColumns } from "@/atlante/components/board/closed-phases"; // ATLANTE: Atlante part used below
 
 export interface IKanBan {
   issuesMap: IIssueMap;
@@ -105,6 +106,8 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
   const isDragDisabled = !issueKanBanView?.getCanUserDragDrop(group_by, sub_group_by);
 
   const { getIsWorkflowWorkItemCreationDisabled } = useWorkFlowFDragNDrop(group_by, sub_group_by);
+  // ATLANTE: the closed phases are squares in the bar on the left, not columns (screen 5)
+  const atlanteClosed = useAtlanteClosedColumns();
 
   const list = getGroupByColumns({
     groupBy: group_by as GroupByColumnTypes,
@@ -151,6 +154,7 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
           const groupByVisibilityToggle = visibilityGroupBy(subList);
 
           if (groupByVisibilityToggle.showGroup === false) return <></>;
+          if (!sub_group_by && atlanteClosed?.isClosedColumn(subList.id)) return null; // ATLANTE: closed phases of the board
 
           const issueIds = isSubGroup
             ? ((groupedIssueIds as TSubGroupedIssues)?.[subList.id]?.[sub_group_id] ?? [])
@@ -163,7 +167,8 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
               key={subList.id}
               className={`group relative flex flex-shrink-0 flex-col ${
                 groupByVisibilityToggle.showIssues ? `w-[350px]` : ``
-              } `}
+              } ${sub_group_by ? "" : (atlanteClosed?.columnClass(subList.id) ?? "")}`} // ATLANTE: opening and closing
+              data-atlante-column={subList.id} // ATLANTE: closed phases of the board
             >
               {sub_group_by === null && (
                 <div className="sticky top-0 z-[2] w-full flex-shrink-0 bg-surface-2 py-1">

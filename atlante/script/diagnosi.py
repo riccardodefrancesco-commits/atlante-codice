@@ -25,7 +25,7 @@ import sys
 import time
 import urllib.request
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +40,9 @@ SERVICES = {
     "beat-worker": "Lavori a orario fisso",
 }
 LOGGED = ["api", "worker", "beat-worker"]
+# Plane also writes its errors in a file (apps/api/plane/logs/plane-error.log, rotated with a date): the background
+# work writes there what never reaches the Docker log (the rest of zeta3-progetti#90).
+ERROR_FILES = ROOT / "apps" / "api" / "plane" / "logs"
 # Port: what answers there. None of them must answer the whole network (zeta3-progetti#10).
 PORTS = {
     5432: "database",
@@ -307,7 +310,41 @@ def read_logs():
                 errors[key] += 1
                 if item.get("codice"):
                     codes[key].append(item["codice"])
+    seen = {code for found in codes.values() for code in found}
+    for key, code in read_error_files(seen):
+        errors[key] += 1
+        if code:
+            codes[key].append(code)
     return errors, server_errors, slow, codes
+
+
+def read_error_files(seen):
+    """Errors of the last 24 hours in Plane's error files, the ones not already in the Docker log (same code)."""
+    found = []
+    if not ERROR_FILES.is_dir():
+        return found
+    limit = datetime.now(timezone.utc) - timedelta(hours=24)
+    for path in sorted(ERROR_FILES.glob("plane-error.log*")):
+        try:
+            if datetime.fromtimestamp(path.stat().st_mtime, timezone.utc) < limit:
+                continue
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            try:
+                item = json.loads(line)
+                when = datetime.strptime(item["asctime"][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            except (ValueError, KeyError, TypeError):
+                continue
+            code = item.get("codice")
+            if when < limit or item.get("levelname") not in ("ERROR", "CRITICAL") or (code and code in seen):
+                continue
+            if code:
+                seen.add(code)
+            message = (item.get("message") or "").splitlines()[0] if item.get("message") else ""
+            found.append((f"Registro su file: {item.get('name')}: {normalize(message)}", code))
+    return found
 
 
 def report():
@@ -370,7 +407,7 @@ def report():
     advice = [f"{part}: {detail}" for state, part, detail in results if state in (BAD, WARN)]
     lines += [f"- {a}" for a in advice] if advice else ["- Niente: tutto in ordine."]
     lines.append("")
-    lines.append("Il registro degli errori in locale è quello di Docker (console). Non contiene password né contenuto delle task; nel resoconto gli identificativi sono sostituiti da {id}.")
+    lines.append("Il registro degli errori in locale è quello di Docker (console), più il file `apps/api/plane/logs/plane-error.log` di Plane per quello che non arriva a Docker. Non contiene password né contenuto delle task; nel resoconto gli identificativi sono sostituiti da {id}.")
     text = "\n".join(lines) + "\n"
 
     folder = ROOT / "atlante" / "locale" / "diagnosi"

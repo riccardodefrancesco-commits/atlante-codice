@@ -12,6 +12,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { getFileURL } from "@plane/utils";
 // types
 import { useMember } from "@/hooks/store/use-member";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   handleRemove: (val: string) => void;
@@ -36,8 +37,8 @@ export const AppliedMembersFilters = observer(function AppliedMembersFilters(pro
         return (
           <div key={memberId} className="flex items-center gap-1 rounded-sm bg-layer-1 px-1.5 py-1 text-11">
             <Avatar
-              alt={memberDetails.display_name}
-              fallback={memberDetails.display_name?.[0]?.toUpperCase()}
+              alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+              fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
               src={getFileURL(memberDetails.avatar_url)}
               size="2xs"
             />

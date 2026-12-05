@@ -28,6 +28,10 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useOutsideClickDetector } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { AtlanteProjectMark } from "@/atlante/components/projects/project-mark"; // ATLANTE: Atlante part used below
+import { CopyOutline } from "@makeplane/propel/icons"; // ATLANTE: l'icona di "Duplica progetto"
+import { duplicateWindows } from "@/atlante/duplicate"; // ATLANTE: Atlante part used below
+import { ATLANTE_SHOW_PUBLISH_PROJECT } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
@@ -136,6 +140,12 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
     EUserPermissionsLevel.PROJECT,
     workspaceSlug.toString(),
     project?.id
+  );
+  // ATLANTE: chi può creare progetti (i permessi di Plane; quelli per profilo arrivano con la 0.6)
+  const canCreateProjects = allowPermissions(
+    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+    EUserPermissionsLevel.WORKSPACE,
+    workspaceSlug.toString()
   );
 
   const handleLeaveProject = () => {
@@ -343,14 +353,16 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                     }
                   >
                     <div className="grid size-4 flex-shrink-0 place-items-center">
-                      <Logo logo={project.logo_props} size={16} />
+                      {/* ATLANTE: the symbol or the color and initial of the client (pezzo 6) */}
+                      <AtlanteProjectMark projectId={project.id} logo={project.logo_props} size={16} />
                     </div>
                     <p className="truncate text-13 font-medium text-secondary">{project.name}</p>
                   </button>
                 ) : (
                   <div className="flex w-full flex-grow items-center gap-1.5 text-left select-none">
                     <div className="grid size-4 flex-shrink-0 place-items-center">
-                      <Logo logo={project.logo_props} size={16} />
+                      {/* ATLANTE: the symbol or the color and initial of the client (pezzo 6) */}
+                      <AtlanteProjectMark projectId={project.id} logo={project.logo_props} size={16} />
                     </div>
                     <p className="truncate text-13 font-medium text-secondary">{project.name}</p>
                   </div>
@@ -380,7 +392,8 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                     <MenuContent side="bottom" align="start">
                       {/* TODO: Removed is_favorite logic due to the optimization in projects API */}
                       {/* publish project settings */}
-                      {isAdmin && (
+                      {/* ATLANTE: "Pubblica progetto" is hidden, the projects are not published on the web */}
+                      {ATLANTE_SHOW_PUBLISH_PROJECT && isAdmin && (
                         <MenuItem
                           icon={<Icon icon={ShareAltOutline} />}
                           label={t("publish_project")}
@@ -388,6 +401,14 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                         />
                       )}
                       <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={handleCopyText} />
+                      {/* ATLANTE: "Duplica progetto" (pezzo 8), per chi può creare progetti ed è nel team di questo */}
+                      {isAuthorized && canCreateProjects && project && (
+                        <MenuItem
+                          icon={<Icon icon={CopyOutline} />}
+                          label={t("atlante.duplicate.project")}
+                          onClick={() => duplicateWindows.duplicateProject(project.id)}
+                        />
+                      )}
                       {isAuthorized && (
                         <MenuItem
                           icon={<Icon icon={ArchiveOutline} />}

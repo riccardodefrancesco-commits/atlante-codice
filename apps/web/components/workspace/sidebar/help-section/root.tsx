@@ -28,12 +28,13 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
   // states
   const [isNeedHelpOpen, setIsNeedHelpOpen] = useState(false);
   const [isProductUpdatesModalOpen, setProductUpdatesModalOpen] = useState(false);
-  const [isAboutOpen, setIsAboutOpen] = useState(false); // ATLANTE
+  const [isAboutOpen, setIsAboutOpen] = useState(false); // ATLANTE: About Atlante window
 
   return (
     <>
       <ProductUpdatesModal isOpen={isProductUpdatesModalOpen} handleClose={() => setProductUpdatesModalOpen(false)} />
-      <AtlanteAboutDialog isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} /> {/* ATLANTE */}
+      <AtlanteAboutDialog isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      {/* ATLANTE: About Atlante window */}
       <Menu onOpenChange={setIsNeedHelpOpen}>
         {/* propel: `AppSidebarItem` takes no arbitrary props, so it cannot be the Base UI trigger
             — the popup would have no element to anchor to. The trigger is a plain button wearing
@@ -53,7 +54,8 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
           side="bottom"
           align="end"
           footer={
-            <div className="text-11 text-secondary">
+            <div className="px-3 pb-2 text-11 text-secondary">
+              {/* ATLANTE: the footer is not padded by the menu: 12px on the left like the items (list 4px + row 8px) */}
               <PlaneVersionNumber />
             </div>
           }
@@ -76,6 +78,7 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
           )}
           <MenuItem label={t("atlante.about.menu")} onClick={() => setIsAboutOpen(true)} />
           <MenuItem label={t("keyboard_shortcuts")} onClick={() => toggleShortcutsListModal(true)} />
+          {/* ATLANTE: Plane's What's new and links, hidden */}
           {ATLANTE_SHOW_PLANE_LINKS && (
             <>
               <MenuItem label={t("whats_new")} onClick={() => setProductUpdatesModalOpen(true)} />

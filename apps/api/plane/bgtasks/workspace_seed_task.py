@@ -21,6 +21,7 @@ from django.contrib.auth.hashers import make_password
 from celery import shared_task
 
 # Module imports
+from plane.atlante.hidden_features import SAMPLE_PROJECT_IN_NEW_WORKSPACE  # ATLANTE: see workspace_seed
 from plane.db.models import (
     Workspace,
     WorkspaceMember,
@@ -514,6 +515,8 @@ def workspace_seed(workspace_id: uuid.UUID) -> None:
     Args:
         workspace_id: ID of the workspace to seed
     """
+    if not SAMPLE_PROJECT_IN_NEW_WORKSPACE:  # ATLANTE: no sample project, in English and with pictures from outside
+        return
     try:
         logger.info(f"Task: workspace_seed_task -> Seeding workspace {workspace_id}")
         # Get the workspace

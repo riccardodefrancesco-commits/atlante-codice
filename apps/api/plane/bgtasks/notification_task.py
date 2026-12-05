@@ -24,6 +24,7 @@ from plane.db.models import (
     UserNotificationPreference,
     ProjectMember,
 )
+from plane.atlante.notices import AUTO_FOLLOW, from_plane  # ATLANTE: only the useful notices
 from django.db.models import Subquery
 
 # Third Party imports
@@ -289,7 +290,7 @@ def notifications(
 
             issue = Issue.objects.filter(pk=issue_id).first()
 
-            if subscriber:
+            if subscriber and AUTO_FOLLOW:  # ATLANTE: only who presses "Segui" follows a task
                 # add the user to issue subscriber
                 try:
                     _ = IssueSubscriber.objects.get_or_create(
@@ -452,11 +453,12 @@ def notifications(
             # -------------------------------------------------------------------------------------------------------- #
 
             # Add Mentioned as Issue Subscribers
-            IssueSubscriber.objects.bulk_create(
-                mention_subscribers + comment_mention_subscribers,
-                batch_size=100,
-                ignore_conflicts=True,
-            )
+            if AUTO_FOLLOW:  # ATLANTE: only who presses "Segui" follows a task
+                IssueSubscriber.objects.bulk_create(
+                    mention_subscribers + comment_mention_subscribers,
+                    batch_size=100,
+                    ignore_conflicts=True,
+                )
 
             last_activity = IssueActivity.objects.filter(issue_id=issue_id).order_by("-created_at").first()
 
@@ -665,6 +667,11 @@ def notifications(
                 new_mentions=new_mentions,
                 removed_mention=removed_mention,
             )
+            # ATLANTE: only the useful notices (atlante/notices.py): mentions in a comment and "ti ha assegnato"
+            # ATLANTE: and "ti ha assegnato" to who is assigned, also when they do not follow the task
+            bulk_notifications, bulk_email_logs = from_plane(  # ATLANTE: Atlante notification rules
+                issue, bulk_notifications, bulk_email_logs, issue_activities_created, actor_id  # ATLANTE: Atlante notification rules
+            )  # ATLANTE: Atlante notification rules
             # Bulk create notifications
             Notification.objects.bulk_create(bulk_notifications, batch_size=100)
             EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)

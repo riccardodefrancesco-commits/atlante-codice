@@ -8,7 +8,7 @@ import React from "react";
 import { AuthRoot } from "@/components/account/auth-forms/auth-root";
 import type { EAuthModes } from "@/helpers/authentication.helper";
 import { AuthFooter } from "./footer";
-import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { AuthHeader } from "./header";
 
 type AuthBaseProps = {

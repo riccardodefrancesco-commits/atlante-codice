@@ -59,7 +59,7 @@
     },
     "activity": {
       "heading": "Attività",
-      "description": "Traccia le tue azioni e modifiche recenti su tutti i progetti ed task."
+      "description": "Traccia le tue azioni e modifiche recenti su tutti i progetti e task."
     },
     "connections": {
       "title": "Connessioni",
@@ -107,9 +107,9 @@
     },
     "tabs": {
       "summary": "Riepilogo",
-      "assigned": "Assegnati",
-      "created": "Creati",
-      "subscribed": "Iscritti",
+      "assigned": "Assegnate",
+      "created": "Create",
+      "subscribed": "Seguite",
       "activity": "Attività"
     },
     "empty_state": {
@@ -143,10 +143,10 @@
         "label": "Scuro"
       },
       "light_contrast": {
-        "label": "Contrasto elevato chiaro"
+        "label": "Chiaro, alto contrasto"
       },
       "dark_contrast": {
-        "label": "Contrasto elevato scuro"
+        "label": "Scuro, alto contrasto"
       },
       "custom": {
         "label": "Tema personalizzato"

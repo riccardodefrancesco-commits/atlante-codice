@@ -26,3 +26,149 @@
   --priority-medium: var(--label-orange-text);
   --priority-low: var(--label-indigo-text);
 }
+
+/* The closed phases of the board (screen 5, approved by Rick on 27 October; design-system/prototipi/
+ * fasi-chiuse-prototipo.html): a column opens at its place in the path in 220 ms and closes in 200 ms,
+ * with the standard curve; the names of the widened bar appear 60 ms after it starts to open. Who asked the
+ * computer for fewer animations sees the changes without movement. */
+@keyframes atlante-column-open {
+  from {
+    width: 0;
+    margin-left: -16px;
+    opacity: 0;
+  }
+  to {
+    width: 350px;
+    margin-left: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes atlante-column-close {
+  from {
+    width: 350px;
+    margin-left: 0;
+    opacity: 1;
+  }
+  to {
+    width: 0;
+    margin-left: -16px;
+    opacity: 0;
+  }
+}
+
+@keyframes atlante-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.atlante-column-open {
+  overflow: hidden;
+  animation: atlante-column-open 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.atlante-column-close {
+  overflow: hidden;
+  pointer-events: none;
+  animation: atlante-column-close 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.atlante-fade-in {
+  animation: atlante-fade-in 120ms ease 60ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlante-column-open,
+  .atlante-column-close,
+  .atlante-fade-in {
+    animation: none;
+  }
+}
+
+/* Closing in Fatto (pezzo 7, approved by Rick on 29 October; docs/proposta-chiudere-e-duplicare.md): the green
+ * tick that appears on the card left on Fatto, 240 ms with a small bounce, and the green halo of the card that
+ * arrives in Fatto open as a column (900 ms). Who asked for fewer animations sees the tick without movement. */
+@keyframes atlante-tick-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.atlante-tick {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--background-color-success-primary);
+  box-shadow: 0 0 0 2px var(--background-color-layer-2);
+  animation: atlante-tick-pop 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  pointer-events: none;
+}
+
+/* Faust still in the notice instead of the tick (24 x 18 px): black in the light theme, white in the dark one.
+ * The notice is Plane's; Atlante only marks it with the type "atlante-faust" (Base UI's data-type). The six
+ * squares are drawn here, nothing is downloaded. */
+[role="dialog"][data-type="atlante-faust"] > span[aria-hidden="true"]:first-child {
+  width: 24px;
+  height: 18px;
+  margin-right: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3Crect x='18' y='0' width='6' height='6' fill='%23111118'/%3E%3Crect x='0' y='6' width='6' height='6' fill='%23111118'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23111118'/%3E%3Crect x='12' y='6' width='6' height='6' fill='%23111118'/%3E%3Crect x='0' y='12' width='6' height='6' fill='%23111118'/%3E%3Crect x='12' y='12' width='6' height='6' fill='%23111118'/%3E%3C/svg%3E")
+    no-repeat left bottom / 24px 18px;
+}
+
+[data-theme^="dark"] [role="dialog"][data-type="atlante-faust"] > span[aria-hidden="true"]:first-child {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3Crect x='18' y='0' width='6' height='6' fill='%23FFFFFF'/%3E%3Crect x='0' y='6' width='6' height='6' fill='%23FFFFFF'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23FFFFFF'/%3E%3Crect x='12' y='6' width='6' height='6' fill='%23FFFFFF'/%3E%3Crect x='0' y='12' width='6' height='6' fill='%23FFFFFF'/%3E%3Crect x='12' y='12' width='6' height='6' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+
+[role="dialog"][data-type="atlante-faust"] > span[aria-hidden="true"]:first-child > * {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlante-tick {
+    animation: none;
+  }
+}
+
+/* On a phone Plane's notices are at the bottom across the whole width, with 16 px on each side (pezzo 7: "in basso
+ * a tutta larghezza", docs/specifica/13-design-system.md, "Telefono"); Plane gives them 340 px on the right. */
+@media (max-width: 767px) {
+  [role="region"]:has(> [role="dialog"], > [role="alertdialog"]) {
+    width: calc(100vw - 2rem);
+  }
+
+  /* In the page of a task the comment bar is at the bottom: the notice stays above it and covers nothing that can be
+   * touched (prova del pezzo 7). */
+  body:has([data-atlante="sheet-comment-bar"]) [role="region"]:has(> [role="dialog"], > [role="alertdialog"]) {
+    bottom: 88px;
+  }
+}
+
+/* The list of the projects shows their whole name ("Gamma Palestre · Video"): Plane's list draws only the rows in
+ * sight, so it cannot grow with the names and stays at the 192 px floor (riprova of the pezzo 9, giro 2). Every
+ * project picker has the search "Cerca un progetto" (atlante.project_search); the room beside it still caps it. */
+[data-select-popup]:has(input[placeholder="Cerca un progetto"]) {
+  --popup-width-min: 18rem;
+}
+
+/* On the phone the left menu has one button, the first of the bar on top (zeta3-progetti#80): Plane's own button to
+ * open it, in the header of some pages only, is not shown there ("Espandi barra laterale", accessibility.json). */
+@media (max-width: 767px) {
+  button[aria-label="Espandi barra laterale"] {
+    display: none;
+  }
+}

@@ -9,6 +9,7 @@ import { CalendarOutline } from "@makeplane/propel/icons";
 // hooks
 import { renderFormattedDate } from "@plane/utils";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { toTheDate } from "@/atlante/text"; // ATLANTE: the article of the date
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 // helpers
@@ -32,14 +33,18 @@ export const IssueTargetDateActivity = observer(function IssueTargetDateActivity
       ends={ends}
     >
       <>
-        {activity.new_value ? `ha impostato la scadenza al ` : `ha tolto la scadenza `}
-        {/* ATLANTE: storico in italiano */}
+        {/* ATLANTE: storico in italiano, con la parola del glossario ("consegna", non "scadenza") */}
+        {/* ATLANTE: "al 12", "all'8": the article of the date */}
+        {activity.new_value
+          ? `ha impostato la consegna ${toTheDate(renderFormattedDate(activity.new_value))}`
+          : `ha tolto la consegna `}
         {activity.new_value && (
           <>
             <span className="font-medium text-primary">{renderFormattedDate(activity.new_value)}</span>
           </>
         )}
         {showIssue && (activity.new_value ? ` per ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

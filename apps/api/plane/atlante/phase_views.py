@@ -17,18 +17,20 @@ from datetime import date, timedelta
 
 from django.db import transaction
 from django.db.models import Count, Q
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
 
 from plane.api.views.base import BaseAPIView as PublicBaseAPIView
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.atlante import approvals
+from plane.atlante import approvals, closing, materials, reviews, task_sheet
+from plane.atlante.duplicate import mark_used
 from plane.atlante.models import (
     ClientApproval,
+    PersonPreference,
     PhaseBinding,
     PhaseEntry,
+    ProjectClient,
     ProjectRole,
     ProjectTemplate,
     TaskDate,
@@ -36,6 +38,7 @@ from plane.atlante.models import (
     TaskType,
 )
 from plane.atlante.phases import (
+    after_publication_changed,
     apply_template,
     describe_executor,
     describe_rule,
@@ -44,15 +47,20 @@ from plane.atlante.phases import (
     people_names,
     person_name,
     phase_of,
+    publication_of,
+    record_by_person,
     refresh_phase,
     responsible,
     team_members,
     today,
 )
+from plane.atlante import registro
+from plane.atlante.my_work import PROJECT_MANAGER
 from plane.atlante.project_templates import (
     DATE_PHRASES,
     DATES,
     RESPONSIBLE,
+    ROLE_CHOSEN_IN,
     ROLES,
     TASK_ROLE_NAMES,
     TEMPLATES,
@@ -60,7 +68,7 @@ from plane.atlante.project_templates import (
     task_dates,
     task_roles,
 )
-from plane.db.models import Issue, IssueActivity, Project, ProjectMember, WorkspaceMember
+from plane.db.models import Issue, Project, ProjectMember, State, User, WorkspaceMember
 
 PROJECT_NOT_FOUND = {"error": "Progetto non trovato."}
 TASK_NOT_FOUND = {"error": "Task non trovata."}
@@ -145,7 +153,39 @@ class ProjectTemplateHandlers:
         if key not in TEMPLATES:
             return Response({"error": "Modello sconosciuto."}, status=status.HTTP_400_BAD_REQUEST)
         apply_template(project, key)
+        registro.write(project.workspace, request.user, "modello_applicato", TEMPLATES[key].name, project)
         return Response(project_payload(project), status=status.HTTP_200_OK)
+
+
+SELF_PROJECT_MANAGER = "Il ruolo Project manager te lo assegna un amministratore dello spazio di lavoro."
+
+
+def _makes_oneself_coordinator(project, user, ids):
+    """The admin of a project (in Plane whoever creates one) puts themselves in the role "Project manager" and so gets
+    the Sfera and the images of the project's client (security reviewer, fine 0.5, point 1). Only a workspace admin
+    can; or who is already project manager of a project of the same client, who gains nothing (second security
+    review of the giro: a project manager elsewhere would get the logo of any client linked to their project)."""
+    if user.id not in {uuid.UUID(str(member_id)) for member_id in ids}:
+        return False
+    if ProjectRole.objects.filter(project=project, role=PROJECT_MANAGER, member=user).exists():
+        return False
+    if WorkspaceMember.objects.filter(workspace=project.workspace, member=user, is_active=True, role=20).exists():
+        return False
+    client_id = ProjectClient.objects.filter(project=project).values_list("client_id", flat=True).first()
+    if client_id is None:
+        return True
+    return not (
+        ProjectRole.objects.of_members()
+        .filter(
+            role=PROJECT_MANAGER,
+            member=user,
+            project__atlante_client_link__client_id=client_id,
+            project__deleted_at__isnull=True,
+            project__archived_at__isnull=True,
+        )
+        .exclude(project=project)
+        .exists()
+    )
 
 
 class ProjectRolesHandlers:
@@ -165,6 +205,8 @@ class ProjectRolesHandlers:
             return Response(
                 {"error": "Nei ruoli vanno solo persone del progetto, non ospiti."}, status=status.HTTP_400_BAD_REQUEST
             )
+        if role == PROJECT_MANAGER and _makes_oneself_coordinator(project, request.user, ids):
+            return Response({"error": SELF_PROJECT_MANAGER}, status=status.HTTP_403_FORBIDDEN)
         with transaction.atomic():
             ProjectRole.objects.filter(project=project, role=role).exclude(member_id__in=ids).delete()
             present = {
@@ -176,6 +218,9 @@ class ProjectRolesHandlers:
             for member_id in ids:
                 if member_id not in present:
                     ProjectRole.objects.create(project=project, role=role, member_id=member_id)
+            names = ", ".join(person_name(user) for user in User.objects.filter(id__in=ids).order_by("first_name"))
+            detail = f"{ROLES[role]}: {names or 'nessuno'}"
+            registro.write(project.workspace, request.user, "ruolo_cambiato", detail, project)
         return Response(project_payload(project), status=status.HTTP_200_OK)
 
 
@@ -206,6 +251,9 @@ def task_payload(issue):
                 "name": TASK_ROLE_NAMES.get(key, ROLES[key]),
                 "member_ids": chosen.get(key, []),
                 "project_member_ids": project_people.get(key, []),
+                # Chosen in a phase by who has it (the editor in Girato): empty until somebody chooses it, never
+                # the project's people in its place (Rick, 16 November 2026).
+                "chosen_in_phase": key in ROLE_CHOSEN_IN.values(),
             }
             for key in roles
         ],
@@ -230,20 +278,6 @@ def task_payload(issue):
             else None
         ),
     }
-
-
-def _record_choice(issue, actor, text):
-    """A line in the task history: who changed a choice of the task, and to what."""
-    IssueActivity.objects.create(
-        issue=issue,
-        project_id=issue.project_id,
-        workspace_id=issue.workspace_id,
-        actor=actor,
-        verb="updated",
-        field="atlante_task",
-        comment=text,
-        epoch=int(timezone.now().timestamp()),
-    )
 
 
 def _replace_people(issue, role, ids):
@@ -312,6 +346,7 @@ class TaskChoicesHandlers:
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         kind = request.data.get("tipo", "") if "tipo" in request.data else ""
+        before = (issue.target_date, publication_of(issue))
         if "tipo" in request.data and kind is not None and kind not in WORK_TYPES:
             return Response({"error": "Tipo di lavoro sconosciuto."}, status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
@@ -320,7 +355,7 @@ class TaskChoicesHandlers:
                     TaskType.objects.filter(issue=issue).delete()  # only the link row
                 else:
                     TaskType.objects.update_or_create(issue=issue, defaults={"kind": kind})
-                _record_choice(issue, request.user, f"Tipo di lavoro: {WORK_TYPES[kind] if kind else 'nessuno'}.")
+                record_by_person(issue, request.user, f"Tipo di lavoro: {WORK_TYPES[kind] if kind else 'nessuno'}.")
             for role, ids in people.items():
                 _replace_people(issue, role, ids)
             for kind, day in days.items():
@@ -329,20 +364,24 @@ class TaskChoicesHandlers:
                 else:
                     TaskDate.objects.update_or_create(issue=issue, kind=kind, defaults={"day": day})
             for role in people:
-                _record_choice(issue, request.user, _choice_sentence(issue, "role", role))
+                record_by_person(issue, request.user, _choice_sentence(issue, "role", role))
             for kind in days:
-                _record_choice(issue, request.user, _choice_sentence(issue, "date", kind))
+                record_by_person(issue, request.user, _choice_sentence(issue, "date", kind))
             for role in people:
                 refresh_phase(issue, role=role)
             for kind in days:
                 refresh_phase(issue, date_kind=kind)
+            after_publication_changed(issue, *before)
+        # The responsible, the people of a role, a date chosen on a copy by somebody other than who made it: their
+        # work, so "Annulla la copia" is off (these choices do not pass through the save of the task).
+        mark_used(issue.id, others_only=True)
         return Response(task_payload(issue), status=status.HTTP_200_OK)
 
 
 def _choice_sentence(issue, what, key):
     if what == "date":
         day = TaskDate.objects.filter(issue=issue, kind=key).values_list("day", flat=True).first()
-        return f"Data {DATE_PHRASES[key]}: {italian_date(day) if day else 'tolta'}."
+        return f"{DATES[key]}: {italian_date(day) if day else 'tolta'}."  # "Pubblicazione", as the glossary
     if key == RESPONSIBLE:
         member, source = responsible(issue)
         who = people_names([member]) if member else "nessuno"
@@ -398,6 +437,10 @@ def approval_payload(issue):
             "decided_by": person_name(approval.decided_by) if approval.decided_by else None,
             "next_state_name": approval.next_state.name if approval.next_state else None,
             "client_name": client.name if client else None,
+            # The reference of the corrections the client asks, by kind of work (Revisioni section).
+            "reference": reviews.REFERENCES.get(
+                TaskType.objects.filter(issue=issue).values_list("kind", flat=True).first()
+            ),
             # Shown while the work is ready or waits in its phase, and after the answer in the phase it led to.
             "visible": (is_open and approval.state_id == issue.state_id)
             or (not is_open and approval.next_state_id == issue.state_id),
@@ -406,12 +449,14 @@ def approval_payload(issue):
 
 
 OUTCOMES = ("inviata", "approvata", "modifiche", "silenzio_assenso")
+CORRECTIONS_LIMIT = 50
 
 
 class TaskApprovalHandlers:
     """GET: the client's approval of the task. POST {"esito": ...}, recorded by the team until the portal:
-    "inviata" (the work was sent: the 15 days start), "approvata", "modifiche" (with "nota" and "conta"),
-    "silenzio_assenso" (from the sixteenth day, the silent consent confirmed by a person)."""
+    "inviata" (the work was sent: the 15 days start), "approvata", "modifiche" (with "nota", "conta" and the
+    "correzioni", [{"testo", "riferimento"?, "allegato"?}]), "silenzio_assenso" (from the sixteenth day, the
+    silent consent confirmed by a person)."""
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def get(self, request, slug, project_id, issue_id):
@@ -425,6 +470,7 @@ class TaskApprovalHandlers:
         issue = _task(slug, project_id, issue_id)
         if issue is None:
             return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        mark_used(issue.id, others_only=True)  # work on a copy by somebody else: no "Annulla la copia" any more
         outcome = request.data.get("esito")
         if outcome not in OUTCOMES:
             return Response(
@@ -455,6 +501,25 @@ class TaskApprovalHandlers:
             )
             return Response({"error": why}, status=status.HTTP_400_BAD_REQUEST)
         note = str(request.data.get("nota") or "")[:2000]
+        corrections = []
+        if outcome == "modifiche":
+            items = request.data.get("correzioni") or []
+            if (
+                not isinstance(items, list)
+                or len(items) > CORRECTIONS_LIMIT
+                or not all(isinstance(item, dict) for item in items)
+            ):
+                return Response(
+                    {"error": f"Le correzioni sono un elenco, al massimo {CORRECTIONS_LIMIT}."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            try:
+                corrections = [
+                    reviews.clean_correction(issue, item.get("testo"), item.get("riferimento"), item.get("allegato"))
+                    for item in items
+                ]
+            except reviews.ReviewError as error:
+                return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
         approvals.decide(
             issue,
             approval,
@@ -463,8 +528,211 @@ class TaskApprovalHandlers:
             note=note,
             counts=request.data.get("conta", True) is not False,
             silent=outcome == "silenzio_assenso",
+            corrections=corrections,
         )
         return Response(approval_payload(Issue.issue_objects.get(pk=issue.pk)), status=status.HTTP_200_OK)
+
+
+MATERIALS_ACTIONS = ("mancano", "arrivati")
+
+
+class TaskMaterialsHandlers:
+    """The client's materials for a task (article 5.4). GET: what is still missing.
+    POST {"azione": "mancano", "cosa": "i testi e le foto", "richiesti_il"?: "YYYY-MM-DD"}: the task waits and its
+    delivery days do not run; {"azione": "arrivati"}: they start from today. The whole team of the project."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def get(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        return Response(materials.materials_payload(issue), status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def post(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        mark_used(issue.id, others_only=True)  # work on a copy by somebody else: no "Annulla la copia" any more
+        action = request.data.get("azione")
+        if action not in MATERIALS_ACTIONS:
+            return Response({"error": "Indica l'azione: mancano oppure arrivati."}, status=status.HTTP_400_BAD_REQUEST)
+        waiting = materials.open_request(issue)
+        if action == "arrivati":
+            if waiting is None:
+                return Response(
+                    {"error": "Questa task non aspetta materiali dal cliente."}, status=status.HTTP_400_BAD_REQUEST
+                )
+            materials.arrived(issue, waiting, request.user)
+            return Response(materials.materials_payload(issue), status=status.HTTP_200_OK)
+        if waiting is not None:
+            return Response(
+                {"error": "La task aspetta già dei materiali: segnali come arrivati prima di chiederne altri."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        missing = str(request.data.get("cosa") or "").strip()
+        if not missing or len(missing) > 500:
+            return Response(
+                {"error": "Scrivi cosa manca, per esempio i testi e le foto del prodotto."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        asked = None
+        if request.data.get("richiesti_il"):
+            try:
+                asked = date.fromisoformat(str(request.data["richiesti_il"]))
+            except ValueError:
+                return Response(
+                    {"error": "Richiesti il: usa il formato AAAA-MM-GG."}, status=status.HTTP_400_BAD_REQUEST
+                )
+            if asked > today():
+                return Response(
+                    {"error": "La richiesta non può essere nel futuro."}, status=status.HTTP_400_BAD_REQUEST
+                )
+        materials.ask(issue, missing, request.user, asked)
+        return Response(materials.materials_payload(issue), status=status.HTTP_200_OK)
+
+
+REVIEW_ACTIONS = ("visto", "correzione", "fatta", "cambia")
+
+
+class TaskReviewsHandlers:
+    """The Revisioni section of a task (screen 10). GET: the rounds, the reviewers and the corrections,
+    newest first. POST, the whole team of the project; nothing is ever deleted:
+    {"azione": "visto"}: a reviewer has looked at the work of the internal review;
+    {"azione": "correzione", "testo": ..., "riferimento"?: "0:12", "allegato"?: attachment id}: a row in the
+    round in progress;
+    {"azione": "fatta", "correzione": id, "fatta": true | false}: the tick;
+    {"azione": "cambia", "conta": true | false}: who makes the change decides if the client's last changes are a
+    revision round or a micro fix."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def get(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        return Response(reviews.reviews_payload(issue, request.user), status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def post(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        mark_used(issue.id, others_only=True)  # work on a copy by somebody else: no "Annulla la copia" any more
+        action = request.data.get("azione")
+        if action not in REVIEW_ACTIONS:
+            return Response(
+                {"error": "Indica l'azione: visto, correzione, fatta oppure cambia."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            with transaction.atomic():
+                if action == "visto":
+                    reviews.mark_seen(issue, reviews.open_review(issue), request.user)
+                elif action == "correzione":
+                    reviews.add_correction(
+                        issue,
+                        request.user,
+                        request.data.get("testo"),
+                        request.data.get("riferimento"),
+                        request.data.get("allegato"),
+                    )
+                elif action == "fatta":
+                    correction = request.data.get("correzione")
+                    if not _is_id(correction) or not isinstance(request.data.get("fatta"), bool):
+                        raise reviews.ReviewError("Indica la correzione e se è fatta (true o false).")
+                    reviews.set_done(issue, correction, request.user, request.data["fatta"])
+                else:
+                    if not isinstance(request.data.get("conta"), bool):
+                        raise reviews.ReviewError(
+                            "Indica conta: true per un giro di revisione, false per una micro correzione."
+                        )
+                    reviews.change_type(issue, request.user, request.data["conta"])
+        except reviews.ReviewError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(reviews.reviews_payload(issue, request.user), status=status.HTTP_200_OK)
+
+
+SHEET_ACTIONS = ("passa", "sezione", "letto")
+
+
+class TaskSheetHandlers:
+    """The sheet of a task (screen 9, release 0.5). GET: the button "Passa a <fase dopo>" for this person,
+    the sections as they left them, the @ mention not read yet. POST, the whole team of the project:
+    {"azione": "passa"}: the executor takes the task to the next phase (only when the round is finished);
+    {"azione": "sezione", "sezione": "descrizione", "modo": "chiusa" | "aperta"}: remembered for this person;
+    {"azione": "letto"}: the person has read the comments: the @ notices of the task are read."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def get(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        return Response(task_sheet.sheet_payload(issue, request.user), status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def post(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        action = request.data.get("azione")
+        if action not in SHEET_ACTIONS:
+            return Response({"error": "Indica l'azione: passa, sezione oppure letto."}, status=status.HTTP_400_BAD_REQUEST)
+        closed = None
+        try:
+            if action == "passa":
+                # Into Fatto: what the notice of the closing says, asked before the task moves (pezzo 7).
+                _, target = task_sheet.next_state(issue)
+                if target is not None and target.group == "completed" and task_sheet.pass_state(issue, request.user):
+                    closed = closing.summary(issue, request.user, issue.state, target)
+                task_sheet.pass_on(issue, request.user)
+            elif action == "sezione":
+                task_sheet.remember(issue, request.user, request.data.get("sezione"), request.data.get("modo"))
+            else:
+                task_sheet.mentions_read(issue, request.user)
+        except task_sheet.SheetError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        issue.refresh_from_db()
+        payload = task_sheet.sheet_payload(issue, request.user)
+        if closed is not None:
+            payload["closing"] = closed
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class TaskClosingHandlers:
+    """Closing a task in Fatto (compito 03, pezzo 7). GET ?da=<phase>&a=<phase>, just before the board moves the
+    card: what the notice says (phases skipped, corrections without a tick, sub-tasks to do) and whether Faust
+    celebrates. It changes nothing: the move is Plane's, as for every card."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
+    def get(self, request, slug, project_id, issue_id):
+        issue = _task(slug, project_id, issue_id)
+        if issue is None:
+            return Response(TASK_NOT_FOUND, status=status.HTTP_404_NOT_FOUND)
+        before_id, after_id = request.query_params.get("da"), request.query_params.get("a")
+        if not _is_id(before_id) or not _is_id(after_id):
+            return Response({"error": "Indica le fasi da e a."}, status=status.HTTP_400_BAD_REQUEST)
+        phases = {
+            str(state.id): state for state in State.objects.filter(project_id=project_id, pk__in=[before_id, after_id])
+        }
+        before, after = phases.get(before_id), phases.get(after_id)
+        if before is None or after is None or after.group != "completed":
+            return Response({"error": "La fase di arrivo non è Fatto."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(closing.summary(issue, request.user, before, after), status=status.HTTP_200_OK)
+
+
+class PreferencesHandlers:
+    """The choices of the person that follow them on every device (pezzo 7): "Festeggia con Faust".
+    GET: {"faust": "sempre" | "speciali" | "mai"}; POST the same to change it. Only one's own."""
+
+    def get(self, request):
+        return Response({"faust": closing.faust_choice(request.user)}, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        choice = request.data.get("faust")
+        if not isinstance(choice, str) or choice not in dict(PersonPreference.FAUST):
+            return Response({"error": "Scegli sempre, speciali oppure mai."}, status=status.HTTP_400_BAD_REQUEST)
+        PersonPreference.objects.update_or_create(member=request.user, defaults={"faust": choice})
+        return Response({"faust": choice}, status=status.HTTP_200_OK)
 
 
 HOME_LIMIT = 50
@@ -578,6 +846,26 @@ class TaskApprovalEndpoint(TaskApprovalHandlers, BaseAPIView):
     pass
 
 
+class TaskMaterialsEndpoint(TaskMaterialsHandlers, BaseAPIView):
+    pass
+
+
+class TaskReviewsEndpoint(TaskReviewsHandlers, BaseAPIView):
+    pass
+
+
+class TaskSheetEndpoint(TaskSheetHandlers, BaseAPIView):
+    pass
+
+
+class TaskClosingEndpoint(TaskClosingHandlers, BaseAPIView):
+    pass
+
+
+class PreferencesEndpoint(PreferencesHandlers, BaseAPIView):
+    pass
+
+
 class TemplatesEndpoint(TemplatesHandlers, BaseAPIView):
     pass
 
@@ -614,4 +902,12 @@ class PublicHomeTasksEndpoint(HomeTasksHandlers, PublicBaseAPIView):
 
 
 class PublicTaskApprovalEndpoint(TaskApprovalHandlers, PublicBaseAPIView):
+    pass
+
+
+class PublicTaskMaterialsEndpoint(TaskMaterialsHandlers, PublicBaseAPIView):
+    pass
+
+
+class PublicTaskReviewsEndpoint(TaskReviewsHandlers, PublicBaseAPIView):
     pass

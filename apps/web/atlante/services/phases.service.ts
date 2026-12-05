@@ -8,8 +8,16 @@ import { API_BASE_URL } from "@plane/constants";
 import { APIService } from "@/services/api.service";
 import type {
   TAtlanteApproval,
+  TAtlanteClosing,
+  TAtlanteFaustChoice,
   TAtlanteHomeTasks,
+  TAtlanteMaterials,
+  TAtlanteNewCorrection,
   TAtlanteProjectTemplate,
+  TAtlanteReviewAction,
+  TAtlanteReviews,
+  TAtlanteSheet,
+  TAtlanteSheetAction,
   TAtlanteTaskChoices,
   TAtlanteTaskChoicesUpdate,
 } from "@/atlante/types";
@@ -85,8 +93,90 @@ export class AtlantePhasesService extends APIService {
     workspaceSlug: string,
     projectId: string,
     issueId: string,
-    data: { esito: "inviata" | "approvata" | "modifiche" | "silenzio_assenso"; nota?: string; conta?: boolean }
+    data: {
+      esito: "inviata" | "approvata" | "modifiche" | "silenzio_assenso";
+      nota?: string;
+      conta?: boolean;
+      correzioni?: TAtlanteNewCorrection[];
+    }
   ): Promise<{ approval: TAtlanteApproval | null }> {
     return this.unwrap(this.post(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/approvazione/`, data));
+  }
+
+  /** What the client still has to send (article 5.4). */
+  async getMaterials(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string
+  ): Promise<{ materials: TAtlanteMaterials | null }> {
+    return this.unwrap(this.get(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/materiali/`));
+  }
+
+  /** "mancano": the task waits for the materials; "arrivati": the delivery days start from today. */
+  async setMaterials(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: { azione: "mancano"; cosa: string } | { azione: "arrivati" }
+  ): Promise<{ materials: TAtlanteMaterials | null }> {
+    return this.unwrap(this.post(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/materiali/`, data));
+  }
+
+  /** The Revisioni section of a task (screen 10). */
+  async getReviews(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string
+  ): Promise<{ reviews: TAtlanteReviews | null }> {
+    return this.unwrap(this.get(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/revisioni/`));
+  }
+
+  /** "Visto", a new correction, a tick, or "Cambia" (revision round or micro fix). */
+  async reviewAction(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: TAtlanteReviewAction
+  ): Promise<{ reviews: TAtlanteReviews | null }> {
+    return this.unwrap(this.post(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/revisioni/`, data));
+  }
+
+  /** The sheet of a task (screen 9): "Passa a", the sections remembered, the @ mention not read. */
+  async getSheet(workspaceSlug: string, projectId: string, issueId: string): Promise<TAtlanteSheet> {
+    return this.unwrap(this.get(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/scheda/`));
+  }
+
+  /** "passa" to the next phase, a section opened or closed by hand, the comments read. */
+  async sheetAction(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: TAtlanteSheetAction
+  ): Promise<TAtlanteSheet> {
+    return this.unwrap(this.post(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/scheda/`, data));
+  }
+
+  /** Just before a task moves into Fatto: what the notice says and whether Faust celebrates (pezzo 7). */
+  async closing(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    fromStateId: string,
+    toStateId: string
+  ): Promise<TAtlanteClosing> {
+    return this.unwrap(
+      this.get(`${this.project(workspaceSlug, projectId)}/issues/${issueId}/chiusura/`, {
+        params: { da: fromStateId, a: toStateId },
+      })
+    );
+  }
+
+  /** "Festeggia con Faust", the person's own choice (pezzo 7). */
+  async getPreferences(): Promise<{ faust: TAtlanteFaustChoice }> {
+    return this.unwrap(this.get("/api/atlante/preferenze/"));
+  }
+
+  async setPreferences(data: { faust: TAtlanteFaustChoice }): Promise<{ faust: TAtlanteFaustChoice }> {
+    return this.unwrap(this.post("/api/atlante/preferenze/", data));
   }
 }

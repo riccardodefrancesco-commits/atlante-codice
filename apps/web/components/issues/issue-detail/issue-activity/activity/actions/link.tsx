@@ -45,7 +45,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
           </>
         ) : activity.verb === "updated" ? (
           <>
-            <span>ha aggiornato il </span>
+            <span>{/* ATLANTE: history in Italian */}ha aggiornato il </span>
             <a
               href={`${activity.old_value}`}
               target="_blank"
@@ -57,7 +57,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
           </>
         ) : (
           <>
-            <span>ha tolto questo </span>
+            <span>{/* ATLANTE: history in Italian */}ha tolto questo </span>
             <a
               href={`${activity.old_value}`}
               target="_blank"
@@ -69,6 +69,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
           </>
         )}
         {showIssue && (activity.verb === "created" ? ` a ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

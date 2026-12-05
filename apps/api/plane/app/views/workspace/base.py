@@ -49,6 +49,7 @@ from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
 from plane.utils.url import contains_url
 from plane.utils.csv_utils import sanitize_csv_row
+from plane.atlante.guests import without_atlante_lines  # ATLANTE: guests and the lines of Atlante
 
 
 class WorkSpaceViewSet(BaseViewSet):
@@ -290,6 +291,7 @@ class UserWorkspaceDashboardEndpoint(BaseAPIView):
 
         overdue_issues = Issue.issue_objects.filter(
             ~Q(state__group__in=["completed", "cancelled"]),
+            _visible_issues_q(request.user),
             workspace__slug=slug,
             assignees__in=[request.user],
             target_date__lt=timezone.now(),
@@ -298,6 +300,7 @@ class UserWorkspaceDashboardEndpoint(BaseAPIView):
 
         upcoming_issues = Issue.issue_objects.filter(
             ~Q(state__group__in=["completed", "cancelled"]),
+            _visible_issues_q(request.user),
             start_date__gte=timezone.now(),
             workspace__slug=slug,
             assignees__in=[request.user],
@@ -358,7 +361,8 @@ class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
             workspace__slug=slug,
             created_at__date=request.data.get("date"),
             actor_id=user_id,
-        ).select_related("actor", "workspace", "issue", "project")[:10000]
+        ).select_related("actor", "workspace", "issue", "project")
+        user_activities = without_atlante_lines(user_activities, request.user)[:10000]  # ATLANTE: not to a guest
 
         header = [
             "Actor name",

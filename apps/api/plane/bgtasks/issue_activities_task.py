@@ -17,6 +17,8 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
+from plane.atlante.notices import AUTO_FOLLOW  # ATLANTE: only who presses "Segui" follows a task
+from plane.atlante.closing import lines_after_the_move  # ATLANTE: the history in the order things happened
 from plane.db.models import (
     CommentReaction,
     Cycle,
@@ -428,7 +430,8 @@ def track_assignees(
         )
 
     # Create assignees subscribers to the issue and ignore if already
-    IssueSubscriber.objects.bulk_create(bulk_subscribers, batch_size=10, ignore_conflicts=True)
+    if AUTO_FOLLOW:  # ATLANTE: only who presses "Segui" follows a task
+        IssueSubscriber.objects.bulk_create(bulk_subscribers, batch_size=10, ignore_conflicts=True)
 
     for dropped_assignee in dropped_assginees:
         # validate uuids
@@ -1628,6 +1631,7 @@ def issue_activity(
 
         # Save all the values to database
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)
+        lines_after_the_move(issue_activities_created)  # ATLANTE: the consequences of a move after the move
 
         if notification:
             notifications.delay(

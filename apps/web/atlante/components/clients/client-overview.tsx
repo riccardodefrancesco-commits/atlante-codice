@@ -11,6 +11,7 @@ import { useMember } from "@/hooks/store/use-member";
 import type { TAtlanteClient } from "@/atlante/types";
 import { useAtlanteClientIssues } from "./use-client-issues";
 import { personName } from "@/atlante/person-name";
+import { AtlanteClientImages } from "./client-images";
 
 type Props = { workspaceSlug: string; client: TAtlanteClient };
 
@@ -92,6 +93,7 @@ export const AtlanteClientOverview = observer(function AtlanteClientOverview({ w
           ))}
         </dl>
       </section>
+      <AtlanteClientImages workspaceSlug={workspaceSlug} client={client} />
       <section className="rounded-md border border-subtle p-4 lg:col-span-2">
         <h4 className="mb-2 text-13 font-semibold text-secondary">{t("atlante.client.overview.notes")}</h4>
         <p className="text-13 whitespace-pre-wrap text-primary">

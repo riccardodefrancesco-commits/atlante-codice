@@ -9,6 +9,7 @@ import { CalendarOutline } from "@makeplane/propel/icons";
 // hooks
 import { renderFormattedDate } from "@plane/utils";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { toTheDate } from "@/atlante/text"; // ATLANTE: the article of the date
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 // helpers
@@ -32,7 +33,10 @@ export const IssueStartDateActivity = observer(function IssueStartDateActivity(p
       ends={ends}
     >
       <>
-        {activity.new_value ? `ha impostato la data di inizio al ` : `ha tolto la data di inizio `}
+        {/* ATLANTE: "al 12", "all'8": the article of the date */}
+        {activity.new_value
+          ? `ha impostato la data di inizio ${toTheDate(renderFormattedDate(activity.new_value))}`
+          : `ha tolto la data di inizio `}
         {/* ATLANTE: storico in italiano */}
         {activity.new_value && (
           <>
@@ -40,6 +44,7 @@ export const IssueStartDateActivity = observer(function IssueStartDateActivity(p
           </>
         )}
         {showIssue && (activity.new_value ? ` per ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

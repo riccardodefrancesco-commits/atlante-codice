@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react"; // ATLANTE
+import { useEffect, useState } from "react"; // ATLANTE: error code kept in state
 import { useTheme } from "next-themes";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
@@ -13,9 +13,9 @@ import maintenanceModeDarkModeImage from "@/app/assets/instance/maintenance-mode
 import maintenanceModeLightModeImage from "@/app/assets/instance/maintenance-mode-light.svg?url";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
-import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE
-import { newErrorCode } from "@/atlante/error-codes"; // ATLANTE
-import { sendBrowserError } from "@/atlante/error-report"; // ATLANTE
+import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
+import { newErrorCode } from "@/atlante/error-codes"; // ATLANTE: error codes shown to the person
+import { sendBrowserError } from "@/atlante/error-report"; // ATLANTE: browser errors sent to the error log
 
 // ATLANTE: no links to Plane's support, status page and social profile
 const linkMap = !ATLANTE_SHOW_PLANE_LINKS
@@ -73,6 +73,7 @@ export function ProdErrorComponent({ onGoHome }: ProdErrorComponentProps) {
               Ricarica la pagina. Se il problema resta, avvisa chi gestisce Atlante e digli cosa stavi facendo.
             </span>
             <span className="text-left text-14 font-medium text-primary">Codice: {code}</span>
+            {/* ATLANTE: error code shown to the person */}
           </div>
 
           <div className="mt-1 flex items-center justify-start gap-6">

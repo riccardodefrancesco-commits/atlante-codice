@@ -65,7 +65,9 @@ import { useFiltersOperatorConfigs } from "@/hooks/rich-filters/use-filters-oper
 // ATLANTE: client filter
 import { AtlanteClientIcon } from "@/atlante/components/client-icon";
 import { getAtlanteClientFilterConfig } from "@/atlante/filters/client-filter-config";
+import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE: Data di inizio hidden
 import { useAtlanteClient, useAtlanteClientsLoader } from "@/atlante/hooks/use-atlante-client";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 export type TWorkItemFiltersEntityProps = {
   workspaceSlug: string;
@@ -226,8 +228,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         members: members ?? [],
         getOptionIcon: (memberDetails) => (
           <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
+            alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+            fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
             src={getFileURL(memberDetails.avatar_url)}
             size="2xs"
           />
@@ -246,8 +248,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         members: members ?? [],
         getOptionIcon: (memberDetails) => (
           <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
+            alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+            fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
             src={getFileURL(memberDetails.avatar_url)}
             size="2xs"
           />
@@ -266,8 +268,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         members: members ?? [],
         getOptionIcon: (memberDetails) => (
           <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
+            alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+            fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
             src={getFileURL(memberDetails.avatar_url)}
             size="2xs"
           />
@@ -286,8 +288,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         members: members ?? [],
         getOptionIcon: (memberDetails) => (
           <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
+            alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+            fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
             src={getFileURL(memberDetails.avatar_url)}
             size="2xs"
           />
@@ -396,7 +398,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       labelFilterConfig,
       cycleFilterConfig,
       moduleFilterConfig,
-      startDateFilterConfig,
+      ...(ATLANTE_SHOW_START_DATE ? [startDateFilterConfig] : []), // ATLANTE: no Data di inizio among the filters
       targetDateFilterConfig,
       createdAtFilterConfig,
       updatedAtFilterConfig,
@@ -416,7 +418,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       created_by_id: createdByFilterConfig,
       subscriber_id: subscriberFilterConfig,
       priority: priorityFilterConfig,
-      start_date: startDateFilterConfig,
+      // ATLANTE: no Data di inizio among the filters (ATLANTE_SHOW_START_DATE)
       target_date: targetDateFilterConfig,
       created_at: createdAtFilterConfig,
       updated_at: updatedAtFilterConfig,

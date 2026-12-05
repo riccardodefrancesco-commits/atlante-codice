@@ -54,8 +54,8 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
-          message: `${projectDetails.name} has been archived successfully`,
+          title: "Archiviato", // ATLANTE: in Italian
+          message: `${projectDetails.name} è stato archiviato.`,
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
@@ -64,8 +64,8 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Project could not be archived. Please try again.",
+          title: "Errore", // ATLANTE: in Italian
+          message: "Non sono riuscito ad archiviare il progetto. Riprova.",
         })
       )
       .finally(() => setIsLoading(false));
@@ -77,8 +77,8 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Restore success",
-          message: `You can find ${projectDetails.name} in your projects.`,
+          title: "Ripristinato", // ATLANTE: in Italian
+          message: `${projectDetails.name} è di nuovo tra i progetti.`,
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/`);
@@ -87,8 +87,8 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Project could not be restored. Please try again.",
+          title: "Errore", // ATLANTE: in Italian
+          message: "Non sono riuscito a ripristinare il progetto. Riprova.",
         })
       )
       .finally(() => setIsLoading(false));
@@ -106,25 +106,26 @@ export function ArchiveRestoreProjectModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {archive ? "Archive" : "Restore"} {projectDetails.name}
+                {archive ? "Archivia" : "Ripristina"} {projectDetails.name} {/* ATLANTE: in Italian */}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p className="text-13 text-secondary">
               {archive
-                ? "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project."
-                : "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?"}
+                ? "Il progetto e le sue task, cicli, moduli e pagine vanno in archivio. Le task non compaiono più nelle ricerche. Solo gli admin del progetto possono ripristinarlo." // ATLANTE: in Italian
+                : "Il progetto torna attivo e lo vedono di nuovo tutti i membri del progetto. Vuoi continuare?"}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="Annulla" onClick={onClose} />
+          {/* ATLANTE: button in Italian */}
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={archive ? (isLoading ? "Archiving" : "Archive") : isLoading ? "Restoring" : "Restore"}
+            label={archive ? (isLoading ? "Archivio…" : "Archivia") : isLoading ? "Ripristino…" : "Ripristina"} // ATLANTE: in Italian
             onClick={archive ? handleArchiveProject : handleRestoreProject}
             loading={isLoading}
           />

@@ -3,7 +3,7 @@
     "label": "Impostazioni dello spazio di lavoro",
     "page_label": "{workspace} - Impostazioni generali",
     "key_created": "Chiave creata",
-    "copy_key": "Copia e salva questa chiave segreta in Plane Pages. Non potrai vederla dopo aver cliccato Chiudi. È stato scaricato un file CSV contenente la chiave.",
+    "copy_key": "Copia questa chiave segreta e salvala in un posto sicuro: dopo aver cliccato Chiudi non potrai più vederla. È stato scaricato un file CSV con la chiave.",
     "token_copied": "Token copiato negli appunti.",
     "settings": {
       "general": {
@@ -177,7 +177,7 @@
         "heading": "Integrazioni",
         "description": "Connettiti a strumenti e servizi popolari per sincronizzare il tuo lavoro nell'intero ecosistema del tuo flusso di lavoro.",
         "page_title": "Lavora con i tuoi dati Atlante nelle app disponibili o nelle tue.",
-        "page_description": "Visualizza tutte le integrazioni utilizzate da questo workspace o da te."
+        "page_description": "Visualizza tutte le integrazioni utilizzate da questo spazio di lavoro o da te."
       },
       "imports": {
         "title": "Importazioni",
@@ -303,7 +303,7 @@
         "install": "Installa",
         "installed": "Installato",
         "configure": "Configura",
-        "app_available": "Hai reso questa app disponibile per l'uso con un workspace Atlante",
+        "app_available": "Hai reso questa app disponibile per l'uso con uno spazio di lavoro Atlante",
         "app_credentials_regenrated": {
           "title": "Le credenziali dell'app sono state rigenerate con successo",
           "description": "Sostituisci il client secret ovunque venga utilizzato. Il secret precedente non è più valido."
@@ -322,7 +322,7 @@
         },
         "authorization_grant_type": {
           "title": "Tipo di connessione",
-          "description": "Scegli se la tua app deve essere installata una volta per il workspace o permettere a ogni utente di collegare il proprio account"
+          "description": "Scegli se la tua app deve essere installata una volta per lo spazio di lavoro o permettere a ogni utente di collegare il proprio account"
         },
         "website": {
           "title": "Sito web",
@@ -341,7 +341,7 @@
         },
         "webhook_url": {
           "label": "URL del webhook",
-          "description": "Qui invieremo eventi e aggiornamenti webhook dagli workspace in cui la tua app è installata.",
+          "description": "Qui invieremo eventi e aggiornamenti webhook dagli spazio di lavoro in cui la tua app è installata.",
           "placeholder": "https://example.com/webhook"
         },
         "webhook_secret": {
@@ -354,7 +354,7 @@
           "description": "Gli utenti verranno reindirizzati a questo percorso dopo essersi autenticati con Atlante.",
           "placeholder": "https://example.com https://example.com/"
         },
-        "app_available_description": "Connetti un workspace Atlante per iniziare a usarla",
+        "app_available_description": "Connetti uno spazio di lavoro Atlante per iniziare a usarla",
         "client_id_and_secret": "ID e Secret Cliente",
         "client_id_and_secret_description": "Copia e salva questa chiave segreta. Non potrai più vedere questa chiave dopo aver cliccato su Chiudi.",
         "client_id_and_secret_download": "Puoi scaricare un CSV con la chiave da qui.",
@@ -393,18 +393,18 @@
         "regenerate_client_secret_confirm_description": "L'app che usa questo secret smetterà di funzionare. Dovrai aggiornare il secret nell'app.",
         "regenerate_client_secret_confirm_cancel": "Annulla",
         "regenerate_client_secret_confirm_regenerate": "Rigenera",
-        "read_only_access_to_workspace": "Accesso in sola lettura al tuo workspace",
-        "write_access_to_workspace": "Accesso in scrittura al tuo workspace",
+        "read_only_access_to_workspace": "Accesso in sola lettura al tuo spazio di lavoro",
+        "write_access_to_workspace": "Accesso in scrittura al tuo spazio di lavoro",
         "read_only_access_to_user_profile": "Accesso in sola lettura al tuo profilo utente",
         "write_access_to_user_profile": "Accesso in scrittura al tuo profilo utente",
-        "connect_app_to_workspace": "Connetti {app} al tuo workspace {workspace}",
+        "connect_app_to_workspace": "Connetti {app} al tuo spazio di lavoro {workspace}",
         "user_permissions": "Permessi utente",
         "user_permissions_description": "I permessi utente sono utilizzati per concedere l'accesso al profilo dell'utente.",
-        "workspace_permissions": "Permessi del workspace",
-        "workspace_permissions_description": "I permessi del workspace sono utilizzati per concedere l'accesso al workspace.",
+        "workspace_permissions": "Permessi dello spazio di lavoro",
+        "workspace_permissions_description": "I permessi dello spazio di lavoro sono utilizzati per concedere l'accesso allo spazio di lavoro.",
         "with_the_permissions": "con i permessi",
-        "app_consent_title": "{app} richiede l'accesso al tuo workspace e profilo Atlante.",
-        "choose_workspace_to_connect_app_with": "Scegli un workspace a cui connettere l'app",
+        "app_consent_title": "{app} richiede l'accesso al tuo spazio di lavoro e profilo Atlante.",
+        "choose_workspace_to_connect_app_with": "Scegli uno spazio di lavoro a cui connettere l'app",
         "app_consent_workspace_permissions_title": "{app} vorrebbe",
         "app_consent_user_permissions_title": "{app} può anche richiedere il permesso di un utente per le seguenti risorse. Questi permessi saranno richiesti e autorizzati solo da un utente.",
         "app_consent_accept_title": "Accettando",
@@ -449,7 +449,7 @@
         "uploading": "Caricamento...",
         "upload_and_save": "Carica e salva",
         "app_consent_no_access_title": "Richiesta di installazione",
-        "app_consent_no_access_description": "Questa app può essere installata solo dopo che un amministratore del workspace l'ha installata. Contatta l'amministratore del tuo workspace per procedere.",
+        "app_consent_no_access_description": "Questa app può essere installata solo dopo che un amministratore dello spazio di lavoro l'ha installata. Contatta l'amministratore del tuo spazio di lavoro per procedere.",
         "app_consent_unapproved_title": "Questa app non è stata ancora esaminata o approvata da Atlante.",
         "app_consent_unapproved_description": "Assicurati di fidarti di questa app prima di connetterla al tuo spazio di lavoro.",
         "go_to_app": "Vai all'app",

@@ -13,6 +13,7 @@ import type { TDescriptionVersion } from "@plane/types";
 import { calculateTimeAgo, getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   onClick: (versionId: string) => void;
@@ -32,8 +33,8 @@ export const DescriptionVersionsDropdownItem = observer(function DescriptionVers
     <MenuItem
       icon={
         <Avatar
-          alt={versionCreator?.display_name ?? t("common.deactivated_user")}
-          fallback={(versionCreator?.display_name ?? t("common.deactivated_user"))?.[0]?.toUpperCase()}
+          alt={avatarName(versionCreator) || t("common.deactivated_user")} // ATLANTE: the full name gives the color (pezzo 5)
+          fallback={personInitial(avatarName(versionCreator) || t("common.deactivated_user"))} // ATLANTE: one initial
           size="2xs"
           src={getFileURL(versionCreator?.avatar_url ?? "")}
         />

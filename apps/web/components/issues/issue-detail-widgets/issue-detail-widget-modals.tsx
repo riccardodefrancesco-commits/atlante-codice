@@ -111,8 +111,8 @@ export const IssueDetailWidgetModals = observer(function IssueDetailWidgetModals
     if (data.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select at least one work item.",
+        title: "Errore", // ATLANTE: in italiano
+        message: "Scegli almeno una task.", // ATLANTE: in italiano
       });
       return;
     }

@@ -57,7 +57,7 @@ export const getPriorityFilterConfig =
   (params: TCreatePriorityFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Priority",
+      label: "Urgenza", // ATLANTE: in Italian (was "Priority")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

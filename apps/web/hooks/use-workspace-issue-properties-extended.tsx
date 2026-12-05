@@ -9,5 +9,5 @@ import { useAtlanteClientsLoader } from "@/atlante/hooks/use-atlante-client";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const useWorkspaceIssuePropertiesExtended = (workspaceSlug: string | string[] | undefined) => {
-  useAtlanteClientsLoader();
+  useAtlanteClientsLoader(); // ATLANTE: load the clients
 };

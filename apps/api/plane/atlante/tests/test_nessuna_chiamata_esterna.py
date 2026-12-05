@@ -83,3 +83,38 @@ def test_no_product_updates_page_from_plane():
     response = APIClient().get("/api/instances/")
     assert response.status_code == 200
     assert response.json()["config"]["instance_changelog_url"] == ""
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_metrics_push_never_reaches_plane_telemetry():
+    """Plane's default address is telemetry.plane.so: the push stops before building the exporter."""
+    from plane.license.bgtasks import telemetry_metrics
+
+    Instance.objects.create(
+        instance_name="Atlante prova",
+        instance_id=secrets.token_hex(12),
+        current_version="1.0.0",
+        latest_version="1.0.0",
+        last_checked_at=timezone.now(),
+        is_telemetry_enabled=True,
+    )
+    with (
+        mock.patch.object(telemetry_metrics, "_create_otlp_metric_exporter", side_effect=_fail_if_called),
+        mock.patch("requests.post", side_effect=_fail_if_called),
+    ):
+        telemetry_metrics._collect_and_push_metrics()
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_new_workspace_gets_no_sample_project_from_outside():
+    """Plane's sample project is in English, with pictures from images.unsplash.com and cdn.jsdelivr.net."""
+    from plane.bgtasks.workspace_seed_task import workspace_seed
+    from plane.db.models import Project, User, Workspace
+
+    owner = User.objects.create(email="prova-seme@example.com", username="prova-seme")
+    workspace = Workspace.objects.create(name="Prova seme", slug="prova-seme", owner=owner)
+    workspace_seed(workspace.id)
+    assert not Project.objects.filter(workspace=workspace).exists()
+    assert not User.objects.filter(is_bot=True, username=f"bot_user_{workspace.id}").exists()

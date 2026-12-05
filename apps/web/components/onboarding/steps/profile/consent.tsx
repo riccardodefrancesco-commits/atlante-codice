@@ -23,7 +23,8 @@ export function MarketingConsent({ isChecked, handleChange }: Props) {
       >
         {isChecked && <TickOutline className="h-3 w-3 text-on-color" />}
       </button>
-      <span className="text-13 text-tertiary">I agree to Plane marketing communications</span>
+      {/* ATLANTE: in Italian */}
+      <span className="text-13 text-tertiary">Accetto di ricevere comunicazioni promozionali</span>
     </div>
   );
 }

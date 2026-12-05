@@ -46,7 +46,7 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
         ) = get_email_configuration()
 
         # Subject of the email
-        subject = f"{user.first_name or user.display_name or user.email} has invited you to join them in {workspace.name} on Atlante"  # noqa: E501
+        subject = f"{user.first_name or user.display_name or user.email} ti ha invitato in {workspace.name} su Atlante"  # noqa: E501
 
         context = {
             "email": email,

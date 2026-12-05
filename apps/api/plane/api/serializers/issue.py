@@ -37,7 +37,7 @@ from .cycle import CycleLiteSerializer, CycleSerializer
 from .module import ModuleLiteSerializer, ModuleSerializer
 from .state import StateLiteSerializer
 from .user import UserLiteSerializer
-from plane.atlante.phases import enter_phase  # ATLANTE: regole delle fasi (assaggio B)
+from plane.atlante.phases import default_urgency, enter_phase  # ATLANTE: regole delle fasi (assaggio B)
 
 # Django imports
 from django.core.exceptions import ValidationError
@@ -70,10 +70,12 @@ class IssueSerializer(BaseSerializer):
 
     class Meta:
         model = Issue
+        # Audit fields: BaseModel.save() sets created_by from the request user on create.
         read_only_fields = [
             "id",
             "workspace",
             "project",
+            "created_by",
             "updated_by",
             "updated_at",
             "completed_at",
@@ -183,6 +185,7 @@ class IssueSerializer(BaseSerializer):
     def create(self, validated_data):
         assignees = validated_data.pop("assignees", None)
         labels = validated_data.pop("labels", None)
+        default_urgency(validated_data)  # ATLANTE: senza urgenza nella richiesta la task nasce Standard
 
         project_id = self.context["project_id"]
         workspace_id = self.context["workspace_id"]

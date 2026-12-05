@@ -8,6 +8,7 @@ import type { TFilterProperty } from "@plane/types";
 import { COLLECTION_OPERATOR, EQUALITY_OPERATOR } from "@plane/types";
 import type { IFilterIconConfig, TCreateFilterConfig, TCreateFilterConfigParams } from "@plane/utils";
 import { createFilterConfig, createOperatorConfigEntry, getMultiSelectConfig } from "@plane/utils";
+import { atlanteT } from "@/atlante/text";
 import type { TAtlanteClient } from "@/atlante/types";
 
 export type TCreateClientFilterParams = TCreateFilterConfigParams &
@@ -39,7 +40,7 @@ export const getAtlanteClientFilterConfig =
   (params: TCreateClientFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Cliente",
+      label: atlanteT("atlante.client.label"),
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

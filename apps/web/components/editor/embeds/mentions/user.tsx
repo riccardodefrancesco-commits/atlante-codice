@@ -15,6 +15,7 @@ import { cn, getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
+import { avatarName, personInitial, personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   id: string;
@@ -59,14 +60,14 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
           openOnHover
           delay={100}
           nativeButton={false}
-          render={<Link to={profileLink}>@{userDetails?.display_name}</Link>}
+          render={<Link to={profileLink}>@{personName(userDetails) || userDetails?.display_name}</Link>} // ATLANTE: the name
         />
         <PopoverContent variant="rich" side="bottom" align="start" sideOffset={8}>
           <div className="flex items-center gap-3">
             <div className="grid size-10 flex-shrink-0 place-items-center">
               <Avatar
-                alt={userDetails?.display_name}
-                fallback={userDetails?.display_name?.[0]?.toUpperCase()}
+                alt={avatarName(userDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                fallback={personInitial(avatarName(userDetails))} // ATLANTE: one initial
                 src={getFileURL(userDetails?.avatar_url ?? "")}
                 size="xl"
               />

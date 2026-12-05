@@ -17,7 +17,8 @@ import {
   YourWorkOutline,
 } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
-import { AtlanteClientIcon } from "@/atlante/components/client-icon"; // ATLANTE
+import { AtlanteClientIcon } from "@/atlante/components/client-icon"; // ATLANTE: Atlante part used below
+import { AtlanteSferaIcon } from "@/atlante/components/sfera-icon"; // ATLANTE: Atlante part used below
 
 export const getSidebarNavigationItemIcon = (key: string, className: string = "") => {
   switch (key) {
@@ -41,7 +42,9 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <ArchiveOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "stickies":
       return <MultipleStickyOutline className={cn("size-4 flex-shrink-0", className)} />;
-    case "clients": // ATLANTE
+    case "clients": // ATLANTE: Atlante menu items
       return <AtlanteClientIcon className={cn("size-4 flex-shrink-0", className)} />;
+    case "sfera": // ATLANTE: Atlante menu items
+      return <AtlanteSferaIcon className={cn("size-4 flex-shrink-0", className)} />;
   }
 };

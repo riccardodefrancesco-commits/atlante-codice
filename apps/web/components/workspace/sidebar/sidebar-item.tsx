@@ -21,6 +21,8 @@ import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 // plane web imports
 import { getSidebarNavigationItemIcon } from "@/components/workspace/sidebar/helper";
+import { useAtlanteSferaAccess } from "@/atlante/hooks/use-sfera-access"; // ATLANTE: Atlante part used below
+import { AtlanteNoticesMenuCount } from "@/atlante/components/notifications/menu-count"; // ATLANTE: Atlante part used below
 
 type Props = {
   item: IWorkspaceSidebarNavigationItem;
@@ -39,6 +41,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const { allowPermissions } = useUserPermissions();
   const { isWorkspaceItemPinned } = useWorkspaceNavigationPreferences();
   const { data } = useUser();
+  const sferaAccess = useAtlanteSferaAccess(workspaceSlug?.toString()); // ATLANTE: who sees the Sfera
 
   const { toggleSidebar, isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
 
@@ -55,17 +58,22 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     "stickies",
     "drafts",
     "clients", // ATLANTE: always shown, not a pinnable item
+    "sfera", // ATLANTE: always shown to who may see it
+    "inbox", // ATLANTE: Notifiche, under Il tuo lavoro (pezzo 5)
     ...(additionalStaticItems || []),
   ];
   const slug = workspaceSlug?.toString() || "";
 
   if (!allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug)) return null;
+  if (item.key === "sfera" && !sferaAccess) return null; // ATLANTE: only admins and project managers
 
   const isPinned = isWorkspaceItemPinned(item.key);
   if (!isPinned && !staticItems.includes(item.key)) return null;
 
   const itemHref =
-    item.key === "your_work" && data?.id ? joinUrlPath(slug, item.href, data?.id) : joinUrlPath(slug, item.href);
+    item.key === "your_work" && data?.id
+      ? joinUrlPath(slug, item.href, data?.id, "assigned") // ATLANTE: Il tuo lavoro opens on Assegnate
+      : joinUrlPath(slug, item.href);
   const icon = getSidebarNavigationItemIcon(item.key);
 
   return (
@@ -76,6 +84,8 @@ export const SidebarItemBase = observer(function SidebarItemBase({
           <p className="text-13 leading-5 font-medium">{t(item.labelTranslationKey)}</p>
         </div>
         {additionalRender?.(item.key, slug)}
+        {item.key === "inbox" && <AtlanteNoticesMenuCount />}
+        {/* ATLANTE: count of the notices */}
       </SidebarNavItem>
     </Link>
   );

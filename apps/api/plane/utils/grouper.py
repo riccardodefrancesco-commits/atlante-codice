@@ -24,7 +24,7 @@ from plane.db.models import (
 )
 from typing import Optional, Dict, Tuple, Any, Union, List
 
-from plane.atlante.grouping import CLIENT_FIELD, LIST_FIELDS, annotate_atlante_fields, client_group_values  # ATLANTE
+from plane.atlante.grouping import CLIENT_FIELD, LIST_FIELDS, annotate_atlante_fields, client_group_values  # ATLANTE: grouping by client
 
 
 def issue_queryset_grouper(

@@ -54,6 +54,43 @@ export class AtlanteClientService extends APIService {
     return this.unwrap(this.patch(`${this.base(workspaceSlug)}/clients/${clientId}/`, data));
   }
 
+  /** A new logo or symbol (pezzo 6): PNG, JPEG, WebP or SVG up to 1 MB. The answer: the versions in use. */
+  async putClientImage(
+    workspaceSlug: string,
+    clientId: string,
+    kind: "logo" | "simbolo",
+    file: Blob,
+    name: string
+  ): Promise<{ immagini: NonNullable<TAtlanteClient["images"]> }> {
+    const form = new FormData();
+    form.append("file", file, name);
+    return this.unwrap(
+      this.put(`${this.base(workspaceSlug)}/clients/${clientId}/immagini/${kind}/`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+    );
+  }
+
+  /** "Togli": the image is put aside, never deleted. */
+  async removeClientImage(
+    workspaceSlug: string,
+    clientId: string,
+    kind: "logo" | "simbolo"
+  ): Promise<{ immagini: NonNullable<TAtlanteClient["images"]> }> {
+    return this.unwrap(this.delete(`${this.base(workspaceSlug)}/clients/${clientId}/immagini/${kind}/`));
+  }
+
+  /** The image as a file, to cut the symbol out of the logo. */
+  async getClientImage(workspaceSlug: string, clientId: string, kind: "logo" | "simbolo", version: string) {
+    return this.unwrap<Blob>(
+      this.get(
+        `${this.base(workspaceSlug)}/clients/${clientId}/immagini/${kind}/`,
+        { v: version },
+        { responseType: "blob" }
+      )
+    );
+  }
+
   async archiveClient(workspaceSlug: string, clientId: string): Promise<TAtlanteClient> {
     return this.unwrap(this.post(`${this.base(workspaceSlug)}/clients/${clientId}/archive/`));
   }

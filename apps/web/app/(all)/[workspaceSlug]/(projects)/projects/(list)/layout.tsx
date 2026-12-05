@@ -8,13 +8,14 @@ import { Outlet } from "react-router";
 // components
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-import { ProjectsListMobileHeader } from "@/components/projects/mobile-header";
-import { ProjectsBaseHeader } from "@/components/project/header";
+// ATLANTE: the list of projects of Atlante (compito 03, pezzo 6) takes the place of Plane's header
+import { AtlanteProjectsHeader } from "@/atlante/components/projects/projects-page";
 
 export default function ProjectListLayout() {
   return (
     <>
-      <AppHeader header={<ProjectsBaseHeader />} mobileHeader={<ProjectsListMobileHeader />} />
+      {/* ATLANTE: one bar, also on the phone */}
+      <AppHeader header={<AtlanteProjectsHeader />} />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

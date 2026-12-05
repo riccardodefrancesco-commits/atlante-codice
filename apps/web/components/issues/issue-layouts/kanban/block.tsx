@@ -8,6 +8,7 @@ import type { MutableRefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { disableNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/disable-native-drag-preview"; // ATLANTE: card drawn by Atlante while dragging
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane helpers
@@ -35,6 +36,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { IssueProperties } from "../properties/all-properties";
+import { AtlanteKanbanCard } from "@/atlante/components/board/kanban-card"; // ATLANTE: Atlante part used below
 
 interface IssueBlockProps {
   issueId: string;
@@ -78,9 +80,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
     <button
       type="button"
       ref={menuActionRef}
-      className={`flex h-full w-full cursor-pointer items-center rounded-sm p-1 text-placeholder hover:bg-layer-1 ${
-        isMenuActive ? "bg-layer-1 text-primary" : "text-secondary"
-      }`}
+      // ATLANTE: the menu says itself when it is open (aria-expanded); isMenuActive misses a click outside it
+      className="flex h-full w-full cursor-pointer items-center rounded-sm p-1 text-placeholder text-secondary hover:bg-layer-1 aria-expanded:bg-layer-1 aria-expanded:text-primary"
       onClick={() => setIsMenuActive(!isMenuActive)}
     >
       <MoreHorizontalOutline className="h-3.5 w-3.5" />
@@ -94,6 +95,17 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   };
 
   useOutsideClickDetector(menuActionRef, () => setIsMenuActive(false));
+
+  // ATLANTE: the new card (screen 5): phase square, client, title, one label, delivery and people
+  if (!isEpic)
+    return (
+      <AtlanteKanbanCard
+        issue={issue}
+        updateIssue={updateIssue}
+        isReadOnly={isReadOnly}
+        menu={{ quickActions, cardRef, customActionButton }}
+      />
+    );
 
   return (
     <>
@@ -211,6 +223,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
         dragHandle: element,
         canDrag: () => isDragAllowed,
         getInitialData: () => ({ id: issue?.id, type: "ISSUE" }),
+        // ATLANTE: no browser picture of the card, Atlante draws the card that follows the pointer (drag-ghost.tsx)
+        onGenerateDragPreview: ({ nativeSetDragImage }) => disableNativeDragPreview({ nativeSetDragImage }),
         onDragStart: () => {
           setIsCurrentBlockDragging(true);
           setIsKanbanDragging(true);
@@ -247,6 +261,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
         id={`issue-${issueId}`}
         // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
         className={cn("group/kanban-block relative mb-2", { "z-[1]": isCurrentBlockDragging })}
+        data-dragging={isCurrentBlockDragging} // ATLANTE: while the card is dragged its menu has no dots
         onDragStart={() => {
           if (isDragAllowed) setIsCurrentBlockDragging(true);
           else {

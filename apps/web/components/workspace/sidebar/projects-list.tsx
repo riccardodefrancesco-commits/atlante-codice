@@ -224,14 +224,15 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
                     className="flex flex-grow items-center gap-1.5 text-13 font-medium text-tertiary"
                     id="extended-project-sidebar-toggle"
                     aria-label={t(
+                      // ATLANTE: la chiave di Plane non esiste, in italiano
                       isExtendedProjectSidebarOpened
-                        ? "aria_labels.app_sidebar.close_extended_sidebar"
-                        : "aria_labels.app_sidebar.open_extended_sidebar"
+                        ? "atlante.plane.hide_projects_label" // ATLANTE: in italiano
+                        : "atlante.plane.more_projects_label" // ATLANTE: in italiano
                     )}
                   >
                     <MoreHorizontalOutline className="size-4 flex-shrink-0" />
                     <span>{isExtendedProjectSidebarOpened ? t("atlante.plane.hide") : t("atlante.plane.more")}</span>
-                    {/* ATLANTE */}
+                    {/* ATLANTE: texts in Italian */}
                   </button>
                 </SidebarNavItem>
               )}

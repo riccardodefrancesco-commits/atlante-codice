@@ -6,14 +6,14 @@
 
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import type { ReactNode } from "react";
-import { useLayoutEffect } from "react";
+import { useContext, useLayoutEffect } from "react"; // ATLANTE: useContext
 import { useTranslation } from "@plane/i18n";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
-import { useSelectContext } from "./context";
+import { SelectTooltipSideContext, useSelectContext } from "./context"; // ATLANTE: SelectTooltipSideContext
 import { useSelectEngine } from "./engine-context";
 import { SelectTriggerChrome } from "./trigger-chrome";
 import type { SelectTriggerProps } from "./types";
@@ -53,6 +53,7 @@ export function SelectTrigger<T>(props: SelectTriggerProps<T>) {
     if (key.startsWith("data-")) dataAttributes[key] = value;
   }
   const ctx = useSelectContext();
+  const tooltipSide = useContext(SelectTooltipSideContext); // ATLANTE: tooltip side from the context
   // Every host publishes this — `SelectRoot`, and the hand-rolled `SelectContext.Provider` in
   // `release-select`. `null` would mean a `SelectContext` without a base-ui Root behind it, which
   // has no dropdown to open: the trigger then stays in the resting (unmounted) form below.
@@ -213,7 +214,11 @@ export function SelectTrigger<T>(props: SelectTriggerProps<T>) {
   const content =
     selectedLabels.length > 0 ? selectedLabels.join(", ") : (tooltipOverride?.emptyContent ?? ctx.placeholder ?? "");
   return (
-    <Tooltip label={tooltipOverride?.heading ? `${tooltipOverride.heading}: ${content}` : content} layout="stacked">
+    <Tooltip
+      label={tooltipOverride?.heading ? `${tooltipOverride.heading}: ${content}` : content}
+      layout="stacked"
+      side={tooltipSide} // ATLANTE: tooltip side from the context
+    >
       <span className={cn("flex h-full max-w-full min-w-0 items-center", split.isSelectKind && "w-full")}>
         {button}
       </span>

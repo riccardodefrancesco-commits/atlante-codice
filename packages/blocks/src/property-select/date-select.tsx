@@ -5,10 +5,11 @@
  */
 
 import { useState } from "react";
+// ATLANTE: Plane's format of date-fns is not imported: the dates are in the app language (formatInAppLanguage)
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
-import { buildDisabledMatchers, formatInAppLanguage, getDateSelectDefaults } from "./date-select.utils"; // ATLANTE
+import { buildDisabledMatchers, formatInAppLanguage, getDateSelectDefaults } from "./date-select.utils"; // ATLANTE: dates in the app language
 
 export type DateSelectProps = DateSelectCommonProps & {
   /** The picked day, or `null` when nothing is set. */

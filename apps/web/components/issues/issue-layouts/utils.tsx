@@ -77,6 +77,7 @@ import {
 import { getAtlanteClientColumns } from "@/atlante/components/client-group-columns";
 import { AtlanteClientIcon } from "@/atlante/components/client-icon";
 import { SpreadsheetAtlanteClientColumn } from "@/atlante/components/spreadsheet-client-column";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 export const HIGHLIGHT_CLASS = "highlight";
 export const HIGHLIGHT_WITH_LINE = "highlight-with-line";
@@ -322,8 +323,8 @@ const getAssigneeColumns = ({ isWorkspaceLevel, projectId }: TGetColumns): IGrou
       name: member?.display_name || "",
       icon: (
         <Avatar
-          alt={member?.display_name}
-          fallback={member?.display_name?.[0]?.toUpperCase()}
+          alt={avatarName(member)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+          fallback={personInitial(avatarName(member))} // ATLANTE: one initial
           src={getFileURL(member?.avatar_url ?? "")}
           size="xs"
         />
@@ -352,8 +353,8 @@ const getCreatedByColumns = (): IGroupByColumn[] | undefined => {
       name: member?.display_name || "",
       icon: (
         <Avatar
-          alt={member?.display_name}
-          fallback={member?.display_name?.[0]?.toUpperCase()}
+          alt={avatarName(member)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+          fallback={personInitial(avatarName(member))} // ATLANTE: one initial
           src={getFileURL(member?.avatar_url ?? "")}
           size="xs"
         />

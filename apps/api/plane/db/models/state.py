@@ -30,25 +30,25 @@ DEFAULT_STATES = [
         "default": True,
     },
     {
-        "name": "Da fare",  # ATLANTE
+        "name": "Da fare",  # ATLANTE: default phase names in Italian
         "color": "#60646C",
         "sequence": 25000,
         "group": StateGroup.UNSTARTED.value,
     },
     {
-        "name": "In corso",  # ATLANTE
+        "name": "In corso",  # ATLANTE: default phase names in Italian
         "color": "#F59E0B",
         "sequence": 35000,
         "group": StateGroup.STARTED.value,
     },
     {
-        "name": "Fatto",  # ATLANTE
+        "name": "Fatto",  # ATLANTE: default phase names in Italian
         "color": "#46A758",
         "sequence": 45000,
         "group": StateGroup.COMPLETED.value,
     },
     {
-        "name": "Annullato",  # ATLANTE
+        "name": "Annullato",  # ATLANTE: default phase names in Italian
         "color": "#9AA4BC",
         "sequence": 55000,
         "group": StateGroup.CANCELLED.value,

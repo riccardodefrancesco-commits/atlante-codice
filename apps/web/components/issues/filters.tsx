@@ -6,7 +6,7 @@
 
 import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
-import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { BarOutline, PreferencesOutline } from "@makeplane/propel/icons";
 // plane imports
 import { EIssueFilterType, ISSUE_STORE_TO_FILTERS_MAP } from "@plane/constants";
@@ -21,6 +21,7 @@ import type { TProject } from "@plane/types";
 // local imports
 import { WorkItemsModal } from "../analytics/work-items/modal";
 import { WorkItemFiltersToggle } from "../work-item-filters/filters-toggle";
+import { AtlanteProjectCalendarDisplay } from "@/atlante/components/calendar/pages"; // ATLANTE: Atlante calendar
 import {
   DisplayFiltersSelection,
   FiltersDropdown,
@@ -115,16 +116,21 @@ export const HeaderFilters = observer(function HeaderFilters(props: Props) {
         title={t("common.display")}
         placement="bottom-end"
       >
-        <DisplayFiltersSelection
-          layoutDisplayFiltersOptions={layoutDisplayFiltersOptions}
-          displayFilters={issueFilters?.displayFilters ?? {}}
-          handleDisplayFiltersUpdate={handleDisplayFilters}
-          displayProperties={issueFilters?.displayProperties ?? {}}
-          handleDisplayPropertiesUpdate={handleDisplayProperties}
-          cycleViewDisabled={!currentProjectDetails?.cycle_view}
-          moduleViewDisabled={!currentProjectDetails?.module_view}
-          isEpic={storeType === EIssuesStoreType.EPIC}
-        />
+        {/* ATLANTE: in the calendar of the project, what each task shows, the done ones, Saturday and Sunday */}
+        {activeLayout === EIssueLayoutTypes.CALENDAR && storeType === EIssuesStoreType.PROJECT ? (
+          <AtlanteProjectCalendarDisplay />
+        ) : (
+          <DisplayFiltersSelection
+            layoutDisplayFiltersOptions={layoutDisplayFiltersOptions}
+            displayFilters={issueFilters?.displayFilters ?? {}}
+            handleDisplayFiltersUpdate={handleDisplayFilters}
+            displayProperties={issueFilters?.displayProperties ?? {}}
+            handleDisplayPropertiesUpdate={handleDisplayProperties}
+            cycleViewDisabled={!currentProjectDetails?.cycle_view}
+            moduleViewDisabled={!currentProjectDetails?.module_view}
+            isEpic={storeType === EIssuesStoreType.EPIC}
+          />
+        )}
       </FiltersDropdown>
       {canUserCreateIssue && ATLANTE_SHOW_ANALYTICS ? ( // ATLANTE: analytics hidden (zeta3-progetti#16)
         <div className="hidden md:flex">

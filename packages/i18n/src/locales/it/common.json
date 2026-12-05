@@ -67,7 +67,7 @@
   "summary": "Riepilogo",
   "assigned": "Assegnato",
   "created": "Creato",
-  "subscribed": "Iscritto",
+  "subscribed": "La segui",
   "you_do_not_have_the_permission_to_access_this_page": "Non hai il permesso di accedere a questa pagina.",
   "something_went_wrong_please_try_again": "Qualcosa è andato storto. Per favore, riprova.",
   "load_more": "Carica di più",
@@ -82,8 +82,8 @@
   "system_preference": "Preferenza di sistema",
   "light": "Chiaro",
   "dark": "Scuro",
-  "light_contrast": "Contrasto elevato chiaro",
-  "dark_contrast": "Contrasto elevato scuro",
+  "light_contrast": "Chiaro, alto contrasto",
+  "dark_contrast": "Scuro, alto contrasto",
   "custom": "Tema personalizzato",
   "select_your_theme": "Seleziona il tuo tema",
   "customize_your_theme": "Personalizza il tuo tema",
@@ -109,7 +109,7 @@
   "notify_me_when": "Avvisami quando",
   "property_changes": "Modifiche alle proprietà",
   "property_changes_description": "Avvisami quando le proprietà delle task, come esecutori, urgenza, stime o altro, cambiano.",
-  "state_change": "Cambio di stato",
+  "state_change": "Cambio di fase",
   "state_change_description": "Avvisami quando la task passa a una fase diversa",
   "issue_completed": "Task completata",
   "issue_completed_description": "Avvisami solo quando una task è completata",
@@ -145,7 +145,7 @@
   "your_work": "Il tuo lavoro",
   "drafts": "Bozze",
   "projects": "Progetti",
-  "views": "Visualizzazioni",
+  "views": "Viste",
   "archives": "Archivi",
   "settings": "Impostazioni",
   "failed_to_move_favorite": "Impossibile spostare il preferito",
@@ -206,7 +206,7 @@
   "remove_from_favorites": "Rimuovi dai preferiti",
   "publish_project": "Pubblica progetto",
   "publish": "Pubblica",
-  "copy_link": "Copia link",
+  "copy_link": "Copia il link",
   "leave_project": "Lascia progetto",
   "join_the_project_to_rearrange": "Unisciti al progetto per riorganizzare",
   "drag_to_rearrange": "Trascina per riorganizzare",
@@ -221,7 +221,7 @@
   "preview": "Anteprima",
   "time_tracking": "Tracciamento del tempo",
   "work_management": "Gestione del lavoro",
-  "projects_and_issues": "Progetti ed task",
+  "projects_and_issues": "Progetti e task",
   "projects_and_issues_description": "Attiva o disattiva queste opzioni per questo progetto.",
   "cycles_description": "Definisci il tempo di lavoro per progetto e adatta il periodo secondo necessità. Un ciclo può durare 2 settimane, il successivo 1 settimana.",
   "modules_description": "Organizza il lavoro in sotto-progetti con responsabili ed esecutori dedicati.",
@@ -290,7 +290,7 @@
   "transition": "Transizione",
   "history": "Cronologia",
   "priority": "Urgenza",
-  "none": "Nessuna",
+  "none": "Nessuna urgenza",
   "urgent": "Urgente (1 gg)",
   "high": "Prioritario (3 gg)",
   "medium": "Standard (7 gg)",
@@ -298,7 +298,7 @@
   "members": "Membri",
   "assignee": "Esecutore",
   "assignees": "Esecutori",
-  "subscriber": "{count, plural, one{# Iscritto} other{# Iscritti}}",
+  "subscriber": "{count, plural, one{# persona la segue} other{# persone la seguono}}",
   "you": "Tu",
   "labels": "Etichette",
   "create_new_label": "Crea nuova etichetta",
@@ -469,7 +469,7 @@
     "work_item": "Task",
     "work_items": "Task",
     "sub_work_item": "Sotto-task",
-    "views": "Visualizzazioni",
+    "views": "Viste",
     "pages": "Pagine",
     "add": "Aggiungi",
     "warning": "Avviso",
@@ -516,7 +516,7 @@
     "workspace_level": "Livello dello spazio di lavoro",
     "order_by": {
       "label": "Ordina per",
-      "manual": "Manuale - Classifica",
+      "manual": "Manuale, per posizione",
       "last_created": "Ultimo creato",
       "last_updated": "Ultimo aggiornato",
       "start_date": "Data di inizio",
@@ -573,7 +573,7 @@
     "link_title_placeholder": "Come vorresti vedere questo link",
     "url": "URL",
     "side_peek": "Visualizzazione laterale",
-    "modal": "Modal",
+    "modal": "Finestra",
     "full_screen": "Schermo intero",
     "close_peek_view": "Chiudi la visualizzazione rapida",
     "toggle_peek_view_layout": "Alterna layout della visualizzazione rapida",
@@ -611,14 +611,14 @@
       "edit": "Modifica",
       "make_a_copy": "Crea una copia",
       "open_in_new_tab": "Apri in una nuova scheda",
-      "copy_link": "Copia link",
+      "copy_link": "Copia il link",
       "copy_branch_name": "Copia nome del branch",
       "archive": "Archivia",
       "restore": "Ripristina",
       "delete": "Elimina",
       "remove_relation": "Rimuovi relazione",
-      "subscribe": "Iscriviti",
-      "unsubscribe": "Annulla iscrizione",
+      "subscribe": "Segui",
+      "unsubscribe": "Non seguire più",
       "clear_sorting": "Cancella ordinamento",
       "show_weekends": "Mostra weekend",
       "enable": "Abilita",
@@ -719,11 +719,11 @@
     "details": "Dettagli",
     "project_structure": "Struttura del progetto",
     "custom_properties": "Proprietà personalizzate",
-    "your_profile": "Your profile",
-    "developer": "Developer",
+    "your_profile": "Il tuo profilo",
+    "developer": "Sviluppatori",
     "work_structure": "Struttura del lavoro",
     "execution": "Esecuzione",
-    "administration": "Administration"
+    "administration": "Amministrazione"
   },
   "chart": {
     "x_axis": "Asse X",
@@ -739,27 +739,27 @@
   "entity": {
     "grouping_title": "Raggruppamento di {entity}",
     "priority": "Urgenza di {entity}",
-    "all": "Tutti {entity}",
-    "drop_here_to_move": "Trascina qui per spostare il {entity}",
+    "all": "Tutte le {entity}",
+    "drop_here_to_move": "Lascia qui la card per spostarla.",
     "delete": {
       "label": "Elimina {entity}",
-      "success": "{entity} eliminato con successo",
+      "success": "{entity} eliminata con successo",
       "failed": "Eliminazione di {entity} fallita"
     },
     "update": {
-      "failed": "Aggiornamento di {entity} fallito",
-      "success": "{entity} aggiornato con successo"
+      "failed": "Aggiornamento di {entity} non riuscito",
+      "success": "{entity} aggiornata con successo"
     },
     "link_copied_to_clipboard": "Link di {entity} copiato negli appunti",
     "fetch": {
       "failed": "Errore durante il recupero di {entity}"
     },
     "add": {
-      "success": "{entity} aggiunto con successo",
+      "success": "{entity} aggiunte con successo",
       "failed": "Errore nell'aggiunta di {entity}"
     },
     "remove": {
-      "success": "{entity} rimosso con successo",
+      "success": "{entity} rimossa con successo",
       "failed": "Errore nella rimozione di {entity}"
     }
   },
@@ -780,12 +780,12 @@
     }
   },
   "view": {
-    "label": "{count, plural, one {Visualizzazione} other {Visualizzazioni}}",
+    "label": "{count, plural, one {Vista} other {Viste}}",
     "create": {
-      "label": "Crea visualizzazione"
+      "label": "Crea vista"
     },
     "update": {
-      "label": "Aggiorna visualizzazione"
+      "label": "Aggiorna vista"
     }
   },
   "role_details": {
@@ -816,9 +816,9 @@
   },
   "default_global_view": {
     "all_issues": "Tutte le task",
-    "assigned": "Assegnati",
-    "created": "Creati",
-    "subscribed": "Iscritti"
+    "assigned": "Assegnate",
+    "created": "Create",
+    "subscribed": "Seguite"
   },
   "description_versions": {
     "last_edited_by": "Ultima modifica di",
@@ -849,7 +849,7 @@
     "processing": "Elaborazione",
     "invalid_file_type": "Tipo di file non valido",
     "missing_fields": "Campi mancanti",
-    "success": "{fileName} Caricato!"
+    "success": "{fileName} caricato."
   },
   "date": "Data",
   "exporter": {

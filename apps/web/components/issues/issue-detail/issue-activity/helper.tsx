@@ -75,11 +75,8 @@ export const useWorkItemCommentOperations = (
         try {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing fields");
           const comment = await createComment(workspaceSlug, projectId, issueId, data);
-          setToast({
-            title: t("common.success"),
-            type: "success",
-            message: t("issue.comments.create.success"),
-          });
+          // ATLANTE: one line, "Commento pubblicato", not "Successo! Commento creato con successo"
+          setToast({ title: t("issue.comments.create.success"), type: "success" });
           return comment;
         } catch {
           setToast({
@@ -162,15 +159,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId) throw new Error("Missing fields");
           await createCommentReaction(workspaceSlug, projectId, commentId, reaction);
           setToast({
-            title: "Success!",
+            title: "Fatto", // ATLANTE: in italiano
             type: "success",
-            message: "Reaction created successfully",
+            message: "Reazione aggiunta", // ATLANTE: in italiano
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: "Errore", // ATLANTE: in italiano
             type: "error",
-            message: "Reaction creation failed",
+            message: "Non è stato possibile aggiungere la reazione", // ATLANTE: in italiano
           });
         }
       },
@@ -179,15 +176,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId || !currentUser?.id) throw new Error("Missing fields");
           removeCommentReaction(workspaceSlug, projectId, commentId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: "Fatto", // ATLANTE: in italiano
             type: "success",
-            message: "Reaction removed successfully",
+            message: "Reazione tolta", // ATLANTE: in italiano
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: "Errore", // ATLANTE: in italiano
             type: "error",
-            message: "Reaction remove failed",
+            message: "Non è stato possibile togliere la reazione", // ATLANTE: in italiano
           });
         }
       },

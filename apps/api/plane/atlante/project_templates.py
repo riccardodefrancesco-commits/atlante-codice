@@ -13,6 +13,9 @@ Each phase says:
 - who does it: a role of the project, "responsabile" (the task's), or None (nobody changes);
 - when it is due:
   ("urgenza",)              working days from the task's urgency (Plane's priority);
+  ("urgenza", "prima_pubblicazione")
+                            the urgency, but at the latest the working day before the
+                            publication date (Rick, 23 November);
   ("lavorativi", n)         n working days;
   ("calendario", n)         n calendar days (the client's 15 days, as in the contract);
   ("data", kind, offset)    a date of the task ("riprese", "pubblicazione") moved by
@@ -23,13 +26,16 @@ Each phase says:
   presentations, article 9.1);
 - back: in a phase where the work waits for the client, where "Chiedi modifiche" takes it.
 
-The phases of Onboarding cliente are a proposal (docs/specifica/11-dai-vecchi-programmi.md):
-the old acquisition procedure is not in this repository.
+The phases of Onboarding cliente, the report sections and the post structure were proposals, approved by
+the team with the validation of version 1 (26 October).
 """
 
 from dataclasses import dataclass
 
 RESPONSIBLE = "responsabile"
+# In "Revisione interna" the executor is who corrects: the people of the phase the work came from
+# (Rick, 28 October: the designs of release 0.5). The reviewers are the "Revisori" of the task.
+FIXER = "chi_corregge"
 
 # The roles of a project (section 3), in the order they are shown.
 ROLES = {
@@ -76,6 +82,12 @@ GENERAL_DATES = ("pubblicazione",)
 # Every task has a responsible person and reviewers (request 37); a template can add roles to choose.
 GENERAL_TASK_ROLES = ("revisore_interno",)
 
+# The phase where a role of the task is chosen, by who has the phase: in "Girato" the lead videomaker chooses the
+# editor and the urgency (specifica 08; docs/proposta-bacheca-di-reparto.md, "L'avviso per scegliere l'editor").
+# Until it is chosen the card says so and who has the phase gets the notice "Scegli editor e urgenza".
+ROLE_CHOSEN_IN = {"girato": "editor"}
+CHOOSE_SENTENCES = {"editor": "Scegli editor e urgenza"}
+
 # How a role is called on a single task, when it differs from the project (glossary: "Revisori").
 TASK_ROLE_NAMES = {"revisore_interno": "Revisori"}
 
@@ -87,8 +99,13 @@ URGENCY = {
     "high": ("Prioritario", 3),
     "medium": ("Standard", 7),
     "low": ("In blocco", 10),
-    "none": ("Nessuna", None),
+    "none": ("Nessuna urgenza", None),  # the same name everywhere (Rick, 10 November)
 }
+
+
+# The post's "In grafica" and the "In montaggio" of the video and of the YouTube video: from the urgency, but at the
+# latest the working day before the publication (specifica 08, section 5; Rick, 23 and 24 November).
+BEFORE_PUBLICATION = ("urgenza", "prima_pubblicazione")
 
 
 @dataclass(frozen=True)
@@ -105,6 +122,14 @@ class Phase:
     consent: bool = False
     # A phase where the work waits for the client's OK: "Chiedi modifiche" takes the task back to this phase.
     back: str | None = None
+    # Who looks at the work and marks "Visto" (only in "Revisione interna"); without them, the responsible.
+    reviewers: str | None = None
+    # The deadline when the task comes back here because the client asked for changes, if it differs from the
+    # first time (the site's presentation: "se il cliente dice no, circa 1 settimana per rifare", specifica 08).
+    redo: tuple | None = None
+    # A second role that works in the phase at the same time as the executor: the site's "Design e copy" has the
+    # graphic designer and the copy together, as "Da girare" has every videomaker (Rick, 23 November).
+    also: str | None = None
 
 
 @dataclass(frozen=True)
@@ -137,15 +162,17 @@ def task_dates(template):
 # Pieces shared by every template.
 START = Phase("da_pianificare", "Da pianificare", "backlog", "#60646C")
 END = (Phase("fatto", "Fatto", "completed", "#46A758"), Phase("annullato", "Annullato", "cancelled", "#9AA4BC"))
-# Without reviewers the responsible person reviews the work (design system, table 14).
+# The reviewers look, who did the work corrects without leaving the phase; the 2 working days are for both
+# (Rick, 28 October). Without reviewers the responsible person reviews the work (design system, table 14).
 REVIEW = Phase(
     "revisione_interna",
     "Revisione interna",
     "started",
     "#E5484D",
-    "revisore_interno",
+    FIXER,
     ("lavorativi", 2),
     fallback=RESPONSIBLE,
+    reviewers=REVIEWER_ROLE,
 )
 # The client approves from the portal (release 0.10): until then the responsible person follows it.
 CLIENT_DAYS = ("calendario", 15)
@@ -193,7 +220,7 @@ VIDEO = Template(
         client_ok("approvazione_script", "Approvazione script", "script"),
         Phase("da_girare", "Da girare", "started", "#3E63DD", "videomaker", ("data", "riprese", 0)),
         Phase("girato", "Girato", "started", "#0090FF", "lead_videomaker", ("urgenza",)),
-        Phase("montaggio", "In montaggio", "started", "#F59E0B", "editor", ("urgenza",)),
+        Phase("montaggio", "In montaggio", "started", "#F59E0B", "editor", BEFORE_PUBLICATION),
         COVER,
         REVIEW,
         client_ok("approvazione_cliente", "Approvazione cliente", "montaggio"),
@@ -219,7 +246,7 @@ YOUTUBE = Template(
         client_ok("approvazione_script", "Approvazione script", "script"),
         Phase("da_girare", "Da girare", "started", "#3E63DD", "videomaker", ("data", "riprese", 0)),
         Phase("girato", "Girato", "started", "#0090FF", "lead_videomaker", ("urgenza",)),
-        Phase("montaggio", "In montaggio", "started", "#F59E0B", "editor", ("urgenza",)),
+        Phase("montaggio", "In montaggio", "started", "#F59E0B", "editor", BEFORE_PUBLICATION),
         COVER,
         REVIEW,
         client_ok("approvazione_cliente", "Approvazione cliente", "montaggio"),
@@ -237,7 +264,7 @@ POST = Template(
     work_type="post",
     phases=(
         START,
-        # Proposal (section 5): counted back from the publication date, 10 working days before.
+        # Section 5, approved with the validation of version 1: 10 working days before the publication date.
         Phase(
             "struttura",
             "Struttura del post",
@@ -248,7 +275,7 @@ POST = Template(
             default=True,
         ),
         client_ok("approvazione_struttura", "Approvazione struttura", "struttura"),
-        Phase("grafica", "In grafica", "started", "#F59E0B", "grafico", ("urgenza",)),
+        Phase("grafica", "In grafica", "started", "#F59E0B", "grafico", BEFORE_PUBLICATION),
         REVIEW,
         client_ok("approvazione_cliente", "Approvazione cliente", "grafica"),
         scheduled(),
@@ -267,7 +294,16 @@ SITE = Template(
     phases=(
         START,
         Phase("analisi", "Analisi preliminare", "unstarted", "#8B8D98", "account", ("lavorativi", 3), default=True),
-        Phase("design_copy", "Design e copy", "started", "#6E56CF", "grafico", ("lavorativi", 10)),
+        Phase(
+            "design_copy",
+            "Design e copy",
+            "started",
+            "#6E56CF",
+            "grafico",
+            ("lavorativi", 10),
+            redo=("lavorativi", 5),
+            also="copy",
+        ),
         client_ok("presentazione", "Presentazione al cliente", "design_copy", consent=True),
         Phase("raccolta_tecnica", "Raccolta tecnica", "started", "#0090FF", "account", ("lavorativi", 5)),
         Phase("ambiente", "Preparazione dell'ambiente", "started", "#3E63DD", "sviluppatore", ("lavorativi", 3)),
@@ -288,7 +324,8 @@ BRAND = Template(
     dates=(),
     work_type="brand",
     # Section 8: about 9 weeks, an explicit OK of the client at every step (base and intermediate
-    # brand have the same phases, with less material).
+    # brand have the same phases, with less material). Also after Immagine coordinata and after Asset: Rick,
+    # 10 November (the rules reviewer found the two OKs of the specification missing here).
     phases=(
         START,
         Phase("brief", "Call di brief", "unstarted", "#8B8D98", "account", ("lavorativi", 1), default=True),
@@ -299,7 +336,9 @@ BRAND = Template(
         Phase("logo", "Logo, tipografia e colori", "started", "#3E63DD", "grafico", ("lavorativi", 10)),
         client_ok("ok_logo", "Ok al logo", "logo", consent=True),
         Phase("coordinata", "Immagine coordinata", "started", "#F59E0B", "grafico", ("lavorativi", 5)),
+        client_ok("ok_coordinata", "Ok all'immagine coordinata", "coordinata", consent=True),
         Phase("asset", "Asset", "started", "#D6409F", "grafico", ("lavorativi", 5)),
+        client_ok("ok_asset", "Ok agli asset", "asset", consent=True),
         Phase("manual", "Brand manual", "started", "#12A594", "grafico", ("lavorativi", 10)),
         client_ok("approvazione_cliente", "Approvazione finale", "manual", consent=True),
         *END,
@@ -362,12 +401,12 @@ ADV = Template(
 
 ONBOARDING = Template(
     key="onboarding",
-    name="Onboarding cliente (proposta)",
+    name="Onboarding cliente",
     roles=("account", "social_media_manager", "project_manager"),
     task_roles=("revisore_interno",),
     dates=(),
     work_type="onboarding",
-    # Proposal, to confirm with the acquisition procedure of the old programs (phase 8).
+    # Approved with the validation of version 1 (26 October).
     phases=(
         START,
         Phase("benvenuto", "Benvenuto e contratto", "unstarted", "#8B8D98", "account", ("lavorativi", 2), default=True),

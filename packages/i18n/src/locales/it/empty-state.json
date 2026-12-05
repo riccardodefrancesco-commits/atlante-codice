@@ -37,7 +37,7 @@
     },
     "work_items": {
       "title": "Inizia con la tua prima task.",
-      "description": "Le task sono i mattoni del tuo progetto — assegna proprietari, imposta urgenza e traccia facilmente i progressi.",
+      "description": "Le task sono i mattoni del tuo progetto: per ognuna scegli l'esecutore e l'urgenza, e segui l'avanzamento.",
       "cta_primary": "Crea la tua prima task"
     },
     "cycles": {
@@ -52,7 +52,7 @@
       "cta_secondary": "Aggiungi task esistente"
     },
     "modules": {
-      "title": "Mappa gli obiettivi del tuo progetto alle Sezioni e traccia facilmente.",
+      "title": "Mappa gli obiettivi del tuo progetto alle sezioni e traccia facilmente.",
       "description": "Le sezioni sono costituite da task interconnesse. Aiutano a monitorare i progressi attraverso le fasi del progetto, ciascuna con scadenze specifiche e analitiche per indicare quanto sei vicino al raggiungimento di quelle fasi.",
       "cta_primary": "Imposta la tua prima sezione"
     },
@@ -78,21 +78,21 @@
       "cta_primary": "Aggiungi task"
     },
     "pages": {
-      "title": "Documenta tutto — dalle note ai PRD",
+      "title": "Documenta tutto, dalle note alle specifiche",
       "description": "Le pagine ti permettono di catturare e organizzare informazioni in un unico posto. Scrivi note di riunioni, documentazione di progetto e PRD, incorpora task e strutturali con componenti pronti all'uso.",
-      "cta_primary": "Crea la tua prima Pagina"
+      "cta_primary": "Crea la tua prima pagina"
     },
     "archive_pages": {
       "title": "Nessuna pagina archiviata ancora",
       "description": "Archivia le pagine non nel tuo radar. Accedi a esse qui quando necessario."
     },
     "intake_sidebar": {
-      "title": "Registra richieste di Richieste in arrivo",
+      "title": "Registra le richieste in arrivo",
       "description": "Invia nuove richieste da rivedere, dare priorità e tracciare all'interno del flusso di lavoro del tuo progetto.",
-      "cta_primary": "Crea richiesta di Richieste in arrivo"
+      "cta_primary": "Nuova richiesta"
     },
     "intake_main": {
-      "title": "Seleziona una task di Richieste in arrivo per visualizzarne i dettagli"
+      "title": "Scegli una richiesta per vedere i dettagli"
     },
     "epics": {
       "title": "Trasforma progetti complessi in epiche strutturate.",
@@ -140,7 +140,7 @@
       "title": "Nessuna task assegnata ancora"
     },
     "views": {
-      "title": "Nessuna Vista ancora",
+      "title": "Nessuna vista ancora",
       "description": "Aggiungi task al tuo progetto e usa le viste per filtrare, ordinare e monitorare i progressi senza sforzo.",
       "cta_primary": "Aggiungi task"
     },
@@ -151,7 +151,7 @@
     },
     "projects_archived": {
       "title": "Nessun progetto archiviato",
-      "description": "Sembra che tutti i tuoi progetti siano ancora attivi—ottimo lavoro!"
+      "description": "Tutti i tuoi progetti sono ancora attivi: ottimo lavoro!"
     },
     "analytics_projects": {
       "title": "Crea progetti per visualizzare qui le metriche del progetto."
@@ -213,12 +213,12 @@
     },
     "tokens": {
       "title": "Nessun token personale ancora",
-      "description": "Genera token API sicuri per connettere il tuo workspace con sistemi e applicazioni esterne.",
+      "description": "Genera token API sicuri per connettere il tuo spazio di lavoro con sistemi e applicazioni esterne.",
       "cta_primary": "Aggiungi token API"
     },
     "workspace_tokens": {
       "title": "Nessun token API ancora",
-      "description": "Genera token API sicuri per connettere il tuo workspace con sistemi e applicazioni esterne.",
+      "description": "Genera token API sicuri per connettere il tuo spazio di lavoro con sistemi e applicazioni esterne.",
       "cta_primary": "Aggiungi token API"
     },
     "webhooks": {
@@ -237,7 +237,7 @@
     },
     "templates": {
       "title": "Nessun modello ancora",
-      "description": "Riduci i tempi di configurazione creando modelli per task e pagine — e inizia nuovi lavori in pochi secondi.",
+      "description": "Riduci i tempi di preparazione creando modelli per task e pagine, e inizia nuovi lavori in pochi secondi.",
       "cta_primary": "Crea il tuo primo modello"
     },
     "recurring_work_items": {
@@ -254,7 +254,7 @@
     },
     "template_setting": {
       "title": "Nessun modello ancora",
-      "description": "Riduci i tempi di configurazione creando modelli per progetti, task e pagine — e inizia nuovi lavori in pochi secondi.",
+      "description": "Riduci i tempi di preparazione creando modelli per progetti, task e pagine, e inizia nuovi lavori in pochi secondi.",
       "cta_primary": "Crea modello"
     },
     "workflows": {

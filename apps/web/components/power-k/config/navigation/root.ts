@@ -9,8 +9,8 @@ import type { TPowerKCommandConfig } from "@/components/power-k/core/types";
 // local imports
 import type { TPowerKNavigationCommandKeys } from "./commands";
 import { usePowerKNavigationCommandsRecord } from "./commands";
-import { useAtlanteNavigationCommands } from "@/atlante/components/power-k-commands"; // ATLANTE
-import { ATLANTE_HIDDEN_COMMANDS } from "@/atlante/hidden-features"; // ATLANTE
+import { useAtlanteNavigationCommands } from "@/atlante/components/power-k-commands"; // ATLANTE: Atlante part used below
+import { ATLANTE_HIDDEN_COMMANDS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export const usePowerKNavigationCommands = (): TPowerKCommandConfig[] => {
   const optionsList: Record<TPowerKNavigationCommandKeys, TPowerKCommandConfig> = usePowerKNavigationCommandsRecord();
@@ -48,7 +48,7 @@ export const usePowerKNavigationCommands = (): TPowerKCommandConfig[] => {
     optionsList["nav_workspace_drafts"],
     optionsList["nav_workspace_archives"],
     optionsList["nav_projects_list"],
-    ...atlanteCommands, // ATLANTE
+    ...atlanteCommands, // ATLANTE: Atlante commands
     // Account-Level Navigation
     optionsList["nav_account_settings"],
   ].filter((command) => !ATLANTE_HIDDEN_COMMANDS.includes(command.id)); // ATLANTE: hidden features

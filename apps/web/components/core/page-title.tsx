@@ -16,7 +16,12 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
+      // ATLANTE: the title before goes back when this one goes (closing Impostazioni, the page title returns)
+      const before = document.title;
       document.title = title ?? "Plane | Simple, extensible, open-source project management tool.";
+      return () => {
+        document.title = before;
+      };
     }
   }, [title]);
 

@@ -141,7 +141,8 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
             rules={{
               pattern: {
                 value: emailRegex,
-                message: "Invalid Email ID",
+                // ATLANTE: in Italian
+                message: "Indirizzo email non valido",
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -264,15 +265,18 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
       .then(async () => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Invitations sent successfully.",
+          // ATLANTE: in Italian
+          title: "Fatto",
+          // ATLANTE: in Italian
+          message: "Inviti inviati.",
         });
         await nextStep();
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          // ATLANTE: in Italian
+          title: "Errore",
           message: err?.error,
         });
       });
@@ -306,13 +310,16 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
       }}
     >
       <CommonOnboardingHeader
-        title="Invite your teammates"
-        description="Work in plane happens best with your team. Invite them now to use Plane to its potential."
+        // ATLANTE: in Italian
+        title="Invita i tuoi colleghi"
+        // ATLANTE: in Italian
+        description="Atlante funziona meglio con il tuo team. Invitalo adesso."
       />
       <div className="w-full py-4 text-13">
         <div className="group relative mx-8 grid grid-cols-10 gap-4 py-2">
           <div className="col-span-6 px-1 text-13 font-medium text-secondary">Email</div>
-          <div className="col-span-4 px-1 text-13 font-medium text-secondary">Role</div>
+          {/* ATLANTE: in Italian */}
+          <div className="col-span-4 px-1 text-13 font-medium text-secondary">Ruolo</div>
         </div>
         <div className="mb-3 space-y-3 sm:space-y-4">
           {fields.map((field, index) => (
@@ -349,9 +356,11 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           stretch="full"
           disabled={isInvitationDisabled || !isValid || isSubmitting}
         >
-          {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+          {/* ATLANTE: in Italian */}
+          {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continua"}
         </ButtonElement>
-        <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label="I’ll do it later" />
+        {/* ATLANTE: in Italian */}
+        <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label="Lo faccio dopo" />
       </div>
     </form>
   );

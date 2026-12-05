@@ -20,7 +20,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { UpgradeBadge } from "@/components/workspace/upgrade-badge";
 // local imports
 import { ProjectFeatureToggle } from "./helper";
-import { ATLANTE_HIDDEN_PROJECT_FEATURES } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_HIDDEN_PROJECT_FEATURES } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type Props = {
   workspaceSlug: string;
@@ -106,43 +106,47 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
     });
   };
 
+  // ATLANTE: the features Atlante hides (cycles) are not offered
+  const visibleFeatures = Object.entries(PROJECT_FEATURES_LIST).filter(
+    ([featureItemKey]) => !ATLANTE_HIDDEN_PROJECT_FEATURES.includes(featureItemKey)
+  );
+
   return (
     <>
       <div>
         <SettingsHeading title={t("projects_and_issues")} description={t("projects_and_issues_description")} />
         <div className="mt-6 flex flex-col gap-y-4">
-          {Object.entries(PROJECT_FEATURES_LIST)
-            .filter(([featureItemKey]) => !ATLANTE_HIDDEN_PROJECT_FEATURES.includes(featureItemKey)) // ATLANTE: cycles
-            .map(([featureItemKey, featureItem]) => (
-              <div key={featureItemKey}>
-                <SettingsBoxedControlItem
-                  title={
-                    <span className="flex items-center gap-2">
-                      {t(featureItem.key)}
-                      {featureItem.isPro && (
-                        <Tooltip label="Pro feature">
-                          <UpgradeBadge className="rounded-sm" />
-                        </Tooltip>
-                      )}
-                    </span>
-                  }
-                  description={t(`${featureItem.key}_description`)}
-                  control={
-                    <ProjectFeatureToggle
-                      workspaceSlug={workspaceSlug}
-                      projectId={projectId}
-                      featureItem={featureItem}
-                      value={Boolean(currentProjectDetails?.[featureItem.property as keyof IProject])}
-                      handleSubmit={handleSubmit}
-                      disabled={!isAdmin}
-                    />
-                  }
-                />
-                {/* {currentProjectDetails?.[featureItem.property as keyof IProject] && (
+          {visibleFeatures.map(([featureItemKey, featureItem]) => (
+            // ATLANTE: only the features Atlante keeps (no cycles)
+            <div key={featureItemKey}>
+              <SettingsBoxedControlItem
+                title={
+                  <span className="flex items-center gap-2">
+                    {t(featureItem.key)}
+                    {featureItem.isPro && (
+                      <Tooltip label="Pro feature">
+                        <UpgradeBadge className="rounded-sm" />
+                      </Tooltip>
+                    )}
+                  </span>
+                }
+                description={t(`${featureItem.key}_description`)}
+                control={
+                  <ProjectFeatureToggle
+                    workspaceSlug={workspaceSlug}
+                    projectId={projectId}
+                    featureItem={featureItem}
+                    value={Boolean(currentProjectDetails?.[featureItem.property as keyof IProject])}
+                    handleSubmit={handleSubmit}
+                    disabled={!isAdmin}
+                  />
+                }
+              />
+              {/* {currentProjectDetails?.[featureItem.property as keyof IProject] && (
                 <div className="pl-14">{featureItem.renderChildren?.(currentProjectDetails, workspaceSlug)}</div>
               )} */}
-              </div>
-            ))}
+            </div>
+          ))}
         </div>
       </div>
     </>

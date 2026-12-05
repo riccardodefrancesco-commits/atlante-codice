@@ -94,14 +94,16 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
               onChange={(value) => void handleLanguageChange(value)}
               getOptionValue={(option) => option.value}
               getOptionLabel={(option) => option.label}
-              placeholder="Select a language"
+              // ATLANTE: in Italian, not "Select a language" (riprova breve del pezzo 6)
+              placeholder={t("atlante.preferences.choose_language")}
               showSearch={false}
               pinSelected={false}
               contentSizing="anchor"
             >
               <Select.Trigger<LanguageOption> variant="select-md" className="w-42 max-w-full">
                 <span className="min-w-0 grow truncate text-left">
-                  {profile?.language ? getLanguageLabel(profile.language) : "Select a language"}
+                  {/* ATLANTE: in Italian, not "Select a language" (riprova breve del pezzo 6) */}
+                  {profile?.language ? getLanguageLabel(profile.language) : t("atlante.preferences.choose_language")}
                 </span>
               </Select.Trigger>
             </Select>
@@ -109,8 +111,9 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
         />
         <StartOfWeekPreference
           option={{
-            title: "First day of the week",
-            description: "This will change how all calendars in your app look.",
+            // ATLANTE: in Italian
+            title: "Primo giorno della settimana",
+            description: "Cambia l'aspetto di tutti i calendari.",
           }}
         />
       </div>

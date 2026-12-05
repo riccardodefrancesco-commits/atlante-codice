@@ -44,12 +44,19 @@ export const ATLANTE_URGENCY: {
     badge: "bg-label-indigo-bg text-label-indigo-text",
     dot: "bg-label-indigo-text",
   },
-  { key: "none", name: "Nessuna", days: null, badge: "text-tertiary", dot: "bg-layer-3" },
+  // An empty circle with a grey edge: the full grey dot was hardly seen (second test of the pezzo 5).
+  {
+    key: "none",
+    name: "Nessuna urgenza",
+    days: null,
+    badge: "text-tertiary",
+    dot: "border-[1.5px] border-current text-tertiary",
+  },
 ];
 
 /** "Prioritario (3 gg dopo assegnazione)" in the task page, "Prioritario (3 gg)" in the lists. */
 export const urgencyLabel = (key: TIssuePriorities | null | undefined, short = false) => {
   const urgency = ATLANTE_URGENCY.find((item) => item.key === (key ?? "none")) ?? ATLANTE_URGENCY[4];
-  if (urgency.days === null) return "Nessuna urgenza";
+  if (urgency.days === null) return urgency.name;
   return `${urgency.name} (${urgency.days} gg${short ? "" : " dopo assegnazione"})`;
 };

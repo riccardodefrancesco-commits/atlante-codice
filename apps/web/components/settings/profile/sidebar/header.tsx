@@ -10,6 +10,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { getFileURL } from "@plane/utils";
 // hooks
 import { useUser } from "@/hooks/store/user";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 export const ProfileSettingsSidebarHeader = observer(function ProfileSettingsSidebarHeader() {
   // store hooks
@@ -19,8 +20,8 @@ export const ProfileSettingsSidebarHeader = observer(function ProfileSettingsSid
     <div className="flex shrink-0 items-center gap-2">
       <div className="shrink-0">
         <Avatar
-          alt={currentUser?.display_name}
-          fallback={currentUser?.display_name?.[0]?.toUpperCase()}
+          alt={avatarName(currentUser)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+          fallback={personInitial(avatarName(currentUser))} // ATLANTE: one initial
           src={getFileURL(currentUser?.avatar_url ?? "")}
           size="lg"
         />

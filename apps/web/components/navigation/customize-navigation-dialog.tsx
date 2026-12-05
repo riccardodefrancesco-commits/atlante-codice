@@ -39,7 +39,7 @@ import {
 import { getSidebarNavigationItemIcon } from "@/components/workspace/sidebar/helper";
 // types
 import type { TPersonalNavigationItemKey } from "@plane/types";
-import { ATLANTE_HIDDEN_PERSONAL_NAVIGATION } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_HIDDEN_PERSONAL_NAVIGATION } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type TCustomizeNavigationDialogProps = {
   isOpen: boolean;
@@ -91,7 +91,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
   const [projectCountInput, setProjectCountInput] = useState(projectPreferences.limitedProjectsCount.toString());
 
   // Filter personal items by feature flags
-  const filteredPersonalItems = PERSONAL_ITEMS.filter((item) => !ATLANTE_HIDDEN_PERSONAL_NAVIGATION.includes(item.key)); // ATLANTE
+  const filteredPersonalItems = PERSONAL_ITEMS.filter((item) => !ATLANTE_HIDDEN_PERSONAL_NAVIGATION.includes(item.key)); // ATLANTE: hidden personal items
 
   // Filter workspace items by permissions and feature flags, then get pinned/unpinned items
   const workspaceItems = useMemo(() => {

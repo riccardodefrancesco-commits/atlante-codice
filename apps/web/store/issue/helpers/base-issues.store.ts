@@ -31,7 +31,8 @@ import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 import { convertToISODateString } from "@plane/utils";
 // ATLANTE: order by client
 import { isAtlanteClientOrderKey, sortIssuesByClient } from "@/atlante/store/sort-by-client";
-import { refreshAfterPhaseChange } from "@/atlante/store/phase-refresh"; // ATLANTE: phase rules
+import { refreshAfterPhaseChange, refreshBoard } from "@/atlante/store/phase-refresh"; // ATLANTE: phase rules
+import { closingOfUpdate } from "@/atlante/closing"; // ATLANTE: the notice of a closing, from every way of closing
 // plane web imports
 // services
 import { CycleService } from "@/services/cycle.service";
@@ -48,6 +49,7 @@ import {
   getSubGroupIssueKeyActions,
 } from "./base-issues-utils";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
+import { deletedWithTask } from "@/atlante/deleted-children"; // ATLANTE: sub-tasks deleted with the task
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
 
@@ -177,7 +179,7 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   sub_issues_count: "sub_issues_count",
   "-sub_issues_count": "sub_issues_count",
   atlante_client__name: "atlante_client_id", // ATLANTE: order by client
-  "-atlante_client__name": "atlante_client_id", // ATLANTE
+  "-atlante_client__name": "atlante_client_id", // ATLANTE: ordering by client
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -542,6 +544,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
+    // ATLANTE: the label of the card and the cover of a new video come with the lists: read the board again
+    if (shouldUpdateList) refreshBoard(this.rootIssueStore, workspaceSlug, projectId);
 
     // If shouldUpdateList is true, call fetchParentStats
     // oxlint-disable-next-line no-unused-expressions
@@ -582,8 +586,11 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         ...data,
       } as TIssue);
 
+      // ATLANTE: closed from any menu or field, the task gets the notice of the closing, with Annulla (Rick, 15 November)
+      const closed = closingOfUpdate(this.rootIssueStore.rootStore, workspaceSlug, projectId, issueBeforeUpdate, data);
       // call API to update the issue
       await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      void closed?.((back) => this.issueUpdate(workspaceSlug, projectId, issueId, back));
       // ATLANTE: a new phase, a new executor or urgency may have changed executors and delivery date
       if (data.state_id || data.assignee_ids || data.priority)
         void refreshAfterPhaseChange(this.rootIssueStore, workspaceSlug, projectId, issueId, {
@@ -609,6 +616,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   async removeIssue(workspaceSlug: string, projectId: string, issueId: string) {
     // Store Before state of the issue
     const issueBeforeRemoval = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    // ATLANTE: the server deletes the sub-tasks too (the cover of a video): they leave the board with the task
+    const atlanteDeletedWith = deletedWithTask(this.rootIssueStore.issues.issuesMap, issueId);
     // update parent stats optimistically
     this.updateParentStats(issueBeforeRemoval, undefined);
 
@@ -617,7 +626,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // Remove from Respective issue Id list
     runInAction(() => {
       this.removeIssueFromList(issueId);
+      atlanteDeletedWith.forEach((id) => this.removeIssueFromList(id)); // ATLANTE: see above
     });
+    atlanteDeletedWith.forEach((id) => this.rootIssueStore.issues.removeIssue(id)); // ATLANTE: see above
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     // Remove issue from main issue Map store

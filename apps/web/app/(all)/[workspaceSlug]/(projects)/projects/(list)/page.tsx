@@ -4,10 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { ProjectPageRoot } from "@/components/projects/page";
+import { AtlanteProjectsPage } from "@/atlante/components/projects/projects-page"; // ATLANTE: Atlante part used below
 
 function ProjectsPage() {
-  return <ProjectPageRoot />;
+  return <AtlanteProjectsPage />; // ATLANTE: the list of projects of Atlante (compito 03, pezzo 6)
 }
 
 export default ProjectsPage;

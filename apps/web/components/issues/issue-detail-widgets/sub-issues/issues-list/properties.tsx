@@ -22,6 +22,7 @@ import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { WithDisplayPropertiesHOC } from "@/components/issues/issue-layouts/properties/with-display-properties-HOC";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type Props = {
   workspaceSlug: string;
@@ -84,7 +85,11 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
   );
   // date range is enabled only when both dates are available and both dates are enabled
   const isDateRangeEnabled: boolean = Boolean(
-    issue.start_date && issue.target_date && displayProperties?.start_date && displayProperties?.due_date
+    ATLANTE_SHOW_START_DATE && // ATLANTE: no start date, the task has Consegna and Pubblicazione (table 16)
+    issue.start_date &&
+    issue.target_date &&
+    displayProperties?.start_date &&
+    displayProperties?.due_date
   );
 
   if (!displayProperties) return <></>;
@@ -164,7 +169,7 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
       <WithDisplayPropertiesHOC
         displayProperties={displayProperties}
         displayPropertyKey="start_date"
-        shouldRenderProperty={() => !isDateRangeEnabled}
+        shouldRenderProperty={() => ATLANTE_SHOW_START_DATE && !isDateRangeEnabled} // ATLANTE: hidden
       >
         <DateSelect
           value={getDate(issue.start_date) ?? null}

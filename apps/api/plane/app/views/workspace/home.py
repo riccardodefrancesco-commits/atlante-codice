@@ -8,6 +8,8 @@ from plane.db.models.workspace import WorkspaceHomePreference
 from plane.app.permissions import allow_permission, ROLE
 from plane.db.models import Workspace
 from plane.app.serializers.workspace import WorkspaceHomePreferenceSerializer
+from plane.atlante.home import PLANE_WIDGETS_OFF, WIDGET_PREFIX, widget_keys  # ATLANTE: the panels of the Home
+from django.db.models import Q  # ATLANTE: filter for the Atlante panels
 
 # Third party imports
 from rest_framework.response import Response
@@ -33,6 +35,8 @@ class WorkspaceHomePreferenceViewSet(BaseAPIView):
             for key, _ in WorkspaceHomePreference.HomeWidgetKeys.choices
             if key not in ["quick_tutorial", "new_at_plane"]
         ]
+        atlante_keys = widget_keys(workspace, request.user)  # ATLANTE: the panels of the person's role
+        keys += atlante_keys  # ATLANTE: the panels of the person's role
 
         sort_order_counter = 1
 
@@ -49,6 +53,7 @@ class WorkspaceHomePreferenceViewSet(BaseAPIView):
                             user=request.user,
                             workspace=workspace,
                             sort_order=sort_order,
+                            is_enabled=key not in PLANE_WIDGETS_OFF,  # ATLANTE: Plane's widgets start off
                         )
                         for key in create_preference_keys
                     ],
@@ -58,6 +63,8 @@ class WorkspaceHomePreferenceViewSet(BaseAPIView):
                 sort_order_counter += 1
 
         preference = WorkspaceHomePreference.objects.filter(user=request.user, workspace_id=workspace.id)
+        # ATLANTE: the panels of another role (the person changed role) are not offered in "Gestisci widget"
+        preference = preference.filter(~Q(key__startswith=WIDGET_PREFIX) | Q(key__in=atlante_keys))
 
         return Response(
             preference.values("key", "is_enabled", "config", "sort_order"),

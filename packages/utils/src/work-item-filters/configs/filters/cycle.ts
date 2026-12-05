@@ -53,7 +53,7 @@ export const getCycleFilterConfig =
   (params: TCreateCycleFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Cycle",
+      label: "Ciclo", // ATLANTE: in Italian (was "Cycle")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

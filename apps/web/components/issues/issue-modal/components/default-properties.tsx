@@ -28,7 +28,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
-import { AtlanteIssueModalClientPill } from "@/atlante/components/issue-modal/client-context"; // ATLANTE
+import { AtlanteIssueModalClientPill } from "@/atlante/components/issue-modal/client-context"; // ATLANTE: Atlante part used below
 import { ParentIssuesListModal } from "@/components/issues/parent-issues-list-modal";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
@@ -37,7 +37,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type TIssueDefaultPropertiesProps = {
   control: Control<TIssue>;

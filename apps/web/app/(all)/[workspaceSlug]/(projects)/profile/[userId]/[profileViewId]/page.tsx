@@ -5,11 +5,13 @@
  */
 
 import React from "react";
+import { useTranslation } from "@plane/i18n"; // ATLANTE: Italian texts
 // components
 import { PageHead } from "@/components/core/page-title";
 import { ProfileIssuesPage } from "@/components/profile/profile-issues";
 import type { Route } from "./+types/page";
 
+// ATLANTE: only the valid views now; the title is translated below
 const ProfilePageHeader = {
   assigned: "Profile - Assigned",
   created: "Profile - Created",
@@ -22,10 +24,12 @@ function isValidProfileViewId(viewId: string): viewId is keyof typeof ProfilePag
 
 function ProfileIssuesTypePage({ params }: Route.ComponentProps) {
   const { profileViewId } = params;
+  const { t } = useTranslation(); // ATLANTE: Italian texts
 
   if (!isValidProfileViewId(profileViewId)) return null;
 
-  const header = ProfilePageHeader[profileViewId];
+  // ATLANTE: the title of the browser tab in Italian, "Il tuo lavoro - Assegnate" (it was "Profile - Assigned")
+  const header = `${t("profile.page_label")} - ${t(`profile.tabs.${profileViewId}`)}`;
 
   return (
     <>

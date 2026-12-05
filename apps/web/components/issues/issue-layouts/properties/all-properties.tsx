@@ -49,7 +49,7 @@ import { AtlanteClientBadge } from "@/atlante/components/client-badge"; // ATLAN
 import { AtlanteListToAssign } from "@/atlante/components/phases/role-badges"; // ATLANTE: "Da assegnare"
 import { AtlantePublishDateChip } from "@/atlante/components/phases/publish-date"; // ATLANTE: second date
 import { AtlanteApprovalChip } from "@/atlante/components/phases/approval-chip"; // ATLANTE: client's approval
-import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export interface IIssueProperties {
   issue: TIssue;
@@ -324,7 +324,8 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
             value={getDate(issue?.target_date) ?? null}
             onChange={handleTargetDate}
             minDate={minDate}
-            placeholder={t("common.order_by.due_date")}
+            // ATLANTE: senza consegna la riga dice "Consegna da fissare", come le card delle bacheche
+            placeholder={t("atlante.card.delivery_to_set")}
             icon={<DueDateOutline />}
             className={cn({
               "text-danger-primary": shouldHighlightIssueDueDate(issue.target_date, stateDetails?.group),

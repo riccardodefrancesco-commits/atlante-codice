@@ -57,7 +57,7 @@ export type TIssueOrderByOptions =
   | "sub_issues_count"
   | "-sub_issues_count"
   | "atlante_client__name" // ATLANTE: order by client name
-  | "-atlante_client__name"; // ATLANTE
+  | "-atlante_client__name"; // ATLANTE: ordering by client
 
 export type TIssueGroupingFilters = "active" | "backlog";
 

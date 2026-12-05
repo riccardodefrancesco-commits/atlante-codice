@@ -30,6 +30,8 @@ const fileService = new FileService();
 import { useCreateIssueToastActions } from "../create-issue-toast-action-items";
 import { DraftIssueLayout } from "./draft-issue-layout";
 import { IssueFormRoot } from "./form";
+// ATLANTE: a task made from a view of the Sfera (pezzo 9)
+import { firstProjectOfViewTask, useAtlanteViewTask } from "@/atlante/components/issue-modal/view-context";
 import type { IssueFormProps } from "./form";
 import type { IssuesModalProps } from "./modal";
 
@@ -76,6 +78,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const { issues: draftIssues } = useIssues(EIssuesStoreType.WORKSPACE_DRAFT);
   const { fetchIssue } = useIssueDetail();
   const { allowedProjectIds, handleCreateUpdatePropertyValues, handleCreateSubWorkItem } = useIssueModal();
+  const atlanteView = useAtlanteViewTask(); // ATLANTE: the window opened from a view of the Sfera (pezzo 9)
   const { getProjectByIdentifier } = useProject();
   // current store details
   const { createIssue, updateIssue } = useIssuesActions(storeType);
@@ -118,8 +121,9 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     }
 
     // if data is not present, set active project to the first project in the allowedProjectIds array
+    // ATLANTE: from a view of the Sfera the project is chosen by the person: with more than one, none to start (pezzo 9)
     if (allowedProjectIds && allowedProjectIds.length > 0 && !activeProjectId)
-      setActiveProjectId(projectId?.toString() ?? allowedProjectIds?.[0]);
+      setActiveProjectId(firstProjectOfViewTask(atlanteView, allowedProjectIds, projectId?.toString()));
 
     // clearing up the description state when we leave the component
     return () => setDescription(undefined);
@@ -382,7 +386,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const handleDuplicateIssueModal = (value: boolean) => setIsDuplicateModalOpen(value);
 
   // don't open the modal if there are no projects
-  if (!allowedProjectIds || allowedProjectIds.length === 0 || !activeProjectId) return null;
+  // ATLANTE: from a view of the Sfera the window opens also before the project is chosen
+  if (!allowedProjectIds || allowedProjectIds.length === 0 || (!activeProjectId && !atlanteView)) return null;
 
   const commonIssueModalProps: IssueFormProps = {
     issueTitleRef: issueTitleRef,
@@ -395,7 +400,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     onAssetUpload: handleUpdateUploadedAssetIds,
     onClose: handleClose,
     onSubmit: (payload) => handleFormSubmit(payload, isDraft),
-    projectId: activeProjectId,
+    projectId: activeProjectId ?? "", // ATLANTE: no project yet, from a view of the Sfera
     isCreateMoreToggleEnabled: createMore,
     onCreateMoreToggleChange: handleCreateMoreToggleChange,
     isDraft: isDraft,

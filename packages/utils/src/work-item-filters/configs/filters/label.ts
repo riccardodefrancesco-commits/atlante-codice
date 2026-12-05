@@ -53,7 +53,7 @@ export const getLabelFilterConfig =
   (params: TCreateLabelFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "Label",
+      label: "Etichetta", // ATLANTE: in Italian (was "Label")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

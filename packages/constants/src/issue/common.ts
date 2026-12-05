@@ -88,7 +88,7 @@ export const ISSUE_PRIORITIES: {
   },
   {
     key: "none",
-    title: "Nessuna", // ATLANTE: in italiano
+    title: "Nessuna urgenza", // ATLANTE: the same name everywhere (Rick, 10 November)
   },
 ];
 
@@ -137,14 +137,14 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   { key: "sort_order", titleTranslationKey: "common.order_by.manual" },
   { key: "-created_at", titleTranslationKey: "common.order_by.last_created" },
   { key: "-updated_at", titleTranslationKey: "common.order_by.last_updated" },
-  { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
+  // ATLANTE: no "Data di inizio" to order by: Atlante has Consegna and Pubblicazione
   { key: "target_date", titleTranslationKey: "common.order_by.due_date" },
   { key: "-priority", titleTranslationKey: "common.priority" },
 ];
 
 export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
   "assignee",
-  "start_date",
+  // ATLANTE: no Data di inizio (hidden in Atlante, docs/regole/coerenza.md)
   "due_date",
   "labels",
   "key",
@@ -165,7 +165,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
 export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
   "key",
   "assignee",
-  "start_date",
+  // ATLANTE: no Data di inizio (hidden in Atlante, docs/regole/coerenza.md)
   "due_date",
   "priority",
   "state",
@@ -223,7 +223,7 @@ export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
   "labels",
   "modules",
   "cycle",
-  "start_date",
+  // ATLANTE: no Data di inizio (hidden in Atlante, docs/regole/coerenza.md)
   "due_date",
   "estimate",
   "created_on",
@@ -263,25 +263,25 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
   created_on: {
     i18n_title: "common.sort.created_on",
     ascendingOrderKey: "-created_at",
-    ascendingOrderTitle: "New",
+    ascendingOrderTitle: "Nuove", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "created_at",
-    descendingOrderTitle: "Old",
+    descendingOrderTitle: "Vecchie", // ATLANTE: in Italian, shown in the Tabella header
     icon: "CalendarDays",
   },
   due_date: {
     i18n_title: "common.order_by.due_date",
     ascendingOrderKey: "-target_date",
-    ascendingOrderTitle: "New",
+    ascendingOrderTitle: "Nuove", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "target_date",
-    descendingOrderTitle: "Old",
+    descendingOrderTitle: "Vecchie", // ATLANTE: in Italian, shown in the Tabella header
     icon: "DueDatePropertyIcon",
   },
   estimate: {
     i18n_title: "common.estimate",
     ascendingOrderKey: "estimate_point__key",
-    ascendingOrderTitle: "Low",
+    ascendingOrderTitle: "Minima", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "-estimate_point__key",
-    descendingOrderTitle: "High",
+    descendingOrderTitle: "Massima", // ATLANTE: in Italian, shown in the Tabella header
     icon: "EstimatePropertyIcon",
   },
   labels: {
@@ -311,17 +311,17 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
   priority: {
     i18n_title: "common.priority",
     ascendingOrderKey: "priority",
-    ascendingOrderTitle: "None",
+    ascendingOrderTitle: "Nessuna", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "-priority",
-    descendingOrderTitle: "Urgent",
+    descendingOrderTitle: "Urgente", // ATLANTE: in Italian, shown in the Tabella header
     icon: "PriorityPropertyIcon",
   },
   start_date: {
     i18n_title: "common.order_by.start_date",
     ascendingOrderKey: "-start_date",
-    ascendingOrderTitle: "New",
+    ascendingOrderTitle: "Nuove", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "start_date",
-    descendingOrderTitle: "Old",
+    descendingOrderTitle: "Vecchie", // ATLANTE: in Italian, shown in the Tabella header
     icon: "StartDatePropertyIcon",
   },
   state: {
@@ -335,33 +335,33 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
   updated_on: {
     i18n_title: "common.sort.updated_on",
     ascendingOrderKey: "-updated_at",
-    ascendingOrderTitle: "New",
+    ascendingOrderTitle: "Nuove", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "updated_at",
-    descendingOrderTitle: "Old",
+    descendingOrderTitle: "Vecchie", // ATLANTE: in Italian, shown in the Tabella header
     icon: "CalendarDays",
   },
   link: {
     i18n_title: "common.link",
     ascendingOrderKey: "-link_count",
-    ascendingOrderTitle: "Most",
+    ascendingOrderTitle: "Più", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "link_count",
-    descendingOrderTitle: "Least",
+    descendingOrderTitle: "Meno", // ATLANTE: in Italian, shown in the Tabella header
     icon: "Link2",
   },
   attachment_count: {
     i18n_title: "common.attachment",
     ascendingOrderKey: "-attachment_count",
-    ascendingOrderTitle: "Most",
+    ascendingOrderTitle: "Più", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "attachment_count",
-    descendingOrderTitle: "Least",
+    descendingOrderTitle: "Meno", // ATLANTE: in Italian, shown in the Tabella header
     icon: "Paperclip",
   },
   sub_issue_count: {
     i18n_title: "issue.display.properties.sub_issue",
     ascendingOrderKey: "-sub_issues_count",
-    ascendingOrderTitle: "Most",
+    ascendingOrderTitle: "Più", // ATLANTE: in Italian, shown in the Tabella header
     descendingOrderKey: "sub_issues_count",
-    descendingOrderTitle: "Least",
+    descendingOrderTitle: "Meno", // ATLANTE: in Italian, shown in the Tabella header
     icon: "LayersIcon",
   },
 };

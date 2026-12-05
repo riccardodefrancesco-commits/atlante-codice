@@ -18,6 +18,10 @@ type TRootIssueStore = {
   };
   issueDetail: {
     activity: { fetchActivities: (workspaceSlug: string, projectId: string, issueId: string) => Promise<unknown> };
+    subIssues?: {
+      subIssuesByIssueId: (issueId: string) => string[] | undefined;
+      fetchSubIssues: (workspaceSlug: string, projectId: string, parentIssueId: string) => Promise<unknown>;
+    };
   };
 };
 
@@ -32,6 +36,9 @@ const issueService = new IssueService();
 
 export const taskChoicesKey = (issueId: string) => `ATLANTE_TASK_CHOICES_${issueId}`;
 export const approvalKey = (issueId: string) => `ATLANTE_APPROVAL_${issueId}`;
+export const materialsKey = (issueId: string) => `ATLANTE_MATERIALS_${issueId}`;
+export const reviewsKey = (issueId: string) => `ATLANTE_REVIEWS_${issueId}`;
+export const sheetKey = (issueId: string) => `ATLANTE_SHEET_${issueId}`;
 
 /** After a task enters another phase, or a choice the phase uses changes, the server may have
  * changed executors and deadline (the phase rule). They are read back so that the card, the list
@@ -58,5 +65,41 @@ export async function refreshAfterPhaseChange(
   void revalidate(taskChoicesKey(issueId));
   // A new phase may send the work to the client, or close what was waiting.
   void revalidate(approvalKey(issueId));
+  // The materials of the client: whether the delivery days wait for them.
+  void revalidate(materialsKey(issueId));
+  // A new phase opens or closes an internal review; the client's changes add a round.
+  void revalidate(reviewsKey(issueId));
+  // The sheet: "Passa a" follows the new phase and its executor.
+  void revalidate(sheetKey(issueId));
   void root.issueDetail.activity.fetchActivities(workspaceSlug, projectId, issueId);
+  // The new phase of a task may move its sub-tasks on the server (a cancelled video takes its cover to Annullato):
+  // the rows of the section Sotto-task, when they are on screen, show it at once (test of 10 November).
+  const subTasks = root.issueDetail.subIssues;
+  if (subTasks?.subIssuesByIssueId(issueId)?.length) void subTasks.fetchSubIssues(workspaceSlug, projectId, issueId);
+}
+
+/** The parts of Plane's issue root store `refreshBoard` needs. */
+type TBoardRoot = {
+  rootStore?: { router?: { projectId?: string } };
+  projectIssues?: {
+    fetchIssuesWithExistingPagination?: (slug: string, projectId: string, load?: "mutation") => unknown;
+  };
+};
+
+/** What the server adds to a task in the lists (the label of the card, the cover made with a new video) comes with
+ * the lists only: after a new task, or a choice of the sheet that changes the card (the editor chosen in Girato), the
+ * board of the project on the screen and the Sfera are read again (prova del pezzo 9, segnalazioni 4 and 6). */
+export function refreshBoard(
+  root: TBoardRoot,
+  workspaceSlug: string,
+  projectId: string,
+  {
+    revalidate = (match: (key: unknown) => boolean) => mutate(match),
+  }: {
+    revalidate?: (match: (key: unknown) => boolean) => unknown;
+  } = {}
+) {
+  if (root.rootStore?.router?.projectId === projectId)
+    void root.projectIssues?.fetchIssuesWithExistingPagination?.(workspaceSlug, projectId, "mutation");
+  void revalidate((key: unknown) => Array.isArray(key) && key[0] === "ATLANTE_SFERA");
 }

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export function MaintenanceMessage() {
   // ATLANTE: no link to Plane's support
@@ -26,6 +26,7 @@ export function MaintenanceMessage() {
           &#x1F6A7; Atlante non è partito del tutto.
         </h1>
         <span className="text-left text-14 font-medium text-secondary">
+          {/* ATLANTE: message in Italian */}
           Alcuni pezzi del programma non si sono accesi. Riprova tra qualche minuto; se la pagina resta questa, avvisa
           chi gestisce Atlante: con la diagnosi (atlante/script/diagnosi.sh) trova subito cosa non va.
         </span>

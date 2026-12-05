@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react"; // ATLANTE: useEffect
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -25,6 +25,7 @@ import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-to
 import { DefaultWorkspaceViewQuickActions } from "@/components/workspace/views/default-view-quick-action";
 import { CreateUpdateWorkspaceViewModal } from "@/components/workspace/views/modal";
 import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-action";
+import { ATLANTE_SHOW_AGENCY_BOARD } from "@/atlante/hidden-features"; // ATLANTE: the agency board is hidden
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -96,6 +97,12 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
   const switcherOptions = [...defaultOptions, ...workspaceOptions].filter(
     (option): option is BreadcrumbNavigationItem => option !== undefined
   );
+  // ATLANTE: with the agency board hidden, who had left "Tutte le task" on Bacheca or Elenco goes back to the table
+  useEffect(() => {
+    if (ATLANTE_SHOW_AGENCY_BOARD || !activeLayout || activeLayout === EIssueLayoutTypes.SPREADSHEET) return;
+    handleDisplayFilters({ layout: EIssueLayoutTypes.SPREADSHEET });
+  }, [activeLayout, handleDisplayFilters]);
+
   const currentLayoutFilters = useMemo(() => {
     const layout = activeLayout ?? EIssueLayoutTypes.SPREADSHEET;
     return ISSUE_DISPLAY_FILTERS_BY_PAGE.my_issues.layoutOptions[layout];
@@ -134,8 +141,8 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
         </Header.LeftItem>
 
         <Header.RightItem className="items-center">
-          {/* ATLANTE: table, list and board (the agency board), as in projects */}
-          {!isLocked && (
+          {/* ATLANTE: table, list and board (the agency board), as in projects; hidden since the Sfera (10 November) */}
+          {!isLocked && ATLANTE_SHOW_AGENCY_BOARD && (
             <LayoutSelection
               layouts={[EIssueLayoutTypes.SPREADSHEET, EIssueLayoutTypes.LIST, EIssueLayoutTypes.KANBAN]}
               onChange={(layout) => handleDisplayFilters({ layout })}

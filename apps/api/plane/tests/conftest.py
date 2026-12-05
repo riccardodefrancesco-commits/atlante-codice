@@ -6,6 +6,10 @@ import pytest
 from rest_framework.test import APIClient
 from pytest_django.fixtures import django_db_setup
 
+# ATLANTE: taken from Plane's 0b9ca512c8 (only its test part), needed by Plane's tests of the 23 November fixes
+# conftest_external is not a conftest.py, so pytest only sees its fixtures when imported here
+from plane.tests.conftest_external import mock_celery, mock_redis  # noqa: F401
+
 from plane.db.models import User, Workspace, WorkspaceMember
 from plane.db.models.api import APIToken
 

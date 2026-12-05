@@ -6,7 +6,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { useParams } from "next/navigation";
 // icons
 import { BarOutline, ModuleOutline, PreferencesOutline, RightSidePaneOutline } from "@makeplane/propel/icons";

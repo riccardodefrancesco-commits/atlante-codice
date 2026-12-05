@@ -90,7 +90,8 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
       >
         <div className="flex items-center gap-1 text-tertiary">
           <LockOutline className="size-3" />
-          <span className="font-medium">Set a password</span>
+          {/* ATLANTE: in Italian */}
+          <span className="font-medium">Imposta una password</span>
           <span>{`(Optional)`}</span>
         </div>
         <div className="flex items-center gap-2 text-placeholder">
@@ -106,7 +107,8 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
             label="Password"
             value={passwordState.password}
             onChange={(value) => handlePasswordChange("password", value)}
-            placeholder="Set a password"
+            // ATLANTE: in Italian
+            placeholder="Imposta una password"
             className="transition-all duration-200"
           />
           {passwordState.password.length > 0 && <PasswordStrengthIndicator password={passwordState.password} />}
@@ -117,13 +119,16 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
           <div className="transform transition-all delay-100 duration-300 ease-in-out">
             <PasswordInput
               id="confirm-password"
-              label="Confirm password"
+              // ATLANTE: in Italian
+              label="Conferma la password"
               value={passwordState.confirmPassword}
               onChange={(value) => handlePasswordChange("confirmPassword", value)}
-              placeholder="Confirm password"
+              // ATLANTE: in Italian
+              placeholder="Conferma la password"
               className="transition-all duration-200"
             />
-            {hasPasswordMismatch && <p className="mt-1 text-11 text-danger-primary">Passwords do not match</p>}
+            {/* ATLANTE: in Italian */}
+            {hasPasswordMismatch && <p className="mt-1 text-11 text-danger-primary">Le password non coincidono</p>}
             {isPasswordValid && <p className="mt-1 text-11 text-success-primary">✓ Passwords match</p>}
           </div>
         </div>

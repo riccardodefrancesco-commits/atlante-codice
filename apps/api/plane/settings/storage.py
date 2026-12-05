@@ -61,7 +61,10 @@ class S3Storage(S3Boto3Storage):
                 aws_access_key_id=self.aws_access_key_id,
                 aws_secret_access_key=self.aws_secret_access_key,
                 region_name=self.aws_region,
-                endpoint_url=self.aws_s3_endpoint_url,
+                # ATLANTE: work without a request of the browser (background tasks) can use another address of the
+                # file storage: on the Mac the browser reaches it at localhost:9000, the containers at plane-minio:9000
+                endpoint_url=(None if request else os.environ.get("AWS_S3_INTERNAL_ENDPOINT_URL"))
+                or self.aws_s3_endpoint_url,
                 config=boto3.session.Config(signature_version="s3v4"),
             )
 

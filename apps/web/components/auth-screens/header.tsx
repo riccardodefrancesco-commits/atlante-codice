@@ -9,8 +9,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { useTranslation } from "@plane/i18n";
 import { PlaneLockup } from "@plane/blocks/icons";
-import { PageHead } from "@/components/core/page-title";
-import { EAuthModes } from "@/helpers/authentication.helper";
+import { EAuthModes, withNextPath } from "@/helpers/authentication.helper";
 import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
@@ -47,7 +46,7 @@ export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps
           <div className="flex flex-col items-end text-center text-13 font-medium text-tertiary sm:flex-row sm:items-center sm:gap-2">
             <span className="text-body-sm-regular text-tertiary">{t(authContentMap[type].text)}</span>
             <Link
-              href={authContentMap[type].linkHref}
+              href={withNextPath(authContentMap[type].linkHref)}
               className="text-body-sm-semibold text-accent-primary hover:underline"
             >
               {t(authContentMap[type].linkText)}
@@ -65,10 +64,11 @@ type TAuthHeaderBase = {
 };
 
 export function AuthHeaderBase(props: TAuthHeaderBase) {
-  const { pageTitle, additionalAction } = props;
+  // ATLANTE: no PageHead here: it wrote "Sign up - Atlante" on the sign-in page (zeta3-progetti#115); each page's
+  // layout gives its own Italian title ("Accedi - Atlante", "Password dimenticata - Atlante"...)
+  const { additionalAction } = props;
   return (
     <>
-      <PageHead title={pageTitle + " - Atlante"} /> {/* ATLANTE */}
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
         <Link href="/">
           <PlaneLockup height={20} width={95} className="text-primary" />

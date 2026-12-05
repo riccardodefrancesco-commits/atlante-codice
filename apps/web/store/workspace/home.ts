@@ -13,7 +13,7 @@ import { WorkspaceService } from "@/services/workspace.service";
 // store
 import type { IWorkspaceLinkStore } from "./link.store";
 import { WorkspaceLinkStore } from "./link.store";
-import { ATLANTE_HIDDEN_HOME_WIDGETS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_HIDDEN_HOME_WIDGETS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export interface IHomeStore {
   // observables

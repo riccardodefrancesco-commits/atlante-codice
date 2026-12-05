@@ -133,7 +133,11 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
         void handleSubmit(handleCreateWorkspace)(e);
       }}
     >
-      <CommonOnboardingHeader title="Create your workspace" description="All your work — unified." />
+      {/* ATLANTE: in Italian */}
+      <CommonOnboardingHeader
+        title="Crea il tuo spazio di lavoro"
+        description="Tutto il tuo lavoro in un posto solo."
+      />
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <label
@@ -167,7 +171,8 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                       shouldValidate: true,
                     });
                   }}
-                  placeholder="Enter workspace name"
+                  // ATLANTE: in Italian
+                  placeholder="Nome dello spazio di lavoro"
                   ref={ref}
                   className={cn(
                     "w-full rounded-md border border-strong bg-surface-1 px-3 py-2 text-secondary transition-all duration-200 placeholder:text-placeholder focus:border-transparent focus:ring-2 focus:ring-accent-strong focus:outline-none",
@@ -300,7 +305,8 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
             size="lg"
             stretch="full"
             onClick={handleCurrentViewChange}
-            label="Join existing workspace"
+            // ATLANTE: in Italian
+            label="Entra in uno spazio di lavoro esistente"
           />
         )}
       </div>

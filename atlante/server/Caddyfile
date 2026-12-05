@@ -28,6 +28,9 @@
 	# Nobody signs up alone (Atlante refuses it too, ENABLE_SIGNUP=0); no public pages.
 	@closed path /auth/sign-up* /auth/magic-* /auth/spaces/* /spaces /spaces/*
 	respond @closed 404
+	# The PDF of a Page is made in the browser: the Pages server's own PDF is never called by the interface.
+	@unused path /live/pdf-export /live/pdf-export/*
+	respond @unused 404
 	# Requests no browser sends, which slow down libraries inherited from Plane until Plane updates them
 	# (atlante/sicurezza/librerie-note.json): a huge Accept header (Django REST framework, GHSA-33wh-fxxf-88vv),
 	# a text encoding other than UTF-8 (GHSA-3547-9m27-7rxg), a compressed request body (body-parser, GHSA-27r3-jxmh-p828).

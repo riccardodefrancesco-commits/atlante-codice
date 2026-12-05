@@ -50,7 +50,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
   });
 
   useEffect(() => {
-    if (windowSize[0] < 768 && !sidebarCollapsed) toggleSidebar();
+    if (windowSize[0] < 768 && !sidebarCollapsed) toggleSidebar(true); // ATLANTE: close it, never flip it (#80)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [windowSize]);
 
@@ -91,7 +91,8 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
         </ScrollArea>
         {/* Help Section */}
         <div className="flex h-12 items-center justify-between border-t border-subtle bg-surface-1 p-3">
-          {ATLANTE_SHOW_PLANE_LINKS ? <WorkspaceEditionBadge /> : <AtlanteAboutButton />} {/* ATLANTE */}
+          {ATLANTE_SHOW_PLANE_LINKS ? <WorkspaceEditionBadge /> : <AtlanteAboutButton />}
+          {/* ATLANTE: About Atlante instead of the edition badge */}
           {/* TODO: To be checked if we need this */}
           {/* <div className="flex items-center gap-2">
           {!shouldRenderAppRail && <HelpMenu />}

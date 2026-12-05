@@ -10,11 +10,14 @@ import { ProjectsAppPowerKProvider } from "@/components/power-k/projects-app-pro
 // plane web components
 import { ProjectAppSidebar } from "./_sidebar";
 import { ExtendedProjectSidebar } from "./extended-project-sidebar";
+import { AtlanteDuplicateHost } from "@/atlante/components/duplicate/host"; // ATLANTE: le finestre di Duplica (pezzo 8)
 
 function WorkspaceLayout() {
   return (
     <>
       <ProjectsAppPowerKProvider />
+      <AtlanteDuplicateHost />
+      {/* ATLANTE: windows of Duplica */}
       <div className="relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-subtle">
         <div id="full-screen-portal" className="absolute inset-0 w-full" />
         <div className="relative flex size-full overflow-hidden">

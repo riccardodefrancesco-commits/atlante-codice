@@ -5,10 +5,11 @@
  */
 
 import { useState } from "react";
+// ATLANTE: Plane's format of date-fns is not imported: the dates are in the app language (formatInAppLanguage)
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
-import { buildDisabledMatchers, formatInAppLanguage, getDateSelectDefaults } from "./date-select.utils"; // ATLANTE
+import { buildDisabledMatchers, formatInAppLanguage, getDateSelectDefaults } from "./date-select.utils"; // ATLANTE: dates in the app language
 
 /** Both ends of the picked range. Either end may be unset. */
 export type DateRangeValue = {
@@ -81,7 +82,7 @@ function mergeRangeLabel(range: DateRangeValue, from: string, to: string, format
   const tokens = MERGE_TOKENS[formatToken];
   if (!tokens) return joined;
   const pair = range.from.getMonth() === range.to.getMonth() ? tokens.sameMonth : tokens.sameYear;
-  return `${formatInAppLanguage(range.from, pair.from)} - ${formatInAppLanguage(range.to, pair.to)}`; // ATLANTE
+  return `${formatInAppLanguage(range.from, pair.from)} - ${formatInAppLanguage(range.to, pair.to)}`; // ATLANTE: dates in the app language
 }
 
 /**

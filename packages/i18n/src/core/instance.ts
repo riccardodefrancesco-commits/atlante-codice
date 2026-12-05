@@ -20,8 +20,12 @@ i18nInstance
   .use(initReactI18next)
   .use(resourcesToBackend((language: string, namespace: string) => import(`../locales/${language}/${namespace}.json`)));
 
+// ATLANTE: who has not signed in yet (the sign-in page) starts in Italian, not English (Rick, 24 November)
+const ATLANTE_START_LANGUAGE = "it";
 const initialLng =
-  typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
+  typeof window !== "undefined"
+    ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || ATLANTE_START_LANGUAGE // ATLANTE: see above
+    : ATLANTE_START_LANGUAGE; // ATLANTE: see above
 
 export const initPromise = i18nInstance
   .init({

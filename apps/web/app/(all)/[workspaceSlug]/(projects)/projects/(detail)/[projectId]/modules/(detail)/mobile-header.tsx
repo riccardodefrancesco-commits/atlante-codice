@@ -6,7 +6,7 @@
 
 import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
-import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { useParams } from "next/navigation";
 // plane imports
 import { EIssueFilterType, ISSUE_LAYOUTS, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";

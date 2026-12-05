@@ -15,6 +15,7 @@ import { getTabIndex } from "@plane/utils";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ProjectNetworkIcon } from "@/components/project/project-network-icon";
+import { ATLANTE_SHOW_PROJECT_LEAD_IN_CREATE } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 type Props = {
   isMobile?: boolean;
@@ -64,25 +65,28 @@ function ProjectAttributes(props: Props) {
           );
         }}
       />
-      <Controller
-        name="project_lead"
-        control={control}
-        render={({ field: { value, onChange } }) => {
-          if (value === undefined || value === null || typeof value === "string")
-            return (
-              <MemberSelect
-                value={value ?? null}
-                // Re-picking the current lead (or clearing it) unsets it, as the legacy picker did.
-                onChange={(lead) => onChange(!lead || lead === value ? null : lead)}
-                placeholder={t("lead")}
-                multiple={false}
-                variant="pill-md"
-                tabIndex={getIndex("lead")}
-              />
-            );
-          else return <></>;
-        }}
-      />
+      {/* ATLANTE: the Account takes the place of Plane's lead in this window */}
+      {ATLANTE_SHOW_PROJECT_LEAD_IN_CREATE && (
+        <Controller
+          name="project_lead"
+          control={control}
+          render={({ field: { value, onChange } }) => {
+            if (value === undefined || value === null || typeof value === "string")
+              return (
+                <MemberSelect
+                  value={value ?? null}
+                  // Re-picking the current lead (or clearing it) unsets it, as the legacy picker did.
+                  onChange={(lead) => onChange(!lead || lead === value ? null : lead)}
+                  placeholder={t("lead")}
+                  multiple={false}
+                  variant="pill-md"
+                  tabIndex={getIndex("lead")}
+                />
+              );
+            else return <></>;
+          }}
+        />
+      )}
     </div>
   );
 }

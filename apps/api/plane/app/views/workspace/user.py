@@ -63,6 +63,7 @@ from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, order_issue_
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
+from plane.atlante.guests import without_atlante_lines  # ATLANTE: guests and the lines of Atlante
 
 
 def _visible_issues_q(user, prefix=""):
@@ -308,6 +309,8 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
             workspace__slug=slug, member_id=user_id, is_active=True
         )
         user_data = target_workspace_member.member
+        # Guests do not get another member's email address, as in the workspace member list
+        hide_email = requesting_workspace_member.role <= ROLE.GUEST.value and user_data.id != request.user.id
         projects = []
         if requesting_workspace_member.role >= 15:
             # Per project, the caller sees the counts of the issues they can view (the _visible_issues_q rule):
@@ -392,7 +395,7 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
             {
                 "project_data": projects,
                 "user_data": {
-                    "email": user_data.email,
+                    **({} if hide_email else {"email": user_data.email}),
                     "first_name": user_data.first_name,
                     "last_name": user_data.last_name,
                     "avatar_url": user_data.avatar_url,
@@ -422,6 +425,7 @@ class WorkspaceUserActivityEndpoint(BaseAPIView):
 
         if projects:
             queryset = queryset.filter(project__in=projects)
+        queryset = without_atlante_lines(queryset, request.user)  # ATLANTE: a guest does not read Atlante's lines
 
         return self.paginate(
             order_by=sanitize_order_by(

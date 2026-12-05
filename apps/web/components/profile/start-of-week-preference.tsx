@@ -32,9 +32,10 @@ export const StartOfWeekPreference = observer(function StartOfWeekPreference(pro
   const handleStartOfWeekChange = async (val: number) => {
     try {
       await updateUserProfile({ start_of_the_week: val });
-      setToast({ type: "success", title: "Success", message: "First day of the week updated successfully" });
+      // ATLANTE: in Italian
+      setToast({ type: "success", title: "Fatto", message: "Primo giorno della settimana aggiornato" });
     } catch (_error) {
-      setToast({ type: "error", title: "Update failed", message: "Please try again later." });
+      setToast({ type: "error", title: "Non aggiornato", message: "Riprova più tardi." });
     }
   };
 

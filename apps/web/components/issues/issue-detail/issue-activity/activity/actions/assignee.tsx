@@ -9,6 +9,8 @@ import { observer } from "mobx-react";
 import { MembersOutline } from "@makeplane/propel/icons";
 // hooks;
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useMember } from "@/hooks/store/use-member"; // ATLANTE: full name of the person
+import { personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 
@@ -20,6 +22,7 @@ export const IssueAssigneeActivity = observer(function IssueAssigneeActivity(pro
   const {
     activity: { getActivityById },
   } = useIssueDetail();
+  const { getUserDetails } = useMember(); // ATLANTE: full name of the person
 
   const activity = getActivityById(activityId);
 
@@ -31,17 +34,20 @@ export const IssueAssigneeActivity = observer(function IssueAssigneeActivity(pro
       ends={ends}
     >
       <>
-        {activity.old_value === "" ? `ha aggiunto l'assegnatario ` : `ha tolto l'assegnatario `}
-        {/* ATLANTE: storico in italiano */}
+        {activity.old_value === "" ? `ha aggiunto l'esecutore ` : `ha tolto l'esecutore `}
+        {/* ATLANTE: history in Italian, with the glossary's Esecutore and the full name, as in Atlante's lines */}
         <a
           href={`/${activity.workspace_detail?.slug}/profile/${activity.new_identifier ?? activity.old_identifier}`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center font-medium text-primary capitalize hover:underline"
         >
-          {activity.new_value && activity.new_value !== "" ? activity.new_value : activity.old_value}
+          {/* ATLANTE: the full name of the person */}
+          {personName(getUserDetails(activity.new_identifier ?? activity.old_identifier ?? "")) ||
+            (activity.new_value && activity.new_value !== "" ? activity.new_value : activity.old_value)}
         </a>
         {showIssue && (activity.old_value === "" ? ` a ` : ` da `)}
+        {/* ATLANTE: history in Italian */}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

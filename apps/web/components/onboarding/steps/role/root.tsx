@@ -31,13 +31,20 @@ type Props = {
 };
 
 const ROLES = [
-  { id: "product-manager", label: "Product Manager", icon: CubeOutline },
-  { id: "engineering-manager", label: "Engineering Manager", icon: ViewsOutline },
-  { id: "designer", label: "Designer", icon: PenTool },
-  { id: "developer", label: "Developer", icon: MonitorOutline },
-  { id: "founder-executive", label: "Founder/Executive", icon: RocketOutline },
-  { id: "operations-manager", label: "Operations Manager", icon: RefreshOutline },
-  { id: "others", label: "Others", icon: CubeOutline },
+  // ATLANTE: in Italian
+  { id: "product-manager", label: "Responsabile di prodotto", icon: CubeOutline },
+  // ATLANTE: in Italian
+  { id: "engineering-manager", label: "Responsabile tecnico", icon: ViewsOutline },
+  // ATLANTE: in Italian
+  { id: "designer", label: "Grafico", icon: PenTool },
+  // ATLANTE: in Italian
+  { id: "developer", label: "Sviluppatore", icon: MonitorOutline },
+  // ATLANTE: in Italian
+  { id: "founder-executive", label: "Titolare o dirigente", icon: RocketOutline },
+  // ATLANTE: in Italian
+  { id: "operations-manager", label: "Responsabile operativo", icon: RefreshOutline },
+  // ATLANTE: in Italian
+  { id: "others", label: "Altro", icon: CubeOutline },
 ];
 
 const defaultValues = {
@@ -69,14 +76,18 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       [await updateUserProfile(profileUpdatePayload)];
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        // ATLANTE: in Italian
+        title: "Fatto",
+        // ATLANTE: in Italian
+        message: "Profilo configurato.",
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti a configurare il profilo. Riprova.",
       });
     }
   };
@@ -96,15 +107,18 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Plane for how you work." />
+      {/* ATLANTE: in Italian */}
+      <CommonOnboardingHeader title="Qual è il tuo ruolo?" description="Prepariamo Atlante per come lavori." />
       {/* Role Selection */}
       <div className="flex flex-col gap-3">
-        <p className="text-body-sm-semibold text-placeholder">Select one</p>
+        {/* ATLANTE: in Italian */}
+        <p className="text-body-sm-semibold text-placeholder">Scegline uno</p>
         <Controller
           control={control}
           name="role"
           rules={{
-            required: "This field is required",
+            // ATLANTE: in Italian
+            required: "Questo campo è obbligatorio",
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -149,14 +163,16 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       </div>
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+        {/* ATLANTE: in Italian */}
+        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continua" />
         <Button
           variant="ghost"
           onClick={handleSkip}
           stretch="full"
           size="lg"
           render={<button type="button" className="text-tertiary" />}
-          label="Skip"
+          // ATLANTE: in Italian
+          label="Salta"
         />
       </div>
     </form>

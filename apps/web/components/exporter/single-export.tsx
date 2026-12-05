@@ -10,6 +10,7 @@ import { Button } from "@makeplane/propel/components/button";
 import type { IExportData } from "@plane/types";
 // helpers
 import { getDate, renderFormattedDate } from "@plane/utils";
+import { exportStatus } from "@/atlante/text"; // ATLANTE: the state of an export in Italian
 // types
 
 type Props = {
@@ -21,7 +22,7 @@ export function SingleExport({ service, refreshing }: Props) {
   const provider = service.provider;
 
   const [isLoading] = useState(false);
-  const downloadLabel = isLoading ? "Downloading..." : "Download";
+  const downloadLabel = isLoading ? "Download in corso..." : "Scarica"; // ATLANTE: in Italian
 
   const checkExpiry = (inputDateString: string) => {
     const currentDate = new Date();
@@ -54,12 +55,13 @@ export function SingleExport({ service, refreshing }: Props) {
                       : ""
             }`}
           >
-            {refreshing ? "Refreshing..." : service.status}
+            {/* ATLANTE: in Italian, "Non riuscita" and not "Non Riuscita" (capitalize of the badge) */}
+            <span className="normal-case">{refreshing ? "Aggiornamento..." : exportStatus(service.status)}</span>
           </span>
         </h4>
         <div className="mt-2 flex items-center gap-2 text-11 text-secondary">
           <span>{renderFormattedDate(service.created_at)}</span>|
-          <span>Exported by {service?.initiated_by_detail?.display_name}</span>
+          <span>Esportata da {service?.initiated_by_detail?.display_name}</span> {/* ATLANTE: in Italian */}
         </div>
       </div>
       {checkExpiry(service.created_at) ? (

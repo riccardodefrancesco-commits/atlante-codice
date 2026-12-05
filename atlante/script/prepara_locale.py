@@ -97,6 +97,9 @@ def main():
         "ATLANTE_PASSWORD_PROVA": s["test_password"],
         # Atlante: even a forgotten telemetry call goes nowhere.
         "OTLP_ENDPOINT": "http://127.0.0.1:9",
+        # Atlante: the browser reaches the file storage at localhost:9000 (AWS_S3_ENDPOINT_URL), the background work
+        # inside Docker at its name: without this, reading the size and type of an uploaded file fails (ATL-EFZ8).
+        "AWS_S3_INTERNAL_ENDPOINT_URL": "http://plane-minio:9000",
     }
     for key, value in api.items():
         set_var(env_path("api"), key, value)

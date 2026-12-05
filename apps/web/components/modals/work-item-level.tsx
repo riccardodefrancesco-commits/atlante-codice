@@ -19,6 +19,10 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
+// ATLANTE: "Nuova task" from a view of the Sfera (pezzo 9)
+import { AtlanteViewNewTask } from "@/atlante/components/issue-modal/view-new-task";
+import { refreshSfera } from "@/atlante/hooks/use-sfera-views";
+import { sferaViewWindows } from "@/atlante/sfera-view-windows";
 
 export type TWorkItemLevelModalsProps = {
   workItemIdentifier: string | undefined;
@@ -83,13 +87,25 @@ export const WorkItemLevelModals = observer(function WorkItemLevelModals(props: 
 
   return (
     <>
-      <CreateUpdateIssueModal
-        isOpen={isCreateIssueModalOpen}
-        onClose={() => toggleCreateIssueModal(false)}
-        data={getCreateIssueModalData()}
-        onSubmit={handleCreateIssueSubmit}
-        allowedProjectIds={createWorkItemAllowedProjectIds}
-      />
+      {/* ATLANTE: on the Sfera, "Nuova task" makes a task from the view on the screen (pezzo 9): the project is
+          obligatory, among the ones that respect the filters of the view, and the task takes its kind of work */}
+      {isCreateIssueModalOpen && sferaViewWindows.screen ? (
+        <AtlanteViewNewTask
+          workspaceSlug={workspaceSlug?.toString() ?? ""}
+          {...sferaViewWindows.screen}
+          column={null}
+          onClose={() => toggleCreateIssueModal(false)}
+          onCreated={() => void refreshSfera()}
+        />
+      ) : (
+        <CreateUpdateIssueModal
+          isOpen={isCreateIssueModalOpen}
+          onClose={() => toggleCreateIssueModal(false)}
+          data={getCreateIssueModalData()}
+          onSubmit={handleCreateIssueSubmit}
+          allowedProjectIds={createWorkItemAllowedProjectIds}
+        />
+      )}
       {workspaceSlug && workItemId && workItemDetails && workItemDetails.project_id && (
         <DeleteIssueModal
           handleClose={() => toggleDeleteIssueModal(false)}

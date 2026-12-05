@@ -15,3 +15,7 @@ export function useSelectContext(): SelectContextValue<unknown> {
   if (!ctx) throw new Error("Select.Trigger / Select.Value must be rendered inside <Select>.");
   return ctx;
 }
+
+// ATLANTE: the side the tooltips of the selects and the date pickers open on, for a whole area. The header of
+// the task sheet puts them under the value, never over the name of its column (design system, 28 October).
+export const SelectTooltipSideContext = createContext<"top" | "bottom">("top");

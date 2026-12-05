@@ -53,14 +53,18 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
       [await updateUserProfile(profileUpdatePayload)];
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        // ATLANTE: in Italian
+        title: "Fatto",
+        // ATLANTE: in Italian
+        message: "Profilo configurato.",
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti a configurare il profilo. Riprova.",
       });
     }
   };
@@ -83,18 +87,25 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What brings you to Plane?" description="Tell us your goals and team size." />
+      {/* ATLANTE: in Italian */}
+      <CommonOnboardingHeader
+        title="Perché usi Atlante?"
+        description="Dicci i tuoi obiettivi e quante persone siete."
+      />
 
       {/* Use Case Selection */}
       <div className="flex flex-col gap-3">
-        <p className="text-body-sm-semibold text-placeholder">Select one or more</p>
+        {/* ATLANTE: in Italian */}
+        <p className="text-body-sm-semibold text-placeholder">Scegline uno o più</p>
 
         <Controller
           control={control}
           name="use_case"
           rules={{
-            required: "Please select at least one option",
-            validate: (value) => (value && value.length > 0) || "Please select at least one option",
+            // ATLANTE: in Italian
+            required: "Scegli almeno un'opzione",
+            // ATLANTE: in Italian
+            validate: (value) => (value && value.length > 0) || "Scegli almeno un'opzione",
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -147,8 +158,10 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
 
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
-        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label="Skip" />
+        {/* ATLANTE: in Italian */}
+        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continua" />
+        {/* ATLANTE: in Italian */}
+        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label="Salta" />
       </div>
     </form>
   );

@@ -30,15 +30,17 @@ export const ThemeSwitcher = observer(function ThemeSwitcher(props: {
   // store hooks
   const { data: userProfile, updateUserTheme } = useUserProfile();
   // theme
-  const { setTheme } = useTheme();
+  const { setTheme, theme: activeTheme } = useTheme(); // ATLANTE: the theme in use
   // translation
   const { t } = useTranslation();
   // derived values
   const currentTheme = useMemo(() => {
-    // oxlint-disable-next-line no-shadow
-    const userThemeOption = THEME_OPTIONS.find((t) => t.value === userProfile?.theme?.theme);
+    // ATLANTE: with no theme saved in the profile, the one in use (otherwise "Seleziona il tuo tema" with a theme on)
+    const userThemeOption = THEME_OPTIONS.find(
+      (option) => option.value === (userProfile?.theme?.theme || activeTheme || "system")
+    );
     return userThemeOption || null;
-  }, [userProfile?.theme?.theme]);
+  }, [userProfile?.theme?.theme, activeTheme]); // ATLANTE: follow the theme just chosen
 
   const handleThemeChange = useCallback(
     async (themeOption: I_THEME_OPTION) => {
@@ -61,14 +63,15 @@ export const ThemeSwitcher = observer(function ThemeSwitcher(props: {
 
         const updatePromise = updateUserTheme({ theme: themeOption.value });
         setPromiseToast(updatePromise, {
-          loading: "Updating theme...",
+          // ATLANTE: in Italian
+          loading: "Aggiorno il tema...",
           success: {
-            title: "Theme updated",
-            message: () => "Reloading to apply changes...",
+            title: "Tema aggiornato",
+            message: () => "Ricarico la pagina per applicarlo...",
           },
           error: {
-            title: "Error!",
-            message: () => "Failed to update theme. Please try again.",
+            title: "Tema non aggiornato", // ATLANTE: message in Italian
+            message: () => "Riprova più tardi.",
           },
         });
         // Wait for the promise to resolve, then reload after showing toast

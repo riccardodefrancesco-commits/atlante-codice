@@ -7,6 +7,7 @@
 // components
 import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
+import { useTranslation } from "@plane/i18n"; // ATLANTE: Italian texts
 import { cn } from "@plane/utils";
 import { TopNavPowerK } from "@/components/navigation";
 import { HelpMenuRoot } from "@/components/workspace/sidebar/help-section/root";
@@ -20,9 +21,11 @@ import useSWR from "swr";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 // local imports
 import { StarUsOnGitHubLink } from "@/app/(all)/[workspaceSlug]/(projects)/star-us-link";
-import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
+import { AtlantePhoneMenuButton, AtlantePhoneSearchButton } from "@/atlante/components/phone-top-bar"; // ATLANTE: #80
 
 export const TopNavigationRoot = observer(function TopNavigationRoot() {
+  const { t } = useTranslation(); // ATLANTE: the tooltip in Italian
   // router
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
@@ -52,16 +55,22 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
       })}
     >
       {/* Workspace Menu */}
-      <div className="flex-1 shrink-0">
+      {/* ATLANTE: on the phone the menu button comes first and the name of the workspace can shrink (#80) */}
+      <div className="min-w-0 flex-1 max-md:flex max-md:items-center max-md:gap-1 md:shrink-0">
+        <AtlantePhoneMenuButton />
         <WorkspaceMenuRoot variant="top-navigation" />
       </div>
       {/* Power K Search */}
-      <div className="shrink-0">
+      <div className="hidden shrink-0 md:block">
+        {/* ATLANTE: on the phone the search is a button, on the right (#80) */}
         <TopNavPowerK />
       </div>
       {/* Additional Actions */}
       <div className="flex flex-1 shrink-0 items-center justify-end gap-1">
-        <Tooltip label="Inbox" side="bottom">
+        <AtlantePhoneSearchButton />
+        {/* ATLANTE: the search on the phone (#80) */}
+        {/* ATLANTE: "Notifiche", not "Inbox" */}
+        <Tooltip label={t("notification.label")} side="bottom">
           <AppSidebarItem
             variant="link"
             item={{

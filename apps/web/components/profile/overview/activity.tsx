@@ -23,6 +23,7 @@ import { USER_PROFILE_ACTIVITY } from "@plane/constants";
 import { useUser } from "@/hooks/store/user";
 // services
 import { UserService } from "@/services/user.service";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 const userService = new UserService();
 
@@ -59,7 +60,8 @@ export const ProfileActivity = observer(function ProfileActivity() {
             {userProfileActivity.results.map((activity) => (
               <div key={activity.id} className="flex gap-3">
                 <Avatar
-                  alt={activity.actor_detail?.display_name}
+                  alt={avatarName(activity.actor_detail)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                  fallback={personInitial(avatarName(activity.actor_detail))} // ATLANTE: one initial
                   tooltip={activity.actor_detail?.display_name}
                   src={getFileURL(activity.actor_detail?.avatar_url)}
                   size="sm"

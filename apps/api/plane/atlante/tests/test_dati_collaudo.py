@@ -12,10 +12,10 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.utils import timezone
 
-from plane.atlante import approvals
+from plane.atlante import approvals, rules
 from plane.atlante.models import ClientApproval, Client, ProjectClient, ProjectRole, TaskDate
-from plane.atlante.monthly_reports import REPORT_DAYS
-from plane.atlante.phases import ROME, is_to_assign, today
+from plane.atlante.monthly_reports import REPORT_DAYS, create_monthly_reports, report_name
+from plane.atlante.phases import ROME, as_on, is_to_assign, today
 from plane.atlante.tests.conftest import ADMIN, MEMBER, PEOPLE_FILE, make_project, make_user
 from plane.atlante.working_days import add_working_days
 from plane.db.models import (
@@ -23,6 +23,7 @@ from plane.db.models import (
     IssueActivity,
     IssueAssignee,
     Notification,
+    Project,
     ProjectMember,
     User,
     Workspace,
@@ -117,6 +118,8 @@ def test_every_task_is_in_its_phase(instance, people_file):
     assert behind.state.name == "Approvazione cliente"
     assert (box(behind).due_on - day).days == 12
     assert (box(behind).round, approvals.included_rounds(behind)) == (1, 2)
+    # The first version sent: a round is a request for changes (10 November), none used yet.
+    assert approvals.used_rounds(behind) == 0
 
     christmas = task("Reel ricetta di Natale")
     assert christmas.state.name == "Da girare"
@@ -139,7 +142,8 @@ def test_every_task_is_in_its_phase(instance, people_file):
     assert task("Post lancio biscotto al cacao").state.name == "Struttura del post"
 
     christmas_post = task("Post offerta di Natale")
-    assert (christmas_post.state.name, doers(christmas_post)) == ("Revisione interna", {"Giulia"})
+    # Release 0.5: in "Revisione interna" the executor is who corrects, the graphic designer of the post.
+    assert (christmas_post.state.name, doers(christmas_post)) == ("Revisione interna", {"Carla"})
 
     scheduled = task("Carosello dietro le quinte")
     assert (scheduled.state.name, doers(scheduled)) == ("Schedulato o pubblicato", {"Giulia"})
@@ -222,13 +226,44 @@ def test_never_twice_and_a_second_round_archives_the_first(instance, people_file
 
     first = Workspace.objects.get(slug="zeta3-collaudo-giro-1")
     assert not WorkspaceMember.objects.filter(workspace=first, is_active=True).exists()
+    # Nothing deleted: the tasks are all there, in projects now archived (point 5 of docs/collaudo-0.5.md).
     assert (
-        Issue.issue_objects.filter(workspace=first).count()
+        Issue.objects.filter(workspace=first).count()
+        == Issue.objects.filter(workspace__slug="zeta3-collaudo").count()
         == Issue.issue_objects.filter(workspace__slug="zeta3-collaudo").count()
     )
     # Who has an account keeps it, with the password they chose.
     assert User.objects.filter(email="giulia@lavoro.esempio.it").count() == 1
     assert User.objects.get(email="giulia@lavoro.esempio.it").check_password("la-password-scelta-da-giulia")
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_the_archived_round_stays_as_it_was(instance, people_file):
+    """docs/collaudo-0.5.md, section 1, point 5: the morning jobs skip the round before. Its projects are archived,
+    so no reminder of the client, no automatic rule and no monthly report there; the new round gets them."""
+    call_command("atlante_dati_collaudo", persone=people_file)
+    call_command("atlante_dati_collaudo", persone=people_file, nuovo_giro=True)
+    first = Workspace.objects.get(slug="zeta3-collaudo-giro-1")
+    assert not Project.objects.filter(workspace=first, archived_at__isnull=True).exists()
+    assert not Project.objects.filter(workspace__slug="zeta3-collaudo", archived_at__isnull=False).exists()
+    history = IssueActivity.objects.filter(workspace=first).count()
+    notices = Notification.objects.filter(workspace=first).count()
+
+    later = today() + timedelta(days=20)  # every client's 15 days are over: reminders and late notices
+    with as_on(later):
+        done = approvals.daily(later)
+        actions = rules.daily(later)
+    next_month = (today().replace(day=1) + timedelta(days=32)).replace(day=1)
+    with as_on(next_month):
+        reports = create_monthly_reports(next_month)
+
+    assert sum(done.values()) > 0 and reports == 2  # the new round works: the reports of Social and Video
+    assert all(action.issue.workspace_id != first.id for action in actions)
+    assert IssueActivity.objects.filter(workspace=first).count() == history
+    assert Notification.objects.filter(workspace=first).count() == notices
+    assert not Issue.issue_objects.filter(workspace=first, name=report_name(next_month)).exists()
+    assert Issue.issue_objects.filter(workspace__slug="zeta3-collaudo", name=report_name(next_month)).exists()
 
 
 @pytest.mark.unit

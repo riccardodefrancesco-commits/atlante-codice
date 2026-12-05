@@ -39,6 +39,8 @@ export function EmojiRoot(props: EmojiRootProps) {
   return (
     <EmojiPicker.Root
       data-slot="emoji-picker"
+      emojibaseUrl="/atlante/emojibase" // ATLANTE: the emoji data from Atlante itself, never from cdn.jsdelivr.net
+      locale="it" // ATLANTE: names and groups of the emoji in Italian
       className="isolate flex h-full w-full flex-col rounded-md border-none"
       onEmojiSelect={(val) => onChange(val.emoji)}
     >

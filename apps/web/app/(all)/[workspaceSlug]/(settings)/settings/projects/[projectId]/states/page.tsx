@@ -19,7 +19,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import type { Route } from "./+types/page";
 import { StatesProjectSettingsHeader } from "./header";
-import { AtlantePhaseSettings } from "@/atlante/components/phases/phase-settings"; // ATLANTE
+import { AtlantePhaseSettings } from "@/atlante/components/phases/phase-settings"; // ATLANTE: Atlante part used below
 
 function StatesSettingsPage({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
@@ -30,7 +30,7 @@ function StatesSettingsPage({ params }: Route.ComponentProps) {
   const { t } = useTranslation();
 
   // derived values
-  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - States` : undefined;
+  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - Fasi` : undefined; // ATLANTE: tab title in Italian
   // derived values
   const canPerformProjectMemberActions = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],

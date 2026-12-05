@@ -7,6 +7,7 @@
 import Link from "next/link";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type TIssueUser = {
   activityId: string;
@@ -27,13 +28,16 @@ export function IssueCreatorDisplay(props: TIssueUser) {
   return (
     <>
       {customUserName ? (
-        <span className="font-medium text-primary">{customUserName || "Plane"}</span>
+        <span className="font-medium text-primary">
+          {customUserName || "Atlante" /* ATLANTE: Atlante as author, never Plane */}
+        </span>
       ) : (
         <Link
           href={`/${activity?.workspace_detail?.slug}/profile/${activity?.actor_detail?.id}`}
           className="font-medium text-primary hover:underline"
         >
-          {activity.actor_detail?.display_name}
+          {/* ATLANTE: the name and surname, not the lowercase display name */}
+          {personName(activity.actor_detail) || activity.actor_detail?.display_name}
         </Link>
       )}
     </>

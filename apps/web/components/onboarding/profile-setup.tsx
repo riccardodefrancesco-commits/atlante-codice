@@ -140,8 +140,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        // ATLANTE: in Italian
+        title: "Fatto",
+        // ATLANTE: in Italian
+        message: "Profilo configurato.",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -150,8 +152,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti a configurare il profilo. Riprova.",
       });
     }
   };
@@ -175,8 +179,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti ad aggiornare i tuoi dati. Riprova.",
       });
     }
   };
@@ -193,8 +199,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        // ATLANTE: in Italian
+        title: "Fatto",
+        // ATLANTE: in Italian
+        message: "Profilo configurato.",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -203,8 +211,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti a configurare il profilo. Riprova.",
       });
     }
   };
@@ -305,11 +315,13 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     control={control}
                     name="first_name"
                     rules={{
-                      required: "First name is required",
+                      // ATLANTE: in Italian
+                      required: "Il nome è obbligatorio",
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "First name must be within 50 characters.",
+                        // ATLANTE: in Italian
+                        message: "Il nome può avere al massimo 50 caratteri.",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -346,11 +358,13 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     control={control}
                     name="last_name"
                     rules={{
-                      required: "Last name is required",
+                      // ATLANTE: in Italian
+                      required: "Il cognome è obbligatorio",
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "Last name must be within 50 characters.",
+                        // ATLANTE: in Italian
+                        message: "Il cognome può avere al massimo 50 caratteri.",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -398,11 +412,13 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                               value={value}
                               onChange={onChange}
                               ref={ref}
-                              placeholder="New password..."
+                              // ATLANTE: in Italian
+                              placeholder="Nuova password..."
                               onFocus={() => setIsPasswordInputFocused(true)}
                               onBlur={() => setIsPasswordInputFocused(false)}
                               autoComplete="new-password"
-                              aria-label="New password..."
+                              // ATLANTE: in Italian
+                              aria-label="Nuova password..."
                             />
                             <button
                               type="button"
@@ -431,7 +447,12 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                       rules={{
                         required: watch("password") ? true : false,
                         validate: (value) =>
-                          watch("password") ? (value === watch("password") ? true : "Passwords don't match") : true,
+                          // ATLANTE: in Italian
+                          watch("password")
+                            ? value === watch("password")
+                              ? true
+                              : "Le password non coincidono"
+                            : true,
                       }}
                       render={({ field: { value, onChange, ref } }) => (
                         <Field name="confirm_password" invalid={Boolean(errors.confirm_password)}>
@@ -485,7 +506,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   control={control}
                   name="role"
                   rules={{
-                    required: "This field is required",
+                    // ATLANTE: in Italian
+                    required: "Questo campo è obbligatorio",
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -520,8 +542,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   control={control}
                   name="use_case"
                   rules={{
-                    required: "Please select at least one option",
-                    validate: (value) => (value && value.length > 0) || "Please select at least one option",
+                    // ATLANTE: in Italian
+                    required: "Scegli almeno un'opzione",
+                    // ATLANTE: in Italian
+                    validate: (value) => (value && value.length > 0) || "Scegli almeno un'opzione",
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -554,7 +578,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
             </>
           )}
           <Button variant="primary" type="submit" size="lg" stretch="full" disabled={isButtonDisabled}>
-            {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+            {/* ATLANTE: in Italian */}
+            {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continua"}
           </Button>
         </form>
       </div>

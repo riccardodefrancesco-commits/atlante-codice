@@ -27,6 +27,7 @@ import { cn, getDate, renderFormattedPayloadDate, shouldHighlightIssueDueDate } 
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
+// ATLANTE: Plane's PrioritySelect is not imported: the urgency is AtlanteUrgencySelect, below
 import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 // helpers
@@ -41,12 +42,12 @@ import type { TIssueOperations } from "../issue-detail";
 import { IssueCycleSelect } from "../issue-detail/cycle-select";
 import { IssueLabel } from "../issue-detail/label";
 import { IssueModuleSelect } from "../issue-detail/module-select";
-import { AtlanteIssueClientProperty } from "@/atlante/components/issue-client-property"; // ATLANTE
-import { AtlanteTaskChoices, AtlanteTaskResponsible } from "@/atlante/components/phases/task-choices"; // ATLANTE
-import { AtlanteExecutorInfo, AtlanteTaskToAssign } from "@/atlante/components/phases/role-badges"; // ATLANTE
-import { AtlanteUrgencySelect } from "@/atlante/components/phases/urgency-select"; // ATLANTE
-import { AtlanteTaskPublication } from "@/atlante/components/phases/publish-date"; // ATLANTE
-import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE
+import { AtlanteIssueClientProperty } from "@/atlante/components/issue-client-property"; // ATLANTE: Atlante part used below
+import { AtlanteTaskChoices, AtlanteTaskResponsible } from "@/atlante/components/phases/task-choices"; // ATLANTE: Atlante part used below
+import { AtlanteExecutorInfo, AtlanteTaskToAssign } from "@/atlante/components/phases/role-badges"; // ATLANTE: Atlante part used below
+import { AtlanteUrgencySelect } from "@/atlante/components/phases/urgency-select"; // ATLANTE: Atlante part used below
+import { AtlanteTaskPublication } from "@/atlante/components/phases/publish-date"; // ATLANTE: Atlante part used below
+import { ATLANTE_SHOW_START_DATE } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 interface IPeekOverviewProperties {
   workspaceSlug: string;
@@ -142,6 +143,7 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
             value={issue?.priority}
             onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { priority: val })}
             disabled={disabled}
+            // ATLANTE: without Plane's variant and tooltip of PrioritySelect, not props of the urgency
           />
         </SidebarPropertyListItem>
 
@@ -152,7 +154,8 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
               userIds={createdByDetails?.display_name?.includes("-intake") ? null : createdByDetails?.id}
             />
             <span className="grow truncate text-body-xs-medium leading-5 text-secondary">
-              {createdByDetails?.display_name?.includes("-intake") ? "Plane" : createdByDetails?.display_name}
+              {/* ATLANTE: "Atlante", never "Plane", as author */}
+              {createdByDetails?.display_name?.includes("-intake") ? "Atlante" : createdByDetails?.display_name}
             </span>
           </SidebarPropertyListItem>
         )}

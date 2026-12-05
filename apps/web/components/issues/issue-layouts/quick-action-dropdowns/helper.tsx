@@ -22,6 +22,7 @@ import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
 import { createCopyMenuWithDuplication } from "./copy-menu-helper";
+import { useAtlanteDuplicateItems } from "@/atlante/hooks/use-duplicate"; // ATLANTE: "Duplica" al posto di "Crea una copia"
 
 /**
  * The quick-action menus sit inside clickable rows (ControlLink anchors, row `onClick`s). The legacy
@@ -208,7 +209,15 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     shouldRender: isEditingAllowed,
   });
 
+  // ATLANTE: "Duplica" in un clic e "Duplica in un altro progetto" (pezzo 8), con gli stessi permessi della copia di Plane
+  const atlanteDuplicate = useAtlanteDuplicateItems({
+    issue,
+    shouldRender: isEditingAllowed && (issueTypeDetail?.is_active ?? true),
+    storeType: props.storeType,
+  });
+
   const createCopyMenuItem = (workspaceSlug?: string): TContextMenuItem => {
+    if (atlanteDuplicate) return atlanteDuplicate.same; // ATLANTE: niente finestra con "(copy)"
     const baseItem = {
       key: "make-a-copy",
       title: t("common.actions.make_a_copy"),
@@ -286,10 +295,17 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     shouldRender: isDeletingAllowed,
   });
 
+  // ATLANTE: la seconda voce di Duplica, subito dopo la prima
+  const createDuplicateElsewhereMenuItem = (): TContextMenuItem => atlanteDuplicate.elsewhere;
+  // ATLANTE: "Annulla la copia", solo sulla copia e solo per chi l'ha fatta (Rick, 15 novembre)
+  const createUndoCopyMenuItem = (): TContextMenuItem => atlanteDuplicate.undoCopy;
+
   return {
     ...actionHandlers,
     createEditMenuItem,
     createCopyMenuItem,
+    createDuplicateElsewhereMenuItem, // ATLANTE: Duplica elsewhere and undo copy
+    createUndoCopyMenuItem, // ATLANTE: Duplica elsewhere and undo copy
     createOpenInNewTabMenuItem,
     createCopyLinkMenuItem,
     createRemoveFromCycleMenuItem,
@@ -306,8 +322,11 @@ export const useProjectIssueMenuItems = (props: MenuItemFactoryProps): TContextM
 
   return useMemo(
     () => [
-      factory.createEditMenuItem(),
+      // ATLANTE: "Duplica" in cima, al posto di "Crea una copia" (proposta del 29 ottobre)
       factory.createCopyMenuItem(),
+      factory.createDuplicateElsewhereMenuItem(),
+      factory.createUndoCopyMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
+      factory.createEditMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -323,6 +342,8 @@ export const useWorkItemDetailMenuItems = (props: MenuItemFactoryProps): TContex
   return useMemo(
     () => [
       factory.createCopyMenuItem(props.workspaceSlug),
+      factory.createDuplicateElsewhereMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
+      factory.createUndoCopyMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
       factory.createOpenInNewTabMenuItem(),
       factory.createArchiveMenuItem(),
       factory.createRestoreMenuItem(),
@@ -338,8 +359,10 @@ export const useAllIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuI
 
   return useMemo(
     () => [
+      factory.createCopyMenuItem(), // ATLANTE: "Duplica" in cima
+      factory.createDuplicateElsewhereMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
+      factory.createUndoCopyMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
       factory.createEditMenuItem(),
-      factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -362,8 +385,10 @@ export const useCycleIssueMenuItems = (props: MenuItemFactoryProps): TContextMen
 
   return useMemo(
     () => [
+      factory.createCopyMenuItem(), // ATLANTE: "Duplica" in cima
+      factory.createDuplicateElsewhereMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
+      factory.createUndoCopyMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
       factory.createEditMenuItem(customEditAction),
-      factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromCycleMenuItem(),
@@ -388,8 +413,10 @@ export const useModuleIssueMenuItems = (props: MenuItemFactoryProps): TContextMe
 
   return useMemo(
     () => [
+      factory.createCopyMenuItem(), // ATLANTE: "Duplica" in cima
+      factory.createDuplicateElsewhereMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
+      factory.createUndoCopyMenuItem(), // ATLANTE: Duplica elsewhere and undo copy
       factory.createEditMenuItem(customEditAction),
-      factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromModuleMenuItem(),

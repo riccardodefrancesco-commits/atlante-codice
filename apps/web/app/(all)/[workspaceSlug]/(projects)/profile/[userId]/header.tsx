@@ -6,7 +6,7 @@
 
 // ui
 import { observer } from "mobx-react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation"; // ATLANTE: usePathname
 import { ChevronDownOutline, RightSidePaneOutline, YourWorkOutline } from "@makeplane/propel/icons";
 import { PROFILE_VIEWER_TAB, PROFILE_ADMINS_TAB, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -20,6 +20,8 @@ import { cn } from "@plane/utils";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { ProfileIssuesFilter } from "@/components/profile/profile-issues-filter";
+import { AtlanteYourWorkPhoneViews } from "@/atlante/components/your-work/phone-views"; // ATLANTE: Atlante part used below
+import { yourWorkOptions } from "@/atlante/your-work-options"; // ATLANTE: Your work views of Atlante
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -40,6 +42,9 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
   const { data: currentUser } = useUser();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   const { t } = useTranslation();
+  // ATLANTE: on the phone, the view Calendar of Il tuo lavoro has only its button of the views (pezzo 3)
+  const phoneCalendar = !!usePathname()?.includes("/assigned") && yourWorkOptions.calendar;
+  const atlantePhoneViews = phoneCalendar && !!workspaceSlug && !!userId; // ATLANTE: see above
   // derived values
   const isAuthorized = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -73,7 +78,13 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
       </Header.LeftItem>
       <Header.RightItem>
         <div className="hidden md:flex md:items-center">{showProfileIssuesFilter && <ProfileIssuesFilter />}</div>
-        <div className="flex gap-4 md:hidden">
+        {/* ATLANTE: on the phone, the Calendar of Il tuo lavoro has its own views button instead of the tabs */}
+        {phoneCalendar && workspaceSlug && userId && (
+          <div className="flex md:hidden">
+            <AtlanteYourWorkPhoneViews workspaceSlug={workspaceSlug.toString()} userId={userId.toString()} />
+          </div>
+        )}
+        <div className={atlantePhoneViews ? "hidden" : "flex gap-4 md:hidden"}>
           <Menu>
             <MenuTrigger
               render={

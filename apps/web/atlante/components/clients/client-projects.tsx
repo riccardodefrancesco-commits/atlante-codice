@@ -8,7 +8,6 @@ import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { Button } from "@makeplane/propel/components/button";
-import { LinearProgress } from "@makeplane/propel/components/linear-progress";
 import { Loader } from "@plane/blocks/skeleton";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -17,6 +16,7 @@ import { CreateProjectModal } from "@/components/project/create-project-modal";
 import { useProject } from "@/hooks/store/use-project";
 import { useAtlanteClient } from "@/atlante/hooks/use-atlante-client";
 import type { TAtlanteClient } from "@/atlante/types";
+import { ProgressBar } from "@/atlante/components/projects/project-card";
 import { useAtlanteClientIssues, useAtlanteClientProjects } from "./use-client-issues";
 
 type Props = { workspaceSlug: string; client: TAtlanteClient; canManage: boolean };
@@ -112,7 +112,7 @@ export const AtlanteClientProjects = observer(function AtlanteClientProjects(pro
       ) : (
         <ul className="divide-y divide-subtle rounded-md border border-subtle">
           {projects.map((project) => {
-            const progress = project.total_issues ? (project.completed_issues / project.total_issues) * 100 : 0;
+            // The same progress as the list of projects (pezzo 6): the month or the whole project, the same bar.
             return (
               <li key={project.id} className="flex items-center gap-4 px-4 py-3">
                 <Link
@@ -127,32 +127,21 @@ export const AtlanteClientProjects = observer(function AtlanteClientProjects(pro
                     </span>
                   )}
                 </Link>
-                <div className="flex w-56 flex-col gap-1">
-                  <LinearProgress
-                    value={progress}
-                    size="md"
-                    variant="brand"
-                    showValue={false}
-                    aria-label={project.name}
-                  />
-                  <span className="text-11 text-tertiary">
-                    {t("atlante.client.projects.progress", {
-                      done: project.completed_issues,
-                      total: project.total_issues,
-                    })}
-                  </span>
-                </div>
+                {/* A guest who sees only their own tasks: the places stay empty, as on the cards (riprova del
+                    pezzo 6). */}
+                <div className="flex w-56 flex-col gap-1">{!project.limited && <ProgressBar row={project} />}</div>
                 <span className="w-20 text-12 text-secondary">
-                  {t("atlante.client.projects.open_issues", { count: project.open_issues })}
+                  {!project.limited && t("atlante.client.projects.open_issues", { count: project.open_issues ?? 0 })}
                 </span>
                 <span
                   className={
-                    project.overdue_issues > 0
+                    (project.overdue_issues ?? 0) > 0
                       ? "w-24 text-12 font-medium text-danger-primary"
                       : "w-24 text-12 text-tertiary"
                   }
                 >
-                  {t("atlante.client.projects.overdue_issues", { count: project.overdue_issues })}
+                  {!project.limited &&
+                    t("atlante.client.projects.overdue_issues", { count: project.overdue_issues ?? 0 })}
                 </span>
                 {canManage && (
                   <Button

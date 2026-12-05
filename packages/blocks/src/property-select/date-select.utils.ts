@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { format } from "date-fns";
-import type { Locale } from "date-fns";
+import { format } from "date-fns"; // ATLANTE: dates in the app language
+import type { Locale } from "date-fns"; // ATLANTE: dates in the app language
 
 /** The default trigger label format — a short, unambiguous day. Overridden by `formatToken`. */
 export const DEFAULT_DATE_FORMAT_TOKEN = "MMM dd, yyyy";

@@ -68,7 +68,11 @@ TITLE_PATTERN = r'const APP_TITLE = "[^"]*";(?: // ATLANTE[^\n]*)?'
 METADATA = ROOT / "packages/constants/src/metadata.ts"
 MANIFESTS = ["apps/web/manifest.json", "apps/web/public/manifest.json", "apps/web/public/favicon/site.webmanifest"]
 EMAIL_TEMPLATES = ROOT / "apps/api/templates/emails"
-EMAIL_TASKS = sorted((ROOT / "apps/api/plane/bgtasks").glob("*.py"))
+# Every file of the server that can send an email, not only the background tasks: the test email of the admin panel
+# and the test_email command too (rules reviewer, fine 0.5, point 19).
+EMAIL_TASKS = sorted(path for path in (ROOT / "apps/api/plane").rglob("*.py") if "/tests/" not in str(path))
+# Italian texts of the emails the team receives (atlante/testi/email.json): [Plane's text with Atlante, Italian].
+EMAIL_TEXTS = ROOT / "atlante" / "testi" / "email.json"
 # Images that Plane's emails load from other servers: each opened email would tell those servers.
 EMAIL_LOGO = re.compile(r'<img[^>]*src="https://(?:media\.docs\.plane\.so/logo|ik\.imagekit\.io)/[^"]*"[^>]*>')
 EMAIL_EXTERNAL_IMAGE = re.compile(r'<img[^>]*src="https?://[^"]*"[^>]*>')
@@ -426,9 +430,33 @@ def apply_colors(brand):
 # Emails -------------------------------------------------------------------------------------
 
 
+def email_texts():
+    table = json.loads(EMAIL_TEXTS.read_text(encoding="utf-8"))
+    table.pop("LEGGIMI", None)
+    return table.pop("tutti", []), table
+
+
+def translate_email(path, text, table, every):
+    """Italian texts of an email template, or of the subject lines of a task."""
+    relative = str(path.relative_to(ROOT))
+    pairs = table.get(relative, []) + (every if path.suffix == ".html" else [])
+    if path.suffix == ".py":
+        lines = text.split("\n")
+        for index, line in enumerate(lines):
+            if re.match(r"\s*subject = ", line):
+                for english, italian in pairs:
+                    line = line.replace(english, italian)
+                lines[index] = line
+        return "\n".join(lines)
+    for english, italian in pairs:
+        text = text.replace(english, italian)
+    return text
+
+
 def apply_emails(brand):
-    """No image from other servers in the emails, Atlante's name in texts and subjects."""
+    """No image from other servers in the emails, Atlante's name in texts and subjects, Italian texts."""
     changed = 0
+    every, table = email_texts()
     name = brand["nome"]
     logo_text = (
         f'<span style="font-family: Arial, sans-serif; font-size: 22px; font-weight: 600; color: {brand["colore"]};">'
@@ -439,6 +467,7 @@ def apply_emails(brand):
         text = EMAIL_LOGO.sub(logo_text, original)
         text = EMAIL_EXTERNAL_IMAGE.sub("", text)
         text = PLANE_WORD.sub(name, text)
+        text = translate_email(path, text, table, every)
         if text != original:
             path.write_text(text, encoding="utf-8")
             changed += 1
@@ -447,6 +476,7 @@ def apply_emails(brand):
         text = "\n".join(
             PLANE_WORD.sub(name, line) if re.match(r"\s*subject = ", line) else line for line in original.split("\n")
         )
+        text = translate_email(path, text, table, every)
         if text != original:
             path.write_text(text, encoding="utf-8")
             changed += 1
@@ -456,9 +486,34 @@ def apply_emails(brand):
 # Check --------------------------------------------------------------------------------------
 
 
+# Texts written by Plane in the code of the screens a new person sees first, and of the Storico: a light check of
+# the quoted texts (rules reviewer, fine 0.5, point 22). Comments and imports do not count.
+CODE_TEXT_FOLDERS = (
+    "apps/web/components/onboarding",
+    "apps/web/components/account",
+    "apps/web/components/issues/issue-detail/issue-activity",
+    "apps/web/components/common/activity",
+)
+QUOTED_PLANE = re.compile(r"""["'`>][^"'`<]*\bPlane\b(?!\.[A-Za-z0-9])(?![/-])""")
+
+
+def code_text_problems():
+    problems = []
+    for folder in CODE_TEXT_FOLDERS:
+        for path in sorted((ROOT / folder).rglob("*.tsx")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                # The comments of a line are not shown: "// ATLANTE: ..." or "/* ATLANTE: ... */" at its end.
+                text = re.split(r"//\s*ATLANTE:|/\*\s*ATLANTE:", line.strip())[0]
+                if re.match(r"^(//|\*|/\*|\{/\*|import )", text):
+                    continue
+                if QUOTED_PLANE.search(text):
+                    problems.append(f"{path.relative_to(ROOT)}:{number}: {text[:80]}")
+    return problems
+
+
 def check(brand):
     """Where "Plane" is still visible: texts in Italian and English, titles, manifests, logo."""
-    problems = []
+    problems = code_text_problems()
     for folder in LOCALES:
         for path in sorted(folder.glob("*.json")):
             if path.name == "atlante.json":  # ours: "based on Plane" is required by the license
@@ -488,6 +543,15 @@ def check(brand):
         for line in path.read_text(encoding="utf-8").splitlines():
             if re.match(r"\s*subject = ", line) and PLANE_WORD.search(line):
                 problems.append(f"{path.relative_to(ROOT)}: {line.strip()}")
+    every, table = email_texts()
+    for relative, pairs in table.items():
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        for english, _ in pairs:
+            if english in content:
+                problems.append(f"{relative}: testo dell'email ancora in inglese: {english[:60]}")
+    for path in sorted(EMAIL_TEMPLATES.rglob("*.html")):
+        if "Software, Inc." in path.read_text(encoding="utf-8"):
+            problems.append(f"{path.relative_to(ROOT)}: in fondo c'è ancora una società che non esiste")
     if not COLORS_CSS.exists() or "atlante-colori.css" not in TAILWIND_INDEX.read_text(encoding="utf-8"):
         problems.append("packages/tailwind-config: i colori di Atlante non sono applicati")
     elif COLORS_CSS.read_text(encoding="utf-8") != colors_css(brand):

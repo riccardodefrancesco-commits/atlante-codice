@@ -9,6 +9,8 @@ import { layout, route } from "@react-router/dev/routes"; // ATLANTE: client pag
 
 // ATLANTE: the client pages, inside Plane's workspace frame (merged with core routes by layout file)
 const ATLANTE_CLIENTS = "./(all)/[workspaceSlug]/(projects)/(atlante)/clients";
+// ATLANTE: the Sfera di cristallo (compito 03, pezzo 4)
+const ATLANTE_SFERA = "./(all)/[workspaceSlug]/(projects)/(atlante)/sfera";
 
 export const extendedRoutes: RouteConfigEntry[] = [
   // ATLANTE: client list and client card
@@ -19,6 +21,7 @@ export const extendedRoutes: RouteConfigEntry[] = [
         layout(`${ATLANTE_CLIENTS}/[clientId]/layout.tsx`, [
           route(":workspaceSlug/clients/:clientId", `${ATLANTE_CLIENTS}/[clientId]/page.tsx`),
         ]),
+        layout(`${ATLANTE_SFERA}/layout.tsx`, [route(":workspaceSlug/sfera", `${ATLANTE_SFERA}/page.tsx`)]),
       ]),
     ]),
   ]),

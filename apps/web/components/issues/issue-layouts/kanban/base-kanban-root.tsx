@@ -30,6 +30,13 @@ import type { IQuickActionProps, TRenderQuickActions } from "../list/list-view-t
 import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
 import { KanBanSwimLanes } from "./swimlanes";
+// ATLANTE: the closed phases in a bar on the left of the board, and the card that follows the pointer (screen 5)
+import {
+  AtlanteClosedPhasesBar,
+  AtlanteClosedPhasesProvider,
+  useAtlanteBoardPhases,
+} from "@/atlante/components/board/closed-phases";
+import { AtlanteDragGhost } from "@/atlante/components/board/drag-ghost";
 
 export type KanbanStoreType =
   | EIssuesStoreType.PROJECT
@@ -207,6 +214,18 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
 
   const collapsedGroups = issuesFilter?.issueFilters?.kanbanFilters || EMPTY_KANBAN_FILTERS;
 
+  // ATLANTE: the phases without tasks and the ones closed by hand become squares in a bar (screen 5)
+  const atlantePhases = useAtlanteBoardPhases({
+    groupBy: group_by,
+    subGroupBy: sub_group_by,
+    isEpic,
+    storeType,
+    getGroupIssueCount: issues.getGroupIssueCount,
+    loading: issues?.getIssueLoader() === "init-loader",
+    collapsed: collapsedGroups.group_by,
+    toggleCollapsed: handleCollapsedGroups,
+  });
+
   return (
     <>
       <DeleteIssueModal
@@ -217,36 +236,54 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
         isEpic={isEpic}
       />
       <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />
+      <AtlanteDragGhost />
+      {/* ATLANTE: card that follows the pointer */}
       <IssueLayoutHOC layout={EIssueLayoutTypes.KANBAN}>
         <div
           className={`horizontal-scrollbar relative scrollbar-lg flex h-full w-full bg-surface-2 ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}
           ref={scrollableContainerRef}
         >
           <div className="relative h-full w-max min-w-full bg-surface-2">
-            <div className="h-full w-max">
-              <KanBanView
-                issuesMap={issueMap}
-                groupedIssueIds={groupedIssueIds ?? {}}
-                getGroupIssueCount={issues.getGroupIssueCount}
-                displayProperties={displayProperties}
-                sub_group_by={sub_group_by}
-                group_by={group_by}
-                orderBy={orderBy}
-                updateIssue={updateIssue}
-                quickActions={renderQuickActions}
-                handleCollapsedGroups={handleCollapsedGroups}
-                collapsedGroups={collapsedGroups}
-                enableQuickIssueCreate={enableQuickAdd}
-                showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
-                quickAddCallback={quickAddIssue}
-                disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
-                canEditProperties={canEditProperties}
-                addIssuesToView={addIssuesToView}
-                scrollableContainerRef={scrollableContainerRef}
-                handleOnDrop={handleOnDrop}
-                loadMoreIssues={fetchMoreIssues}
-                isEpic={isEpic}
-              />
+            {/* ATLANTE: flex, for the bar of the closed phases next to the columns */}
+            <div className="flex h-full w-max">
+              <AtlanteClosedPhasesProvider value={atlantePhases}>
+                {atlantePhases.enabled && (
+                  <AtlanteClosedPhasesBar
+                    phases={atlantePhases}
+                    issuesMap={issueMap}
+                    issueIdsOf={(groupId) =>
+                      (groupedIssueIds as Record<string, string[] | undefined> | undefined)?.[groupId] ?? []
+                    }
+                    handleOnDrop={handleOnDrop}
+                    updateIssue={updateIssue}
+                    loadMoreIssues={fetchMoreIssues}
+                    isEpic={isEpic}
+                  />
+                )}
+                <KanBanView
+                  issuesMap={issueMap}
+                  groupedIssueIds={groupedIssueIds ?? {}}
+                  getGroupIssueCount={issues.getGroupIssueCount}
+                  displayProperties={displayProperties}
+                  sub_group_by={sub_group_by}
+                  group_by={group_by}
+                  orderBy={orderBy}
+                  updateIssue={updateIssue}
+                  quickActions={renderQuickActions}
+                  handleCollapsedGroups={atlantePhases.toggle} // ATLANTE: closing a column moves it into the bar
+                  collapsedGroups={collapsedGroups}
+                  enableQuickIssueCreate={enableQuickAdd}
+                  showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
+                  quickAddCallback={quickAddIssue}
+                  disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
+                  canEditProperties={canEditProperties}
+                  addIssuesToView={addIssuesToView}
+                  scrollableContainerRef={scrollableContainerRef}
+                  handleOnDrop={handleOnDrop}
+                  loadMoreIssues={fetchMoreIssues}
+                  isEpic={isEpic}
+                />
+              </AtlanteClosedPhasesProvider>
             </div>
           </div>
         </div>

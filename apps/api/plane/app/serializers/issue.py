@@ -47,7 +47,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
-from plane.atlante.phases import enter_phase  # ATLANTE: regole delle fasi (assaggio B)
+from plane.atlante.phases import default_urgency, enter_phase  # ATLANTE: regole delle fasi (assaggio B)
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -210,6 +210,7 @@ class IssueCreateSerializer(BaseSerializer):
     def create(self, validated_data):
         assignees = validated_data.pop("assignee_ids", None)
         labels = validated_data.pop("label_ids", None)
+        default_urgency(validated_data)  # ATLANTE: senza urgenza nella richiesta la task nasce Standard
 
         project_id = self.context["project_id"]
         workspace_id = self.context["workspace_id"]

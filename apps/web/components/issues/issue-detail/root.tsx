@@ -26,6 +26,8 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { IssuePeekOverview } from "../peek-overview";
 import { IssueMainContent } from "./main-content";
 import { IssueDetailsSidebar } from "./sidebar";
+import { AtlanteTaskSheet } from "@/atlante/components/task-sheet/sheet"; // ATLANTE: Atlante part used below
+import { ATLANTE_TASK_SHEET } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 
 export type TIssueOperations = {
   fetch: (workspaceSlug: string, projectId: string, issueId: string, loader?: boolean) => Promise<void>;
@@ -237,6 +239,19 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
             onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/issues`),
           }}
         />
+      ) : ATLANTE_TASK_SHEET ? (
+        // ATLANTE: the clean sheet of the task (screen 9), a column of 800 px without the right column
+        <div className="h-full w-full overflow-y-auto" data-atlante="task-page">
+          <AtlanteTaskSheet
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            issueOperations={issueOperations}
+            isEditable={isEditable}
+            isArchived={is_archived}
+            variant="page"
+          />
+        </div>
       ) : (
         <div className="flex h-full w-full overflow-hidden">
           <div className="h-full w-full space-y-6 overflow-y-auto px-9 py-5">

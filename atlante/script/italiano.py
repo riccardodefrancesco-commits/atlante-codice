@@ -23,7 +23,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCALE = ROOT / "packages" / "i18n" / "src" / "locales" / "it"
 EXACT = ROOT / "atlante" / "testi" / "italiano.json"
-SKIP = {"atlante.json"}  # ours, already in Atlante's words
+ONLY_CHECK = {"atlante.json"}  # ours, already in Atlante's words: checked, never rewritten
+
+# Common words that Plane writes with a capital inside a sentence: rewritten in lower case.
+CAPITAL_WORDS = ["Sezione", "Sezioni", "Pagina", "Pagine", "Vista", "Viste", "Notifiche", "Classifica", "Navigazione",
+                 "Progetto", "Etichetta", "Etichette", "Caricato"]
 
 # Words that must not be left (with what to use instead), checked by --verifica.
 FORBIDDEN = [
@@ -36,10 +40,37 @@ FORBIDDEN = [
     (re.compile(r"\bRicezione\b|\bAbilita ricezione\b"), "Richieste in arrivo"),
     (re.compile(r"\bPriorità\b"), "Urgenza"),
     (re.compile(r"\bmodul[oi]\b", re.I), "sezione, sezioni (i moduli da compilare restano moduli)"),
+    (re.compile(r"(?<!\{)\bworkspaces?\b(?!\})", re.I), "spazio di lavoro"),
+    # No long dash in the Italian texts (CLAUDE.md of zeta3-progetti; riprova del pezzo 6): a comma, a colon or a
+    # sentence written again, in atlante/testi/italiano.json.
+    (re.compile("\u2014"), "virgola, due punti o frase riscritta"),
+    # Vista, not Visualizzazione (glossary): the saved views of Plane; "opzioni di visualizzazione" is a
+    # common word and stays.
+    (re.compile(r"\bVisualizzazion[ei]\b(?! laterale| rapida)"), "Vista, Viste"),
+    # Consegna, not Scadenza, as the name of the date of a task (glossary, Rick 22 October)
+    (re.compile(r"^Scadenza$"), "Consegna"),
+    (re.compile(r"\b[Pp]osta in arrivo\b"), "Notifiche"),
+    # Rules reviewer, fine 0.5, point 22: the start date of Plane is hidden in Atlante (Consegna and Pubblicazione),
+    # and the article goes with the date: "l'8", "dall'11", never "il 8", "al 11".
+    (re.compile(r"\bData di inizio\b"), "nascosta in Atlante: Consegna o Pubblicazione"),
+    (re.compile(r"\b(?:il|dal|al|del) (?:8|11)\b"), "l'8, dall'11, all'8, dell'11"),
+    (re.compile(r"\bCambio di stato\b"), "Cambio di fase"),
+    # Capitals in the English way inside a sentence ("Aggiungi Sezione", "Filtri Notifiche"):
+    # coerenza.md, section 1.
+    (re.compile(r"(?<=[a-zà-ù] )(?:" + "|".join(CAPITAL_WORDS) + r")\b"), "minuscola dentro la frase"),
 ]
 # Plane's modules are Atlante's sections (glossary, request 38); "moduli" stays only for the forms of
 # Richieste in arrivo, which are forms to fill in.
 FORM_KEYS = re.compile(r"(^|:)forms?$|\.intake\.form\.")
+
+# The texts of Plane's start date that only hidden places show (the field, the cycles, the types of task): if one of
+# them comes back on a screen, it leaves this list (rules reviewer, fine 0.5, point 22).
+HIDDEN_START_DATE = {
+    "common.json:start_date",
+    "common.json:common.order_by.start_date",
+    "project.json:project_cycles.start_date",
+    "work-item-type.json:work_item_types.settings.properties.tooltip",
+}
 
 W = r"[Ee]lement[oi] di [Ll]avoro"
 # Agreement of the words right after the noun: masculine participles and adjectives become feminine.
@@ -51,6 +82,10 @@ AFTER = (
 )
 
 # (pattern, replacement) in order: the longest phrases first. \g<c> keeps the capital letter.
+def _cap(word):
+    return lambda m: (word[0].upper() + word[1:]) if m["c"].isupper() else word
+
+
 RULES = [
     # agreement right after the noun: "elemento di lavoro creato" -> "task creata"
     (rf"\b(?P<w>{W})\s+{AFTER}o\b", lambda m: f"{m['w']} {m[2]}a"),
@@ -173,12 +208,31 @@ RULES = [
     # and "dare priorità" are common words, not the field
     (r"\bPriorità\b", "Urgenza"),
     (r"(?<!alta )(?<!dare )(?<!di )(?<!le )\bpriorità\b", "urgenza"),
+    # Plane's "workspace" is the "spazio di lavoro" (glossary; Rick's test of 1 November): articles first
+    (r"(?<!\{)\b(?P<c>[Dd])ei workspaces?\b(?!\})", _cap("degli spazi di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Ii]) workspaces\b(?!\})", _cap("gli spazi di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Dd])el workspace\b(?!\})", _cap("dello spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Aa])l workspace\b(?!\})", _cap("allo spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Nn])el workspace\b(?!\})", _cap("nello spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Dd])al workspace\b(?!\})", _cap("dallo spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Ss])ul workspace\b(?!\})", _cap("sullo spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Ii])l workspace\b(?!\})", _cap("lo spazio di lavoro")),
+    (r"(?<!\{)\b(?P<c>[Uu])n workspace\b(?!\})", _cap("uno spazio di lavoro")),
+    (r"\bWorkspaces\b", "Spazi di lavoro"),
+    (r"(?<!\{)\bworkspaces\b(?!\})", "spazi di lavoro"),
+    (r"\bWorkspace\b", "Spazio di lavoro"),
+    (r"(?<!\{)\bworkspace\b(?!\})", "spazio di lavoro"),
+    # Vista instead of Visualizzazione (glossary), not where it is the common word ("opzioni di
+    # visualizzazione", "visualizzazione laterale" or "rapida", "filtro e visualizzazione")
+    (r"(?<!di )(?<!filtro e )\b(?P<c>[Vv])isualizzazione(?! laterale| rapida)\b", lambda m: ("V" if m["c"] == "V" else "v") + "ista"),
+    (r"(?<!di )\b(?P<c>[Vv])isualizzazioni\b", lambda m: ("V" if m["c"] == "V" else "v") + "iste"),
+    (r"\b(?P<c>[Nn])essuna Vista\b", lambda m: m["c"] + "essuna vista"),
+    # capitals in the English way inside a sentence
+    (r"(?<=[a-zà-ù] )(?P<w>" + "|".join(CAPITAL_WORDS) + r")\b", lambda m: m["w"].lower()),
+    # "ed" only before a vowel sound: "progetti e task", not "progetti ed task" (Rick's test of 1 November)
+    (r"\b(?P<c>[Ee])d (?=(?:task|sotto-task)\b)", lambda m: m["c"] + " "),
 ]
 COMPILED = [(re.compile(pattern), replacement) for pattern, replacement in RULES]
-
-
-def _cap(word):
-    return lambda m: (word[0].upper() + word[1:]) if m["c"].isupper() else word
 
 
 # Modulo (masculine) becomes sezione (feminine): articles, prepositions and agreements first.
@@ -230,17 +284,20 @@ def main():
     checking = "--verifica" in sys.argv
     changed_files, changed_texts, problems = 0, 0, []
     for path in sorted(LOCALE.glob("*.json")):
-        if path.name in SKIP:
-            continue
         original = json.loads(path.read_text(encoding="utf-8"))
         counter = [0]
 
         def change(text, key, name=path.name):
-            new = exact.get(f"{name}:{key}", apply_glossary(text, f"{name}:{key}"))
+            if name in ONLY_CHECK:
+                new = text
+            else:
+                new = exact.get(f"{name}:{key}", apply_glossary(text, f"{name}:{key}"))
             if new != text:
                 counter[0] += 1
             for pattern, use in FORBIDDEN:
                 if pattern.pattern.startswith("\\bmodul") and FORM_KEYS.search(f"{name}:{key}"):
+                    continue
+                if pattern.pattern.startswith("\\bData di inizio") and f"{name}:{key}" in HIDDEN_START_DATE:
                     continue
                 if pattern.search(new):
                     problems.append(f"{name}: {key} ({pattern.pattern} -> {use}): {new[:90]}")

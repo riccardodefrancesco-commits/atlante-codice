@@ -56,7 +56,7 @@ export const getStateGroupFilterConfig =
   (params: TCreateStateGroupFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "State Group",
+      label: "Gruppo di fasi", // ATLANTE: in Italian (was "State Group")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([
@@ -110,7 +110,7 @@ export const getStateFilterConfig =
   (params: TCreateStateFilterParams) =>
     createFilterConfig<P>({
       id: key,
-      label: "State",
+      label: "Fase", // ATLANTE: in Italian (was "State")
       ...params,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([

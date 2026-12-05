@@ -8,6 +8,7 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
+import { ATLANTE_SHOW_PLANE_LINKS, isPlaneLink } from "@/atlante/hidden-features"; // ATLANTE: Plane's links hidden
 
 type EmptySpaceProps = {
   title: string;
@@ -56,6 +57,7 @@ type EmptySpaceItemProps = {
 };
 
 function EmptySpaceItem({ title, description, Icon, action, href }: EmptySpaceItemProps) {
+  if (!ATLANTE_SHOW_PLANE_LINKS && isPlaneLink(href)) return null; // ATLANTE: no links to Plane's GitHub and forum
   let spaceItem = (
     <div className={`group relative flex ${description ? "items-start" : "items-center"} space-x-3 py-4`}>
       <div className="flex-shrink-0">

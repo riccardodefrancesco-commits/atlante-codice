@@ -56,12 +56,13 @@ export function ThemeSwitch(props: Props) {
       getOptionValue={(option) => option.value}
       getOptionLabel={(option) => t(option.key)}
       getOptionIcon={(option) => <ThemeOptionIcon option={option} />}
-      contentSizing="anchor"
+      contentSizing="anchor" // ATLANTE: as wide as the field, now wide enough for every name ("Chiaro, alto contrasto")
       showSearch={false}
       pinSelected={false}
       placeholder={t("select_your_theme")}
     >
-      <Select.Trigger variant="select-md" className="w-42 max-w-full border-subtle-1">
+      {/* ATLANTE: wider, the chosen theme is read whole */}
+      <Select.Trigger variant="select-md" className="w-64 max-w-full border-subtle-1">
         <div className="min-w-0 grow">
           {value ? (
             <div className="flex w-full items-center gap-2">

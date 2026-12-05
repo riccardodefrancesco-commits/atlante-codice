@@ -114,8 +114,8 @@ class EmailCredentialCheckEndpoint(BaseAPIView):
             use_ssl=EMAIL_USE_SSL == "1",
         )
         # Prepare email details
-        subject = "Email Notification from Plane"
-        message = "This is a sample email notification sent from Plane application."
+        subject = "Email di prova da Atlante"  # ATLANTE: in Italian, with the name of Atlante
+        message = "Questa è un'email di prova mandata da Atlante."  # ATLANTE: in Italian, with the name of Atlante
         # Send the email
         try:
             msg = EmailMultiAlternatives(

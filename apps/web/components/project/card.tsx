@@ -46,6 +46,7 @@ import { CoverImage } from "@/components/common/cover-image";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   project: IProject;
@@ -151,7 +152,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     {
       key: "join",
       action: () => setJoinProjectModal(true),
-      title: "Join",
+      title: "Unisciti", // ATLANTE: in Italian
       icon: UserPlusOutline,
       shouldRender: !isMemberOfProject && !isArchived,
     },
@@ -294,7 +295,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           <p className="line-clamp-2 text-13 break-words text-tertiary">
             {project.description && project.description.trim() !== ""
               ? project.description
-              : `Created on ${renderFormattedDate(project.created_at)}`}
+              : `Creato il ${renderFormattedDate(project.created_at)}`}
+            {/* ATLANTE: in Italian */}
           </p>
           <div className="item-center flex justify-between">
             <div className="flex items-center justify-center gap-2">
@@ -309,8 +311,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                       {projectMembers.map((member) => (
                         <Avatar
                           key={member.id}
-                          alt={member.display_name}
-                          fallback={member.display_name?.[0]?.toUpperCase()}
+                          alt={avatarName(member)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                          fallback={personInitial(avatarName(member))} // ATLANTE: one initial
                           src={getFileURL(member.avatar_url)}
                         />
                       ))}
@@ -375,7 +377,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                       variant="ghost"
                       size="sm"
                       stretch="auto"
-                      label="Join"
+                      label="Unisciti" // ATLANTE: in Italian
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();

@@ -66,8 +66,10 @@ export function Invitations(props: Props) {
   return invitations && invitations.length > 0 ? (
     <div className="space-y-4">
       <div className="mx-auto space-y-1 py-4 text-center">
-        <h3 className="text-24 font-bold text-primary">You are invited!</h3>
-        <p className="font-medium text-placeholder">Accept the invites to collaborate with your team.</p>
+        {/* ATLANTE: in Italian */}
+        <h3 className="text-24 font-bold text-primary">Sei stato invitato!</h3>
+        {/* ATLANTE: in Italian */}
+        <p className="font-medium text-placeholder">Accetta gli inviti per lavorare con il tuo team.</p>
       </div>
       <div>
         {invitations &&
@@ -93,7 +95,11 @@ export function Invitations(props: Props) {
                   <p className="text-11 text-secondary">{ROLE[invitation.role]}</p>
                 </div>
                 <span className="pointer-events-none flex-shrink-0">
-                  <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />
+                  {/* ATLANTE: in Italian */}
+                  <Checkbox
+                    checked={isSelected}
+                    aria-label={invitedWorkspace?.name ?? "Seleziona l'invito allo spazio di lavoro"}
+                  />
                 </span>
               </div>
             );
@@ -107,7 +113,8 @@ export function Invitations(props: Props) {
         onClick={submitInvitations}
         disabled={isJoiningWorkspaces || !invitationsRespond.length}
       >
-        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continue to workspace"}
+        {/* ATLANTE: in Italian */}
+        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Vai allo spazio di lavoro"}
       </ButtonElement>
       <div className="mx-auto mt-4 flex items-center sm:w-96">
         <hr className="w-full border-strong" />
@@ -121,10 +128,12 @@ export function Invitations(props: Props) {
         render={<button type="button" className="bg-surface-2 text-14" />}
         onClick={handleCurrentViewChange}
         disabled={isJoiningWorkspaces}
-        label="Create your own workspace"
+        // ATLANTE: in Italian
+        label="Crea il tuo spazio di lavoro"
       />
     </div>
   ) : (
-    <div>No Invitations found</div>
+    // ATLANTE: in Italian
+    <div>Nessun invito trovato</div>
   );
 }

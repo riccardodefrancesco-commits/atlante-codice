@@ -15,3 +15,14 @@ export function personName(person: TPerson | undefined | null): string {
     .join(" ");
   return full || person.display_name || "";
 }
+
+/** The name that gives the color of a person's photo, the same everywhere (second test of the pezzo 5): the full
+ * name, as `personName`. Plane's places gave it the short name of the profile ("virginia"), the sheet the first name. */
+export function avatarName(person: TPerson | undefined | null): string {
+  return personName(person);
+}
+
+/** One initial on the photo, as in the designs ("V", not "VP"). */
+export function personInitial(name: string | undefined | null): string | undefined {
+  return name?.trim().charAt(0).toUpperCase() || undefined;
+}

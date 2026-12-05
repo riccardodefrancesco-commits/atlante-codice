@@ -68,13 +68,14 @@ export const TimezoneSelect = observer(function TimezoneSelect(props: TTimezoneS
     value,
     onChange,
     error = false,
-    label = "Select a timezone",
+    label, // ATLANTE: the default in Italian, below (it was "Select a timezone")
     size = "lg",
     className = "",
     disabled = false,
   } = props;
   // hooks
   const { t } = useTranslation();
+  const placeholder = label ?? t("project_settings.general.please_select_a_timezone"); // ATLANTE: placeholder in Italian
   const { contains } = useFilter();
   const { disabled: isDisabled, timezones } = useTimezone();
   // derived values
@@ -102,14 +103,15 @@ export const TimezoneSelect = observer(function TimezoneSelect(props: TTimezoneS
           filter={(option, query) => contains(option.query, query)}
           disabled={isSelectDisabled}
         >
-          <ComboboxTrigger size={size} placeholder={label} />
+          <ComboboxTrigger size={size} placeholder={placeholder} />
+          {/* ATLANTE: placeholder in Italian */}
           <ComboboxContent
-            aria-label={label}
+            aria-label={placeholder} // ATLANTE: placeholder in Italian
             sizing="anchor"
             search={<ComboboxSearch placeholder={t("common.search.label")} aria-label={t("common.search.label")} />}
           >
             <ComboboxEmpty>{t("common.search.no_matches_found")}</ComboboxEmpty>
-            <ComboboxList aria-label={label}>
+            <ComboboxList aria-label={placeholder} /* ATLANTE: placeholder in Italian */>
               {(option: TTimezoneOption) => <ComboboxItem key={option.value} value={option} label={option.label} />}
             </ComboboxList>
           </ComboboxContent>

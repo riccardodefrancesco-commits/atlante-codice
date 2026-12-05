@@ -4,6 +4,7 @@
 
 # Python imports
 import io
+import os  # ATLANTE: the internal address of the storage (upload_to_s3)
 import zipfile
 from typing import List
 import boto3
@@ -39,13 +40,17 @@ def create_zip_file(files: List[tuple[str, str | bytes]]) -> io.BytesIO:
     return zip_buffer
 
 
+EXPORT_LINK_SECONDS = 24 * 60 * 60  # ATLANTE: 24 hours (zeta3-progetti, decision of 4 November 2026)
+
+
 # TODO: Change the upload_to_s3 function to use the new storage method with entry in file asset table
 def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug: str) -> None:
     """
     Upload a ZIP file to S3 and generate a presigned URL.
     """
-    file_name = f"{workspace_id}/export-{slug}-{token_id[:6]}-{str(timezone.now().date())}.zip"
-    expires_in = 7 * 24 * 60 * 60
+    file_name = f"{workspace_id}/export-{slug}-{token_id}-{str(timezone.now().date())}.zip"
+    # ATLANTE: the link of an export (all the tasks of a project) lasts 24 hours, not 7 days (docs/regole/sicurezza.md)
+    expires_in = EXPORT_LINK_SECONDS
 
     if settings.USE_MINIO:
         upload_s3 = boto3.client(
@@ -59,7 +64,8 @@ def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug: 
             zip_file,
             settings.AWS_STORAGE_BUCKET_NAME,
             file_name,
-            ExtraArgs={"ACL": "public-read", "ContentType": "application/zip"},
+            # ATLANTE: never readable without the signed link, also on a storage that honours the ACL
+            ExtraArgs={"ContentType": "application/zip"},
         )
 
         # Generate presigned url for the uploaded file with different base
@@ -97,8 +103,24 @@ def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug: 
                 config=Config(signature_version="s3v4"),
             )
 
+        # ATLANTE: the background work uploads through the internal address of the storage when there is one (on the
+        # Mac the containers reach it at plane-minio:9000, the browser at localhost:9000: error ATL-ADUH, like ATL-EFZ8);
+        # the link below stays signed on AWS_S3_ENDPOINT_URL, the address of the browser
+        internal_endpoint_url = os.environ.get("AWS_S3_INTERNAL_ENDPOINT_URL")
+        upload_s3 = (
+            boto3.client(
+                "s3",
+                endpoint_url=internal_endpoint_url,
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                config=Config(signature_version="s3v4"),
+            )
+            if internal_endpoint_url
+            else s3
+        )
+
         # Upload the file to S3
-        s3.upload_fileobj(
+        upload_s3.upload_fileobj(  # ATLANTE: upload_s3 instead of s3, see above
             zip_file,
             settings.AWS_STORAGE_BUCKET_NAME,
             file_name,

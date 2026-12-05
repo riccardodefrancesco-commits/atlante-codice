@@ -18,7 +18,7 @@ import type { TProject } from "@plane/types";
 // ui
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { projectIdentifierSanitizer, getTabIndex } from "@plane/utils";
-import { useAtlanteProjectCode } from "@/atlante/hooks/use-project-code"; // ATLANTE
+import { useAtlanteProjectCode } from "@/atlante/hooks/use-project-code"; // ATLANTE: Atlante part used below
 
 type Props = {
   setValue: UseFormSetValue<TProject>;

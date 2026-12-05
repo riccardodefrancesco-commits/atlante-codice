@@ -32,7 +32,7 @@ export const InvalidFilterItem = observer(function InvalidFilterItem<
       <FilterItemProperty
         conditionId={condition.id}
         icon={WarningCircleOutline}
-        label="Invalid filter"
+        label="Filtro non valido" // ATLANTE: in Italian (was "Invalid filter")
         filter={filter}
         isDisabled={isDisabled}
       />

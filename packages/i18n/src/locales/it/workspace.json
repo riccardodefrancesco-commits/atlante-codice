@@ -127,7 +127,7 @@
           "text": "Inizia il tuo primo progetto",
           "comic": {
             "title": "Analytics funziona meglio con Cicli + Sezioni",
-            "description": "Prima, incornicia le tue task in Cicli e, se possibile, raggruppa gli elementi che si estendono oltre un ciclo in Sezioni. Controlla entrambi nella navigazione sinistra."
+            "description": "Prima, incornicia le tue task in Cicli e, se possibile, raggruppa gli elementi che si estendono oltre un ciclo in sezioni. Controlla entrambi nella navigazione sinistra."
           }
         }
       },
@@ -196,7 +196,7 @@
     "empty_state": {
       "general": {
         "title": "Nessun progetto attivo",
-        "description": "Considera ogni progetto come la base per un lavoro orientato a obiettivi. I progetti sono dove risiedono Jobs, Cicli e Sezioni e, insieme ai tuoi colleghi, ti aiutano a raggiungere quell'obiettivo. Crea un nuovo progetto o filtra per progetti archiviati.",
+        "description": "Considera ogni progetto come la base per un lavoro orientato a obiettivi. I progetti sono dove risiedono Jobs, Cicli e sezioni e, insieme ai tuoi colleghi, ti aiutano a raggiungere quell'obiettivo. Crea un nuovo progetto o filtra per progetti archiviati.",
         "primary_button": {
           "text": "Inizia il tuo primo progetto",
           "comic": {
@@ -226,7 +226,7 @@
     }
   },
   "workspace_views": {
-    "add_view": "Aggiungi visualizzazione",
+    "add_view": "Aggiungi vista",
     "empty_state": {
       "all-issues": {
         "title": "Nessuna task nel progetto",
@@ -259,8 +259,8 @@
       }
     },
     "delete_view": {
-      "title": "Sei sicuro di voler eliminare questa visualizzazione?",
-      "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa visualizzazione saranno eliminate permanentemente senza possibilità di ripristinarle."
+      "title": "Sei sicuro di voler eliminare questa vista?",
+      "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa vista saranno eliminate permanentemente senza possibilità di ripristinarle."
     }
   },
   "workspace_draft_issues": {

@@ -14,6 +14,7 @@ import { getFileURL } from "@plane/utils";
 import { useMember } from "@/hooks/store/use-member";
 // local imports
 import { PowerKModalCommandItem } from "../ui/modal/command-item";
+import { avatarName, personInitial } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type Props = {
   handleSelect: (assigneeId: string) => void;
@@ -38,8 +39,8 @@ export const PowerKMembersMenu = observer(function PowerKMembersMenu(props: Prop
             key={memberId}
             iconNode={
               <Avatar
-                alt={memberDetails?.display_name}
-                fallback={memberDetails?.display_name?.[0]?.toUpperCase()}
+                alt={avatarName(memberDetails)} // ATLANTE: the full name gives the color, the same everywhere (pezzo 5)
+                fallback={personInitial(avatarName(memberDetails))} // ATLANTE: one initial
                 src={getFileURL(memberDetails?.avatar_url ?? "")}
                 size="xs"
               />

@@ -25,7 +25,7 @@ import { useOAuthConfig } from "@/hooks/oauth";
 import { useInstance } from "@/hooks/store/use-instance";
 // local imports
 import { TermsAndConditions } from "../terms-and-conditions";
-import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_PLANE_LINKS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
 import { AuthHeader, AuthHeaderBase } from "./auth-header";
 import { AuthFormRoot } from "./form-root";
 
@@ -110,8 +110,10 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
     return (
       <AuthContainer>
         <AuthHeaderBase
-          header="No authentication methods available"
-          subHeader="Please contact your administrator to enable authentication for your instance."
+          // ATLANTE: in Italian
+          header="Nessun metodo di accesso disponibile"
+          // ATLANTE: in Italian
+          subHeader="Contatta l'amministratore per attivare l'accesso."
         />
       </AuthContainer>
     );
@@ -155,7 +157,8 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
           currentAuthMode={currentAuthMode}
         />
       )}
-      {ATLANTE_SHOW_PLANE_LINKS && <TermsAndConditions authType={authMode} />} {/* ATLANTE: not Plane's terms */}
+      {ATLANTE_SHOW_PLANE_LINKS && <TermsAndConditions authType={authMode} />}{" "}
+      {/* ATLANTE: not the terms of the original */}
     </AuthContainer>
   );
 });

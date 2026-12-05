@@ -14,6 +14,8 @@ import type { TSearchEntities, TSearchEntityRequestPayload, TSearchResponse, TUs
 import { getFileURL } from "@plane/utils";
 // plane web hooks
 import { useAdditionalEditorMention } from "@/hooks/use-additional-editor-mention";
+import { useMember } from "@/hooks/store/use-member"; // ATLANTE: full name of the person
+import { personName } from "@/atlante/person-name"; // ATLANTE: full name of the person
 
 type TArgs = {
   enableAdvancedMentions?: boolean;
@@ -22,6 +24,8 @@ type TArgs = {
 
 export const useEditorMention = (args: TArgs) => {
   const { enableAdvancedMentions = false, searchEntity } = args;
+  // ATLANTE: the name and surname ("Virginia Prova"), not the lowercase display name
+  const { getUserDetails } = useMember();
   // additional mentions
   const { editorMentionTypes, updateAdditionalSections } = useAdditionalEditorMention({
     enableAdvancedMentions,
@@ -46,7 +50,8 @@ export const useEditorMention = (args: TArgs) => {
             const items: TMentionSuggestion[] = (response as TUserSearchResponse[]).map((user) => ({
               icon: (
                 <Avatar
-                  alt={user.member__display_name}
+                  // ATLANTE: the full name, as everywhere: the color of the initial comes from it (red for Virginia)
+                  alt={personName(getUserDetails(user.member__id)) || user.member__display_name}
                   fallback={user.member__display_name?.[0]?.toUpperCase()}
                   src={getFileURL(user.member__avatar_url)}
                   size="xs"
@@ -55,11 +60,11 @@ export const useEditorMention = (args: TArgs) => {
               id: user.member__id,
               entity_identifier: user.member__id,
               entity_name: "user_mention",
-              title: user.member__display_name,
+              title: personName(getUserDetails(user.member__id)) || user.member__display_name, // ATLANTE: full name of the person
             }));
             suggestionSections.push({
               key: "users",
-              title: "Users",
+              title: "Persone", // ATLANTE: in Italian
               items,
             });
           }
@@ -73,7 +78,7 @@ export const useEditorMention = (args: TArgs) => {
         throw error;
       }
     },
-    [editorMentionTypes, searchEntity, updateAdditionalSections]
+    [editorMentionTypes, searchEntity, updateAdditionalSections, getUserDetails] // ATLANTE: full name of the person
   );
 
   return {

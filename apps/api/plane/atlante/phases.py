@@ -10,15 +10,18 @@
 - The urgency days start the day someone is assigned, by a rule or by hand, in every project:
   Urgente 1, Prioritario 3, Standard 7, In blocco 10 working days. Changing the urgency counts
   again from that day.
+- While the client's materials are missing (article 5.4, materials.py) those days do not run: the
+  delivery date waits, and counts from the day the materials arrive.
 
 The rules find the phase through PhaseBinding, so the name, color, group and order of the state
 never matter. Every entry goes to PhaseEntry; what a rule did goes to the task history with the
 "Atlante" automation as the author.
 """
 
+import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import timedelta
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 from crum import get_current_user
@@ -27,6 +30,9 @@ from django.db.models import Max
 from django.utils import timezone
 
 from plane.atlante.models import (
+    ClientApproval,
+    ClientMaterials,
+    InternalReview,
     PhaseBinding,
     PhaseEntry,
     ProjectRole,
@@ -38,14 +44,16 @@ from plane.atlante.models import (
 )
 from plane.atlante.project_templates import (
     DATE_PHRASES,
+    FIXER,
     RESPONSIBLE,
     RESPONSIBLE_ROLE,
+    ROLE_CHOSEN_IN,
     ROLES,
     TEMPLATES,
     URGENCY,
 )
 from plane.atlante.working_days import add_working_days
-from plane.db.models import Issue, IssueActivity, IssueAssignee, Notification, ProjectMember, State, User
+from plane.db.models import Issue, IssueActivity, IssueAssignee, ProjectMember, State, User
 
 ROME = ZoneInfo("Europe/Rome")
 MONTHS = (
@@ -74,6 +82,19 @@ def today():
     return _PREPARED_DAY.get() or timezone.localtime(timezone.now(), ROME).date()
 
 
+# A copy made with "Duplica" is born without dates: the first phase gives it no delivery (pezzo 8).
+_WITHOUT_DATES = ContextVar("atlante_born_without_dates", default=False)
+
+
+@contextmanager
+def born_without_dates():
+    token = _WITHOUT_DATES.set(True)
+    try:
+        yield
+    finally:
+        _WITHOUT_DATES.reset(token)
+
+
 @contextmanager
 def as_on(day):
     """The rules run as if today were `day`: invented data with their history in the past."""
@@ -86,6 +107,21 @@ def as_on(day):
 
 def italian_date(day):
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+
+
+# The article in front of a date. Italian elides it before a number read with a vowel first: 8 (otto) and 11
+# (undici). The 1 stays "il 1", read "il primo".
+ELIDED_ARTICLES = {"il": "l'", "Il": "L'", "dal": "dall'", "al": "all'", "del": "dell'"}
+VOWEL_DAYS = (8, 11)
+
+
+def with_article(article, day):
+    """ "il 12 novembre 2026", "l'11 novembre 2026", "dall'8 novembre 2026", "all'11 novembre 2026": the one place
+    the server chooses the article of a date (riprova breve dell'11 novembre, segnalazione 1: "il 11", "dal 8").
+    The interface does the same with `dateArticle` in apps/web/atlante/text.ts."""
+    if day.day in VOWEL_DAYS:
+        return f"{ELIDED_ARTICLES[article]}{italian_date(day)}"
+    return f"{article} {italian_date(day)}"
 
 
 def working_days(n):
@@ -134,7 +170,9 @@ def apply_template(project, key):
     - a phase already bound keeps its state as the admins left it;
     - an unbound state with the same name, or of the same group and without tasks, is reused;
     - otherwise a new state is created.
-    The other states stay as they are, without rules."""
+    The other states stay as they are, without rules.
+    A template that got new phases (the two OKs of the Brand, 10 November): applied again, the new phases go
+    right after the phase before them, and the order the admins gave to the others stays."""
     template = TEMPLATES[key]
     with transaction.atomic():
         ProjectTemplate.objects.update_or_create(project=project, defaults={"template": key})
@@ -148,6 +186,8 @@ def apply_template(project, key):
         used = {binding.state_id for binding in bound.values()}
         with_tasks = set(Issue.all_objects.filter(project=project).values_list("state_id", flat=True).distinct())
         default_state = None
+        of_phase = {phase_key: binding.state for phase_key, binding in bound.items()}
+        grown = bool(bound)
         for index, phase in enumerate(template.phases):
             if phase.key in bound:
                 continue
@@ -169,8 +209,12 @@ def apply_template(project, key):
                     color=phase.color,
                     group=phase.group,
                 )
+            if grown and index > 0 and template.phases[index - 1].key in of_phase:
+                sequence = _sequence_after(project, of_phase[template.phases[index - 1].key], state)
             # The order of the template; save() would always put a new state at the end.
             State.objects.filter(pk=state.pk).update(sequence=sequence)
+            state.sequence = sequence
+            of_phase[phase.key] = state
             used.add(state.id)
             PhaseBinding.objects.create(state=state, project=project, template=key, phase=phase.key)
             if phase.default:
@@ -178,6 +222,18 @@ def apply_template(project, key):
         if default_state is not None:
             State.objects.filter(project=project).exclude(pk=default_state.pk).update(default=False)
             State.objects.filter(pk=default_state.pk).update(default=True)
+
+
+def _sequence_after(project, before, new):
+    """The place right after the state `before`, in front of the state that follows it now."""
+    following = (
+        State.objects.filter(project=project, sequence__gt=before.sequence)
+        .exclude(pk=new.pk)
+        .order_by("sequence")
+        .values_list("sequence", flat=True)
+        .first()
+    )
+    return (before.sequence + following) / 2 if following is not None else before.sequence + SEQUENCE_STEP
 
 
 # Who and when
@@ -228,9 +284,72 @@ def team_members(project_id, ids):
     return [member_id for member_id in ids if str(member_id) in active]
 
 
+def _template_phase(issue, key):
+    key_template = ProjectTemplate.objects.filter(project_id=issue.project_id).values_list("template", flat=True).first()
+    template = TEMPLATES.get(key_template)
+    return template.phase(key) if template and key else None
+
+
+def back_phase(issue):
+    """The key of the phase the work came from into the open internal review, or ""."""
+    review = InternalReview.objects.filter(issue=issue, closed_at__isnull=True).only("back_phase").first()
+    return review.back_phase if review else ""
+
+
+def fixers(issue, phase_key):
+    """(member ids, sentence) of who corrects: the people of the phase the work came from (the editor for a
+    video, the graphic designer for a post); if its role is empty now, who did the work in that phase last
+    time; otherwise the responsible person."""
+    phase = _template_phase(issue, phase_key)
+    if phase is not None and phase.executor != FIXER:
+        ids, why = _executors(issue, phase)
+        if ids:
+            return ids, f"chi corregge: {why}"
+    if phase_key:
+        entry = (
+            PhaseEntry.objects.filter(issue=issue, phase=phase_key)
+            .exclude(executor_ids=[])
+            .order_by("-created_at")
+            .values_list("executor_ids", flat=True)
+            .first()
+        )
+        # The entry keeps the ids as text, the executors of a task are UUIDs: the same kind here, or the person
+        # who already has the task would look new ("Tocca a te", "è passato da Dora a Dora"; test of 10 November).
+        ids = team_members(issue.project_id, _as_ids(entry or []))
+        if ids:
+            return ids, f"chi corregge: chi ha lavorato nella fase {phase.name if phase else phase_key}"
+    member, _ = responsible(issue)
+    return ([member], "chi corregge: il responsabile della task") if member else ([], "")
+
+
+def _as_ids(values):
+    """Member ids as UUIDs, whatever they were kept as; what is not an id is left out."""
+    ids = []
+    for value in values:
+        try:
+            ids.append(value if isinstance(value, uuid.UUID) else uuid.UUID(str(value)))
+        except ValueError:
+            continue
+    return ids
+
+
 def _executors(issue, phase):
     """(member ids, sentence about where they come from): the people of the phase's role, otherwise
-    of its fallback role; an empty list when there is nobody."""
+    of its fallback role; an empty list when there is nobody. In "Revisione interna", who corrects."""
+    if phase.executor == FIXER:
+        return fixers(issue, back_phase(issue))
+    ids, why = _role_executors(issue, phase)
+    if phase.also:
+        # The second role of the phase works at the same time (the site's copy in "Design e copy").
+        extra, source = people_in_role(issue, phase.also)
+        extra = [member for member in team_members(issue.project_id, extra) if member not in ids]
+        if extra:
+            also = "scelto sulla task" if source == "task" else f"ruolo {ROLES.get(phase.also, phase.also)} del progetto"
+            ids, why = ids + extra, f"{why}; insieme, {also}" if why else also
+    return ids, why
+
+
+def _role_executors(issue, phase):
     for role in (phase.executor, phase.fallback):
         if role is None:
             continue
@@ -246,6 +365,12 @@ def _executors(issue, phase):
             why = "scelto sulla task" if source == "task" else f"ruolo {ROLES.get(role, role)} del progetto"
         return ids, why
     return [], ""
+
+
+def to_whom(name):
+    """ "a Giulia", "ad Alessandra", "ad aprile": "ad" when the name begins with an "a", as in "Passa ad
+    Approvazione cliente" (test of 10 November)."""
+    return f"{'ad' if str(name)[:1].lower() == 'a' else 'a'} {name}"
 
 
 def people_names(ids):
@@ -278,7 +403,8 @@ def _deadline(issue, rule, start):
     wait for it, otherwise the day the task entered the phase."""
     kind = rule[0]
     if kind == "urgenza":
-        return _urgency(issue, start)
+        due, why = _urgency(issue, start)
+        return _before_publication(issue, due, why) if rule[1:] == ("prima_pubblicazione",) else (due, why)
     if kind == "padre":
         parent = Issue.all_objects.filter(pk=issue.parent_id).values_list("target_date", flat=True).first()
         if parent:
@@ -301,12 +427,27 @@ def _deadline(issue, rule, start):
     return day, f"la data {label}"
 
 
+def _before_publication(issue, due, why):
+    """The delivery at the latest the working day before the publication, when the task has one (the post's "In
+    grafica", the video's "In montaggio"); the sentence says why the day moved."""
+    published = TaskDate.objects.filter(issue=issue, kind="pubblicazione").values_list("day", flat=True).first()
+    if due is None or published is None:
+        return due, why
+    latest = add_working_days(published, -1)
+    if due <= latest:
+        return due, why
+    when = with_article("del", published)
+    return latest, f"{why}, ma al più tardi il giorno lavorativo prima della pubblicazione {when}"
+
+
 def describe_rule(rule):
     """The deadline rule in words, for the settings page."""
     if rule is None:
         return "Non cambia"
     kind = rule[0]
     if kind == "urgenza":
+        if rule[1:] == ("prima_pubblicazione",):
+            return "Dall'urgenza, al più tardi il giorno lavorativo prima della pubblicazione"
         return "Dall'urgenza, in giorni lavorativi dall'assegnazione"
     if kind == "lavorativi":
         return f"{working_days(rule[1])} dall'assegnazione"
@@ -325,7 +466,11 @@ def describe_rule(rule):
 def describe_executor(phase):
     if phase.executor is None:
         return "Non cambia"
+    if phase.executor == FIXER:
+        return "Chi corregge; guardano i revisori"
     name = "Responsabile della task" if phase.executor == RESPONSIBLE else ROLES.get(phase.executor, phase.executor)
+    if phase.also:
+        name += f" e {ROLES.get(phase.also, phase.also)}"
     if phase.fallback == RESPONSIBLE:
         name += ", altrimenti il responsabile"
     return name
@@ -366,75 +511,86 @@ def _set_deadline(issue, day):
     issue.target_date = day
 
 
-def _record(issue, state_name, text):
+# A line that tells a consequence of a change of phase made from Plane's own ways (board, menu Fase): Plane writes
+# its "ha impostato la fase su X" a moment later, from its worker, and the consequence would come before the move
+# in the history. Marked like this, with the phase, it takes its place right after Plane's line when that is
+# written (closing.lines_after_the_move; test of 10 November).
+AFTER_THE_MOVE = "dopo_la_fase"
+
+
+def _after_the_move(issue, after_move):
+    return {"old_value": AFTER_THE_MOVE, "new_identifier": issue.state_id} if after_move else {}
+
+
+def _record(issue, state_name, text, after_move=False, actor=None):
+    """A line of the phase in the Storico; by the automation, or by `actor` when a person did it (security
+    reviewer, fine 0.5, point 7: who sent to the client, recorded the answer or the materials)."""
     IssueActivity.objects.create(
         issue=issue,
         project_id=issue.project_id,
         workspace_id=issue.workspace_id,
-        actor=automation_user(),
+        actor=actor or automation_user(),
         verb="updated",
         field="atlante_phase",
         new_value=state_name,
         comment=text,
         epoch=int(timezone.now().timestamp()),
+        **_after_the_move(issue, after_move),
     )
 
 
-def _notify(issue, receivers, field, state_name, text):
-    """Request 11: who comes next gets a notice in the inbox (Plane's notifications). Not the person who
-    moved the task: they already know."""
-    user = get_current_user()
-    mover = user.id if user is not None and not user.is_anonymous else None
-    receivers = [member_id for member_id in dict.fromkeys(receivers) if member_id and member_id != mover]
-    if not receivers:
-        return
-    bot = automation_user()
-    project = issue.project
-    state = State.all_state_objects.filter(pk=issue.state_id).values("name", "group").first() or {}
-    Notification.objects.bulk_create(
-        [
-            Notification(
-                workspace_id=issue.workspace_id,
-                project_id=issue.project_id,
-                receiver_id=member_id,
-                triggered_by=bot,
-                sender="in_app:issue_activities:assigned",
-                entity_identifier=issue.id,
-                entity_name="issue",
-                title=text,
-                data={
-                    "issue": {
-                        "id": str(issue.id),
-                        "name": issue.name,
-                        "identifier": project.identifier,
-                        "sequence_id": issue.sequence_id,
-                        "state_name": state.get("name"),
-                        "state_group": state.get("group"),
-                    },
-                    "issue_activity": {
-                        "id": None,
-                        "verb": "updated",
-                        "field": field,
-                        "actor": str(bot.id),
-                        "new_value": state_name,
-                        "old_value": "",
-                        "issue_comment": "",
-                        "old_identifier": None,
-                        "new_identifier": None,
-                    },
-                },
-            )
-            for member_id in receivers
-        ]
+def record_by_person(issue, actor, text, after_move=False):
+    """A line in the task history written by a person: who changed a choice of the task, and to what."""
+    IssueActivity.objects.create(
+        issue=issue,
+        project_id=issue.project_id,
+        workspace_id=issue.workspace_id,
+        actor=actor,
+        verb="updated",
+        field="atlante_task",
+        comment=text,
+        epoch=int(timezone.now().timestamp()),
+        **_after_the_move(issue, after_move),
     )
 
 
-def _tell_who_comes_next(issue, before, after, text):
-    """The new executors get the task; with nobody, the responsible person has a task to assign."""
+def _notify(issue, receivers, field, state_name, text, extra=None):
+    """Request 11: who comes next gets a notice in the inbox. Not the person who moved the task: they already know.
+    The notices of Atlante, with their type and client, are made by notices.py."""
+    from plane.atlante.notices import notify
+
+    notify(issue, receivers, field, state_name, text, extra=extra)
+
+
+def role_to_choose(issue, phase):
+    """The role who has the phase still has to choose on the task: the editor in "Girato", until somebody is chosen
+    (project_templates.ROLE_CHOSEN_IN). None in every other phase."""
+    role = ROLE_CHOSEN_IN.get(phase.key) if phase is not None else None
+    if role is None or TaskRole.objects.filter(issue=issue, role=role).exists():
+        return None
+    return role
+
+
+def _tell_who_comes_next(issue, before, after, text, new_phase=False, waits=False, choose=None):
+    """The new executors get the task; with nobody, the responsible person has a task to assign. With a new phase
+    (`new_phase`) also who already had the task in the phase before is told: now there is something else to do
+    ("Tocca a te: la task entra in una fase che è tua"; rules reviewer, 9 November, point 5). Never who made the
+    move: notify() leaves them out. With `waits` the executors are told nothing now: in "Revisione interna" who
+    corrects waits for the reviewers and hears only "Puoi correggere" or "nessuna correzione", whatever the way the
+    task got there and whoever moved it (Rick, 10 November). With `choose`, a role of the task that who has the phase
+    has to choose there, the notice says it instead of "Tocca a te"."""
     state_name = _state_name(issue)
     if after:
-        added = [member_id for member_id in after if member_id not in set(before)]
-        _notify(issue, added, "atlante_phase", state_name, text)
+        if waits:
+            return
+        had = {str(member_id) for member_id in before}
+        added = after if new_phase else [member_id for member_id in after if str(member_id) not in had]
+        if choose:
+            # "Scegli editor e urgenza" to who has the phase, the lead videomaker: as Asana's rule "Alert
+            # assegnazione editor" (docs/proposta-bacheca-di-reparto.md). "Avvisa anche" comes with the 0.6.
+            _notify(issue, added, "atlante_choose_role", state_name, text, extra={"old_value": choose})
+        else:
+            _notify(issue, added, "atlante_phase", state_name, text)
     else:
         member, _ = responsible(issue)
         _notify(issue, [member], "atlante_to_assign", state_name, text)
@@ -452,7 +608,7 @@ def deadline_rule(issue):
     """The rule that sets the delivery date now: the phase's, or the urgency outside a template."""
     _, phase = phase_of(issue.state_id)
     if phase is not None:
-        return phase.deadline
+        return phase.redo if phase.redo and _asked_to_redo(issue) else phase.deadline
     group = State.all_state_objects.filter(pk=issue.state_id).values_list("group", flat=True).first()
     return None if group in CLOSED_GROUPS else URGENCY_RULE
 
@@ -461,6 +617,14 @@ def is_to_assign(issue):
     """The task is in a phase whose role gives the work, and nobody has it: "Da assegnare"."""
     _, phase = phase_of(issue.state_id)
     return bool(phase and phase.executor) and not IssueAssignee.objects.filter(issue=issue).exists()
+
+
+def materials_missing(issue):
+    """The task waits for materials of the client: the days that count from the assignment do not run."""
+    return ClientMaterials.objects.filter(issue=issue, arrived_on__isnull=True).exists()
+
+
+MATERIALS_WAIT = "La consegna si calcola quando arrivano i materiali del cliente (articolo 5.4)."
 
 
 def _assignment(issue):
@@ -476,7 +640,11 @@ def _state_name(issue):
 
 def _executor_sentence(before, after, phase_name, role, why):
     if not after:
-        missing = "Manca il responsabile" if role == RESPONSIBLE else f"Nessuno nel ruolo {ROLES.get(role, role)}"
+        missing = (
+            "Manca il responsabile"
+            if role in (RESPONSIBLE, FIXER)
+            else f"Nessuno nel ruolo {ROLES.get(role, role)}"
+        )
         tail = " e chi ci lavorava prima non la tiene" if before else ""
         return f"{missing}: la task è da assegnare{tail}."
     names = people_names(after)
@@ -484,18 +652,29 @@ def _executor_sentence(before, after, phase_name, role, why):
         return f"Esecutore: {names}, con la fase {phase_name} ({why})."
     if set(before) == set(after):
         return f"L'esecutore resta {names} con la fase {phase_name} ({why})."
-    return f"L'esecutore è passato da {people_names(before)} a {names} con la fase {phase_name} ({why})."
+    return f"L'esecutore è passato da {people_names(before)} {to_whom(names)} con la fase {phase_name} ({why})."
+
+
+def default_urgency(validated_data):
+    """A new task starts as Standard (Rick, 27 October) from every way it is created: the window "Nuova task", the
+    "+" of a column or of a list, a day of the calendars, the API. Called by Plane's serializers before the task is
+    made: the one place where the urgency is given when the request does not say it. "Nessuna urgenza" chosen on
+    purpose stays (rules reviewer, 9 November, point 7)."""
+    validated_data.setdefault("priority", "medium")
 
 
 def enter_phase(issue, created=False):
     """The task has just entered its state, or was created. On creation what the person chose in the
     form (executor, delivery date) stays. Outside a template phase only the urgency counts."""
-    from plane.atlante.approvals import phase_entered  # here: approvals uses this module
+    from plane.atlante import reviews  # here: approvals and reviews use this module
+    from plane.atlante.approvals import phase_entered
 
     template, phase = phase_of(issue.state_id)
     if created:
         _give_work_type(issue, template)
     phase_entered(issue, phase)
+    previous = PhaseEntry.objects.filter(issue=issue).order_by("-created_at").values_list("phase", flat=True).first()
+    reviews.phase_entered(issue, phase, previous)
     if phase is None:
         if created:
             _created_outside_template(issue)
@@ -511,24 +690,44 @@ def enter_phase(issue, created=False):
             after, why = _executors(issue, phase)
             _set_executors(issue, after)
             parts.append(_executor_sentence(before, after, _state_name(issue), phase.executor, why))
-            _tell_who_comes_next(issue, before, after, parts[-1])
+            # In "Revisione interna" who corrects waits for the reviewers: "Puoi correggere" tells them when.
+            _tell_who_comes_next(
+                issue,
+                before,
+                after,
+                parts[-1],
+                new_phase=True,
+                waits=phase.executor == FIXER,
+                choose=role_to_choose(issue, phase),
+            )
         assignment.assigned_on = day if after else None
     elif created and before:
         assignment.assigned_on = day
-    if phase.deadline:
-        waiting = phase.deadline[0] in WAITING
+    rule = deadline_rule(issue)
+    if rule and created and _WITHOUT_DATES.get():
+        # A copy: the dates are not copied and the delivery is not counted from today. It comes with the usual
+        # rules: the date of the phase, a new urgency, the next phase.
+        parts.append("Senza consegna: è una copia, le date si rifanno.")
+    elif rule:
+        waiting = rule[0] in WAITING
         if created and issue.target_date:
             parts.append("Consegna: scelta alla creazione.")
         elif waiting and assignment.assigned_on is None:
             _set_deadline(issue, None)
             parts.append("La consegna si calcola quando qualcuno viene assegnato.")
+        elif waiting and materials_missing(issue):
+            _set_deadline(issue, None)
+            parts.append(MATERIALS_WAIT)
         else:
-            due, why = _deadline(issue, phase.deadline, assignment.assigned_on if waiting else day)
+            due, why = _deadline(issue, rule, assignment.assigned_on if waiting else day)
+            if rule is not phase.deadline:
+                why += ", per rifare dopo le modifiche chieste dal cliente"
             if due is None:
                 parts.append(f"Consegna: invariata, {why}.")
             else:
                 _set_deadline(issue, due)
                 parts.append(f"Consegna: {italian_date(due)} ({why}).")
+                _after_publication(issue, due, parts)
     assignment.priority = issue.priority or ""
     assignment.save()
     entry = PhaseEntry.objects.create(
@@ -545,6 +744,48 @@ def enter_phase(issue, created=False):
     if created and template.cover_phase and issue.parent_id is None and work_type(issue) == template.work_type:
         create_cover(issue, template)
     return entry
+
+
+def _asked_to_redo(issue):
+    """The task is back in this phase because the client asked for changes ("Chiedi modifiche")."""
+    last = ClientApproval.objects.filter(issue=issue).order_by("-created_at").first()
+    return last is not None and last.status == ClientApproval.CHANGES and last.next_state_id == issue.state_id
+
+
+def _after_publication(issue, due, parts):
+    """The delivery of the phase falls after the Pubblicazione (Rick's test of 1 November, BTMS-1: delivery 10
+    November, publication 5 November): written in the history and told to the responsible of the task, who decides
+    whether to move the publication."""
+    published = publication_of(issue)
+    if published is None or due <= published:
+        return
+    text = f"La consegna ({italian_date(due)}) è dopo la Pubblicazione ({italian_date(published)})."
+    parts.append(text)
+    _notify(issue, [responsible(issue)[0]], "atlante_after_publication", italian_date(published), text)
+
+
+def publication_of(issue):
+    return TaskDate.objects.filter(issue=issue, kind="pubblicazione").values_list("day", flat=True).first()
+
+
+def _day(value):
+    """A date, also when Plane's serializer left the text "2026-11-20" on the task."""
+    return date.fromisoformat(str(value)[:10]) if value else None
+
+
+def after_publication_changed(issue, due_before, published_before):
+    """The delivery or the Pubblicazione changed outside a new phase: by hand, with the urgency, in the dates of the
+    task (Rick's test of the pezzo 5, BTMS-4). When the delivery now falls after the Pubblicazione, the history writes
+    it and the responsible is told, as when a phase sets the delivery: if before it did not, or if the Pubblicazione
+    itself moved. Only the delivery moved further, already after: nothing new (who executes is told it moved)."""
+    due, before = _day(issue.target_date), _day(due_before)
+    was_after = before is not None and published_before is not None and before > published_before
+    if due is None or (was_after and publication_of(issue) == published_before):
+        return
+    parts = []
+    _after_publication(issue, due, parts)
+    if parts:
+        _record(issue, _state_name(issue), " ".join(parts))
 
 
 def work_type(issue):
@@ -618,7 +859,8 @@ def task_saved(issue):
     text = None
     if assignment.assigned_on is None and executors:
         assignment.assigned_on = today()
-        due, why = _deadline(issue, rule, assignment.assigned_on) if waiting else (None, "")
+        counts = waiting and not materials_missing(issue)
+        due, why = _deadline(issue, rule, assignment.assigned_on) if counts else (None, "")
         if due is not None:
             _set_deadline(issue, due)
             text = f"Esecutore: {people_names(executors)}. Consegna: {italian_date(due)} ({why})."
@@ -626,15 +868,45 @@ def task_saved(issue):
         assignment.assigned_on = None
     if (issue.priority or "") != assignment.priority:
         assignment.priority = issue.priority or ""
-        if text is None and assignment.assigned_on is not None and rule is not None and rule[0] == "urgenza":
+        from_urgency = _counts_from_urgency(issue, rule)
+        if from_urgency and assignment.assigned_on is None and executors:
+            # A copy is born without dates (Duplica): the first new urgency counts from today.
+            assignment.assigned_on = today()
+        recount = assignment.assigned_on is not None and from_urgency
+        if text is None and recount and not materials_missing(issue):
             due, why = _deadline(issue, rule, assignment.assigned_on)
             if due is not None and due != issue.target_date:
                 _set_deadline(issue, due)
                 text = f"Nuova urgenza. Consegna: {italian_date(due)} ({why})."
     assignment.save()
+    _remember_who_works(issue, executors)
     if text:
         _record(issue, _state_name(issue), text)
         _covers_follow(issue)
+
+
+def _counts_from_urgency(issue, rule):
+    """The delivery of the phase comes from the urgency: its rule is the urgency, or a date of the task that is not
+    there yet (a video in Script without the shooting day counts its urgency; rules reviewer, fine 0.5, point 3)."""
+    if rule is None:
+        return False
+    if rule[0] == "urgenza":
+        return True
+    return rule[0] == "data" and not TaskDate.objects.filter(issue=issue, kind=rule[1]).exists()
+
+
+def _remember_who_works(issue, executors):
+    """Who has the task while it is in its phase, also when assigned by hand after the entry (a phase whose role is
+    empty: "Da assegnare", then "Assegna" from the Home). The entry of the phase keeps them, so that in "Revisione
+    interna" who did the work corrects it (decisions of 27 and 28 October; rules reviewer, 9 November, point 1).
+    With nobody the entry keeps the last people: they are who worked there."""
+    if not executors:
+        return
+    entry = PhaseEntry.objects.filter(issue=issue).order_by("-created_at").first()
+    ids = [str(member_id) for member_id in executors]
+    if entry is None or entry.state_id != issue.state_id or set(entry.executor_ids) == set(ids):
+        return
+    PhaseEntry.objects.filter(pk=entry.pk).update(executor_ids=ids)
 
 
 def refresh_phase(issue, *, role=None, date_kind=None):
@@ -643,15 +915,23 @@ def refresh_phase(issue, *, role=None, date_kind=None):
     _, phase = phase_of(issue.state_id)
     if phase is None:
         return
-    roles = (phase.executor, phase.fallback, RESPONSIBLE)
+    roles = (phase.executor, phase.fallback, phase.also, RESPONSIBLE)
+    if phase.executor == FIXER:
+        back = _template_phase(issue, back_phase(issue))
+        roles += (back.executor, back.fallback) if back is not None else ()
     people = role is not None and phase.executor is not None and role in roles
     deadline = date_kind is not None and phase.deadline is not None and phase.deadline[:2] == ("data", date_kind)
+    # A new publication date moves the delivery of a phase that must end before it.
+    before_publication = (
+        date_kind == "pubblicazione" and phase.deadline is not None and phase.deadline[1:] == ("prima_pubblicazione",)
+    )
     parts = []
     if people:
         before = _current_executors(issue)
         after, why = _executors(issue, phase)
         if set(before) != set(after):
             _set_executors(issue, after)
+            _remember_who_works(issue, after)
             parts.append(_executor_sentence(before, after, _state_name(issue), phase.executor, why))
             _tell_who_comes_next(issue, before, after, parts[-1])
             assignment = _assignment(issue)
@@ -661,7 +941,7 @@ def refresh_phase(issue, *, role=None, date_kind=None):
                 if not after:
                     _set_deadline(issue, None)
                     parts.append("La consegna si calcola quando qualcuno viene assegnato.")
-                elif not before:
+                elif not before and not materials_missing(issue):
                     due, why = _deadline(issue, phase.deadline, assignment.assigned_on)
                     if due is not None:
                         _set_deadline(issue, due)
@@ -675,6 +955,17 @@ def refresh_phase(issue, *, role=None, date_kind=None):
         if due is not None and due != issue.target_date:
             _set_deadline(issue, due)
             parts.append(f"Consegna: {italian_date(due)} ({why}).")
+    if before_publication and not parts:
+        assignment = _assignment(issue)
+        if assignment.assigned_on is not None and not materials_missing(issue):
+            due, why = _deadline(issue, phase.deadline, assignment.assigned_on)
+            if due is not None and due != issue.target_date:
+                _set_deadline(issue, due)
+                parts.append(f"Consegna: {italian_date(due)} ({why}).")
     if parts:
         _record(issue, _state_name(issue), "Aggiornato. " + " ".join(parts))
         _covers_follow(issue)
+    if people or (role is not None and role == phase.reviewers):
+        from plane.atlante.reviews import executors_changed  # here: reviews uses this module
+
+        executors_changed(issue)

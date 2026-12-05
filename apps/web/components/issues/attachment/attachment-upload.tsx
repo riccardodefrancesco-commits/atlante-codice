@@ -58,13 +58,13 @@ export const IssueAttachmentUpload = observer(function IssueAttachmentUpload(pro
       <input {...getInputProps()} />
       <span className="flex items-center gap-2">
         {isDragActive ? (
-          <p>Drop here...</p>
+          <p>Lascia qui il file... {/* ATLANTE: in italiano */}</p>
         ) : fileError ? (
           <p className="text-center text-danger-primary">{fileError}</p>
         ) : isLoading ? (
-          <p className="text-center">Uploading...</p>
+          <p className="text-center">Caricamento... {/* ATLANTE: in italiano */}</p>
         ) : (
-          <p className="text-center">Click or drag a file here</p>
+          <p className="text-center">Clicca o trascina qui un file {/* ATLANTE: in italiano */}</p>
         )}
       </span>
     </div>

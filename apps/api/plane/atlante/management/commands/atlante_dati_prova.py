@@ -7,6 +7,12 @@
 Usage, inside the api container:
     python manage.py atlante_dati_prova [--lavori-extra 2000]
     python manage.py atlante_dati_prova --progetto-video   # only the Video project, on existing data
+    python manage.py atlante_dati_prova --giornata-05      # the example day of the Home (compito 03, pezzo 2)
+    python manage.py atlante_dati_prova --elenco-progetti  # logos and a Brand project for the list (pezzo 6)
+    python manage.py atlante_dati_prova --calendario-05    # Elena's month for the calendars (pezzo 3)
+    python manage.py atlante_dati_prova --codici-clienti   # the codes of the clients with four letters
+    python manage.py atlante_dati_prova --torna-rimandate  # the notices put off come back now, for a test
+    python manage.py atlante_dati_prova --silenzio-assenso # DLVV-6 and ALFV-10 back to the silent consent to confirm
 
 It refuses to run unless ATLANTE_AMBIENTE=prova and ATLANTE_PASSWORD_PROVA
 (the shared password of the invented users) are set in apps/api/.env.
@@ -27,6 +33,7 @@ from plane.db.models import (
     IssueAssignee,
     IssueLabel,
     Label,
+    Notification,
     Profile,
     Project,
     ProjectIdentifier,
@@ -36,8 +43,12 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.atlante import example_day, example_projects
+from plane.atlante.intake_box import ensure_intake_box
 from plane.atlante.models import Client, IssueClient, PhaseBinding, ProjectClient, ProjectRole, TaskDate
 from plane.atlante.phases import apply_template, enter_phase, today as rome_today
+from plane.atlante.sfera_views import give_missing_work_types, make_produzione_video
+from plane.atlante.trial_reset import back_to_silent_consent
 from plane.db.models.state import DEFAULT_STATES
 from plane.license.models import Instance, InstanceAdmin, InstanceConfiguration
 
@@ -46,6 +57,13 @@ WORKSPACE_NAME = "Zeta3 Prova"
 EMAIL_DOMAIN = "esempio.it"
 
 ADMIN, MEMBER, GUEST = 20, 15, 5
+# Rick, 10 November: the old projects of the test data have an Account (Anna, a member of all of them), so that
+# "Progetti senza Account" in the Home shows only real cases. One is left without, to try the box.
+ACCOUNT_OF_OLD_PROJECTS = "anna"
+# The tasks the trials use for "Silenzio-assenso da confermare": (project code, number, who executes them). After a
+# trial has recorded the answer of the client, --silenzio-assenso puts them back (Rick, 11 November).
+SILENT_CONSENT_TASKS = (("DLVV", 6, "alessandra"), ("ALFV", 10, "anna"))
+PROJECT_LEFT_WITHOUT_ACCOUNT = "GAMMA"
 
 # (first name, last name, email user, workspace role, job)
 PEOPLE = [
@@ -160,12 +178,22 @@ THEMES = [
 ]
 
 # (name, code, color, project identifier or None, internal contact)
+# Codes of four letters, as in the designs (rule of 22 October).
 CLIENTS = [
-    ("Alfa Biscotti", "ALF", "#E5484D", "ALFA", "bruno"),
-    ("Beta Moda", "BET", "#8E4EC6", "BETA", "bruno"),
-    ("Gamma Palestre", "GAM", "#46A758", "GAMMA", "anna"),
-    ("Delta Vini", "DEL", "#F59E0B", "DELTA", "anna"),
+    ("Alfa Biscotti", "ALFB", "#E5484D", "ALFA", "bruno"),
+    ("Beta Moda", "BTMD", "#8E4EC6", "BETA", "bruno"),
+    ("Gamma Palestre", "GMPL", "#46A758", "GAMMA", "anna"),
+    ("Delta Vini", "DLTV", "#F59E0B", "DELTA", "anna"),
 ]
+# The clients of Zeta3 Prova made before, with three letters, and their code of four (--codici-clienti).
+FOUR_LETTER_CODES = {
+    "Alfa Biscotti": "ALFB",
+    "Beta Moda": "BTMD",
+    "Delta Vini": "DLTV",
+    "Gamma Palestre": "GMPL",
+    "Epsilon Viaggi": "EPSV",
+    "Zeta Collaudo": "ZCOL",
+}
 # Projects without a client: their work items get their own client.
 PROJECTS_WITHOUT_CLIENT_WITH_OWN = ["VIDEO"]
 
@@ -212,6 +240,69 @@ class Command(BaseCommand):
             help="Lavori inventati in più, divisi tra i progetti (per la prova di velocità).",
         )
         parser.add_argument(
+            "--giornata-05",
+            action="store_true",
+            help="La giornata d'esempio della Home (Virginia, Alessandra, Davide...), sui dati di prova già creati.",
+        )
+        parser.add_argument(
+            "--calendario-05",
+            action="store_true",
+            help="Il mese d'esempio dei calendari: le copertine finite da Elena, dopo la giornata d'esempio.",
+        )
+        parser.add_argument(
+            "--codici-clienti",
+            action="store_true",
+            help="I codici dei clienti di Zeta3 Prova con quattro lettere, come nei disegni (ALFB, BTMD...).",
+        )
+        parser.add_argument(
+            "--elenco-progetti",
+            action="store_true",
+            help=(
+                "L'esempio dell'Elenco progetti: loghi inventati e il progetto Gamma Palestre · Brand, "
+                "dopo la giornata d'esempio."
+            ),
+        )
+        parser.add_argument(
+            "--torna-rimandate",
+            action="store_true",
+            help=(
+                "Le notifiche rimandate di Zeta3 Prova tornano adesso, senza aspettare il giorno scelto: "
+                "per provare come tornano (scelta di Rick del 5 novembre)."
+            ),
+        )
+        parser.add_argument(
+            "--silenzio-assenso",
+            action="store_true",
+            help=(
+                "Rimette DLVV-6 e ALFV-10 di Zeta3 Prova in «Silenzio-assenso da confermare», com'erano prima "
+                "che una prova registrasse la risposta del cliente."
+            ),
+        )
+        parser.add_argument(
+            "--account-vecchi-progetti",
+            action="store_true",
+            help=(
+                "Dà l'Account (Anna) ai progetti di Zeta3 Prova che non l'hanno, tranne uno lasciato senza per "
+                "provare il riquadro «Progetti senza Account» della Home."
+            ),
+        )
+        parser.add_argument(
+            "--tipi-di-lavoro",
+            action="store_true",
+            help=(
+                "Dà il tipo di lavoro del modello alle task di Zeta3 Prova che non ne hanno uno (quelle nate prima "
+                "dei tipi di lavoro), così la Sfera le trova con il filtro Tipo di lavoro."
+            ),
+        )
+        parser.add_argument(
+            "--vista-produzione-video",
+            action="store_true",
+            help=(
+                "Crea in Zeta3 Prova la vista della Sfera «Produzione video» (Tipo di lavoro Video, Colonne Fasi, "
+                "Righe per Persona, le altre fasi chiuse), per chi vede la Sfera. Una volta sola."
+            ),
+        )
+        parser.add_argument(
             "--progetto-video",
             action="store_true",
             help="Solo il progetto con il modello Video, sui dati di prova già creati.",
@@ -231,6 +322,118 @@ class Command(BaseCommand):
             raise CommandError("L'installazione non è ancora registrata: avvia prima il server.")
 
         if Workspace.objects.filter(slug=WORKSPACE_SLUG).exists():
+            if options["giornata_05"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                if Project.objects.filter(workspace=workspace, identifier=example_day.PROJECTS[0][0]).exists():
+                    raise CommandError("La giornata d'esempio della Home c'è già.")
+                with transaction.atomic(), impersonate(workspace.owner):
+                    people = example_day.build(workspace, rome_today(), password)
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"Creata la giornata d'esempio della Home: {len(people)} persone, "
+                        f"{len(example_day.PROJECTS)} progetti, {len(example_day.TASKS)} task."
+                    )
+                )
+                return
+            if options["codici_clienti"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                changed = []
+                with transaction.atomic():
+                    for client in Client.objects.filter(workspace=workspace, name__in=FOUR_LETTER_CODES):
+                        code = FOUR_LETTER_CODES[client.name]
+                        if client.code != code:
+                            changed.append(f"{client.code} → {code}")
+                            client.code = code
+                            client.save(update_fields=["code"])
+                self.stdout.write(
+                    self.style.SUCCESS(f"Codici dei clienti: {', '.join(changed) or 'già di quattro lettere'}.")
+                )
+                return
+            if options["calendario_05"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                if not Project.objects.filter(workspace=workspace, identifier=example_day.PROJECTS[0][0]).exists():
+                    raise CommandError("Prima serve la giornata d'esempio della Home (--giornata-05).")
+                first = example_day.MONTH_OF_ELENA[0][1]
+                if Issue.objects.filter(workspace=workspace, name=first).exists():
+                    raise CommandError("Il mese d'esempio dei calendari c'è già.")
+                with transaction.atomic(), impersonate(workspace.owner):
+                    count = example_day.month_of_elena(workspace, rome_today())
+                self.stdout.write(self.style.SUCCESS(f"Creato il mese d'esempio dei calendari: {count} task di Elena."))
+                return
+            if options["elenco_progetti"]:
+                already = "nessuno, c'erano già"
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                if not Project.objects.filter(workspace=workspace, identifier=example_day.PROJECTS[0][0]).exists():
+                    raise CommandError("Prima serve la giornata d'esempio della Home (--giornata-05).")
+                with transaction.atomic(), impersonate(workspace.owner):
+                    given = example_projects.logos(workspace)
+                    count = example_projects.brand_project(workspace, rome_today())
+                    archived = example_projects.archived_project(workspace, rome_today())
+                    social = example_projects.social_models(workspace)
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"Elenco progetti: loghi per {', '.join(given) or already}; "
+                        f"{count} task nel progetto {example_projects.BRAND_PROJECT[1]}; "
+                        f"{archived} task nel progetto archiviato {example_projects.ARCHIVED_PROJECT[1]}; "
+                        f"modello dei post per {', '.join(social) or 'nessuno, lo avevano già'}."
+                    )
+                )
+                return
+            if options["torna_rimandate"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                now = timezone.now()
+                put_off = Notification.objects.filter(workspace=workspace, snoozed_till__gt=now)
+                who = sorted(set(put_off.values_list("receiver__first_name", flat=True)))
+                # Only the time: they come back when the person opens Atlante, as at the day chosen.
+                count = put_off.update(snoozed_till=now)
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"Notifiche rimandate che tornano adesso: {count}" + (f" ({', '.join(who)})." if who else ".")
+                    )
+                )
+                return
+            if options["silenzio_assenso"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                back, as_before = [], []
+                for code, number, handle in SILENT_CONSENT_TASKS:
+                    issue = Issue.objects.filter(
+                        workspace=workspace, project__identifier=code, sequence_id=number
+                    ).first()
+                    executor = User.objects.filter(email=f"{handle}@{EMAIL_DOMAIN}").first()
+                    if issue is None:
+                        continue
+                    (back if back_to_silent_consent(issue, executor) else as_before).append(f"{code}-{number}")
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"In silenzio-assenso da confermare: rimesse {', '.join(back) or 'nessuna'}"
+                        + (f"; già a posto {', '.join(as_before)}." if as_before else ".")
+                    )
+                )
+                return
+            if options["account_vecchi_progetti"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                with transaction.atomic():
+                    given = self._give_accounts(workspace)
+                self.stdout.write(
+                    self.style.SUCCESS(f"Account dato a: {', '.join(given) or 'nessuno, lo avevano già'}.")
+                )
+                return
+            if options["tipi_di_lavoro"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                with transaction.atomic():
+                    given = give_missing_work_types(workspace)
+                self.stdout.write(self.style.SUCCESS(f"Tipo di lavoro dato a {given} task che non l'avevano."))
+                return
+            if options["vista_produzione_video"]:
+                workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
+                owner = User.objects.filter(email=f"rick@{EMAIL_DOMAIN}").first() or workspace.owner
+                _, made = make_produzione_video(workspace, owner)
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        "Creata la vista «Produzione video»." if made else "La vista «Produzione video» c'è già."
+                    )
+                )
+                return
             if options["progetto_video"]:
                 workspace = Workspace.objects.get(slug=WORKSPACE_SLUG)
                 if Project.objects.filter(workspace=workspace, identifier=VIDEO_PROJECT[0]).exists():
@@ -286,9 +489,36 @@ class Command(BaseCommand):
             issue_count += self._create_project(workspace, users, spec, rng)
         self._create_clients(workspace)
         issue_count += self._create_video_project(workspace)
+        self._give_accounts(workspace)
         if options["lavori_extra"]:
             issue_count += self._extra_issues(workspace, options["lavori_extra"])
         return workspace, issue_count
+
+    def _give_accounts(self, workspace):
+        """The Account for the projects that have none, where Anna is of the team; one stays without. Returns the
+        names of the projects that got it. Nothing changes for a project that already has an Account."""
+        anna = User.objects.filter(email=f"{ACCOUNT_OF_OLD_PROJECTS}@{EMAIL_DOMAIN}").first()
+        if anna is None:
+            return []
+        with_account = set(
+            ProjectRole.objects.filter(project__workspace=workspace, role="account").values_list(
+                "project_id", flat=True
+            )
+        )
+        hers = set(
+            ProjectMember.objects.filter(
+                project__workspace=workspace, member=anna, is_active=True, role__gt=GUEST
+            ).values_list("project_id", flat=True)
+        )
+        given = []
+        for project in Project.objects.filter(workspace=workspace).order_by("name"):
+            if project.id in with_account or project.id not in hers:
+                continue
+            if project.identifier == PROJECT_LEFT_WITHOUT_ACCOUNT:
+                continue
+            ProjectRole.objects.create(project=project, role="account", member=anna)
+            given.append(project.name)
+        return given
 
     def _create_clients(self, workspace):
         members = {m.member.email.split("@")[0]: m.member for m in WorkspaceMember.objects.filter(workspace=workspace)}
@@ -386,6 +616,8 @@ class Command(BaseCommand):
             intake_view=True,
         )
         ProjectIdentifier.objects.create(name=identifier, project=project, workspace=workspace)
+        # The box of Richieste in arrivo, as Plane creates it from the settings (zeta3-progetti#59).
+        ensure_intake_box(project)
 
         ProjectMember.objects.create(project=project, member=admin, role=ADMIN, workspace=workspace)
         roles = {handle: role for _f, _l, handle, role, _j in PEOPLE}

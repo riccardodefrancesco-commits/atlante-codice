@@ -53,8 +53,8 @@ export function IssueLinkDetail(props: TIssueLinkDetail) {
             copyTextToClipboard(linkDetail.url);
             setToast({
               type: "success",
-              title: "Link copied!",
-              message: "Link copied to clipboard",
+              title: "Link copiato", // ATLANTE: in italiano
+              message: "Il link è negli appunti", // ATLANTE: in italiano
             });
           }}
         >
@@ -111,7 +111,7 @@ export function IssueLinkDetail(props: TIssueLinkDetail) {
 
         <div className="px-5">
           <p className="mt-0.5 stroke-[1.5] text-11 text-tertiary">
-            Added {calculateTimeAgo(linkDetail.created_at)}
+            Aggiunto {calculateTimeAgo(linkDetail.created_at)} {/* ATLANTE: in italiano */}
             <br />
             {createdByDetails && (
               <>

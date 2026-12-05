@@ -20,7 +20,7 @@ const smallButton = <FilterOutline className="size-3" />;
 const largeButton = (
   <Button variant="secondary" size="sm" stretch="auto" render={<span />}>
     <FilterOutline className="size-3" />
-    <span>Filters</span>
+    <span>Filtri</span> {/* ATLANTE: in italiano */}
     <ChevronDownOutline className="size-3" />
   </Button>
 );

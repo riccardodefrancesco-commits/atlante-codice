@@ -80,7 +80,9 @@ def get_favorite_entities(entity_type, user_id, project_id):
         member = WorkspaceMember.objects.filter(
             workspace_id=OuterRef("workspace_id"), member_id=user_id, is_active=True
         )
-        return IssueView.objects.filter(Exists(member), project__isnull=True).filter(
+        # ATLANTE: never the saved views of the Sfera di cristallo: only who sees the Sfera lists and opens them,
+        # from the Sfera (plane/atlante/sfera_views.py); as a favorite their name would reach everybody
+        return IssueView.objects.filter(Exists(member), project__isnull=True, atlante_sfera__isnull=True).filter(
             Q(owned_by_id=user_id) | (Q(access=1) & ~Exists(member.filter(role=5)))
         )
     member = ProjectMember.objects.filter(

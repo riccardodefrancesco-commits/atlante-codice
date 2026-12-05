@@ -28,7 +28,8 @@ import { IssueDetailWidgets } from "../issue-detail-widgets";
 import { NameDescriptionUpdateStatus } from "../issue-update-status";
 import { PeekOverviewProperties } from "../peek-overview/properties";
 import { IssueTitleInput } from "../title-input";
-import { AtlanteApprovalBox } from "@/atlante/components/phases/approval-box"; // ATLANTE
+import { AtlanteApprovalBox } from "@/atlante/components/phases/approval-box"; // ATLANTE: Atlante part used below
+import { AtlanteReviewsSection } from "@/atlante/components/phases/reviews-section"; // ATLANTE: Atlante part used below
 import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { IssueReaction } from "./reactions";
@@ -134,6 +135,14 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           projectId={issue.project_id}
           setIsSubmitting={(value) => setIsSubmitting(value)}
           workspaceSlug={workspaceSlug}
+        />
+
+        {/* ATLANTE: the Revisioni section, under the description (screen 10) */}
+        <AtlanteReviewsSection
+          workspaceSlug={workspaceSlug}
+          projectId={issue.project_id}
+          issueId={issue.id}
+          disabled={isArchived || !isEditable}
         />
 
         <div className="flex items-center justify-between gap-2">

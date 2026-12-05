@@ -163,12 +163,11 @@ from plane.utils.openapi import (
     WORKSPACE_NOT_FOUND_RESPONSE,
 )
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
+from plane.atlante.guests import guest_projects, without_atlante_lines  # ATLANTE: guests and Atlante's lines
 
 
-def user_has_issue_permission(user_id, project_id, issue=None, allowed_roles=None, allow_creator=True):
-    if allow_creator and issue is not None and user_id == issue.created_by_id:
-        return True
-
+def user_has_issue_permission(user_id, project_id, allowed_roles=None):
+    # No creator shortcut: a work item's creator loses access once removed from the project.
     qs = ProjectMember.objects.filter(
         project_id=project_id,
         member_id=user_id,
@@ -574,11 +573,6 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
                 )
 
             serializer.save()
-            # Refetch the issue
-            issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=serializer.data["id"]).first()
-            issue.created_at = request.data.get("created_at", timezone.now())
-            issue.created_by_id = request.data.get("created_by", request.user.id)
-            issue.save(update_fields=["created_at", "created_by"])
 
             # Track the issue
             issue_activity.delay(
@@ -790,19 +784,6 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 # issue activity worker event as created
                 if serializer.is_valid():
                     serializer.save()
-                    # Refetch the issue
-                    issue = Issue.objects.filter(
-                        workspace__slug=slug,
-                        project_id=project_id,
-                        pk=serializer.data["id"],
-                    ).first()
-
-                    # If any of the created_at or created_by is present, update
-                    # the issue with the provided data, else return with the
-                    # default states given.
-                    issue.created_at = request.data.get("created_at", timezone.now())
-                    issue.created_by_id = request.data.get("created_by", request.user.id)
-                    issue.save(update_fields=["created_at", "created_by"])
 
                     issue_activity.delay(
                         type="issue.activity.created",
@@ -1301,8 +1282,6 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
             serializer.save(project_id=project_id, issue_id=issue_id)
             crawl_work_item_link_title.delay(serializer.instance.id, serializer.instance.url)
             link = IssueLink.objects.get(pk=serializer.instance.id)
-            link.created_by_id = request.data.get("created_by", request.user.id)
-            link.save(update_fields=["created_by"])
             issue_activity.delay(
                 type="link.activity.created",
                 requested_data=json.dumps(serializer.data, cls=DjangoJSONEncoder),
@@ -1607,11 +1586,6 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
             issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
-            # Update the created_at and the created_by and save the comment
-            issue_comment.created_at = request.data.get("created_at", timezone.now())
-            issue_comment.created_by_id = request.data.get("created_by", request.user.id)
-            issue_comment.actor_id = request.data.get("created_by", request.user.id)
-            issue_comment.save(update_fields=["created_at", "created_by"])
 
             issue_activity.delay(
                 type="comment.activity.created",
@@ -1892,7 +1866,9 @@ class IssueActivityListAPIEndpoint(BaseAPIView):
             )
             .filter(project__archived_at__isnull=True)
             .select_related("actor", "workspace", "issue", "project")
-        ).order_by(
+        )
+        # ATLANTE: a guest does not read Atlante's lines (rounds paid, reminders to the client, internal reviewers)
+        issue_activities = without_atlante_lines(issue_activities, request.user).order_by(
             sanitize_order_by(request.GET.get("order_by", "created_at"), ACTIVITY_ORDER_BY_ALLOWLIST, "created_at")
         )
 
@@ -1954,6 +1930,8 @@ class IssueActivityDetailAPIEndpoint(BaseAPIView):
                 )
                 .filter(project__archived_at__isnull=True)
                 .select_related("actor", "workspace", "issue", "project")
+                # ATLANTE: a guest does not read Atlante's lines (rounds paid, reminders, internal reviewers)
+                .exclude(field__startswith="atlante_", project_id__in=guest_projects(request.user))
             )
             .order_by(
                 sanitize_order_by(request.GET.get("order_by", "created_at"), ACTIVITY_ORDER_BY_ALLOWLIST, "created_at")
@@ -2054,13 +2032,11 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
         Validates file type and size before creating the attachment record.
         """
         issue = Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
-        # if the user is creator or admin,member then allow the upload
+        # uploading requires active project membership, even for the work item's creator
         if not user_has_issue_permission(
             request.user.id,
             project_id=project_id,
-            issue=issue,
             allowed_roles=[ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value],
-            allow_creator=True,
         ):
             return Response(
                 {"error": "You are not allowed to upload this attachment"},
@@ -2182,7 +2158,7 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
         List all attachments for an issue.
         """
         # Reading attachments requires active project membership
-        if not user_has_issue_permission(request.user.id, project_id=project_id, allow_creator=False):
+        if not user_has_issue_permission(request.user.id, project_id=project_id):
             return Response(
                 {"error": "You are not allowed to view these attachments"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -2318,13 +2294,7 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific attachment.
         """
         # if the user is part of the project then allow the download
-        if not user_has_issue_permission(
-            request.user.id,
-            project_id=project_id,
-            issue=None,
-            allowed_roles=None,
-            allow_creator=False,
-        ):
+        if not user_has_issue_permission(request.user.id, project_id=project_id):
             return Response(
                 {"error": "You are not allowed to download this attachment"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -2392,13 +2362,11 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         """
 
         issue = Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
-        # if the user is creator or admin then allow the upload
+        # confirming an upload requires active project membership, even for the work item's creator
         if not user_has_issue_permission(
             request.user.id,
             project_id=project_id,
-            issue=issue,
             allowed_roles=[ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value],
-            allow_creator=True,
         ):
             return Response(
                 {"error": "You are not allowed to upload this attachment"},

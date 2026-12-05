@@ -44,8 +44,10 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Failed",
-        message: "Failed to finish onboarding, Please try again later.",
+        // ATLANTE: in Italian
+        title: "Errore",
+        // ATLANTE: in Italian
+        message: "Non siamo riusciti a concludere la configurazione. Riprova più tardi.",
       });
     }
   }, [user, finishUserOnboarding]);

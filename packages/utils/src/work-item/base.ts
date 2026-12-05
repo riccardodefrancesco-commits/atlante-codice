@@ -148,7 +148,7 @@ export const createIssuePayload: (projectId: string, formData: Partial<TIssue>) 
   const payload: TIssue = {
     id: uuidv4(),
     project_id: projectId,
-    priority: "none",
+    priority: "medium", // ATLANTE: new tasks start as Standard also from the quick add (Rick, 27 October)
     label_ids: [],
     assignee_ids: [],
     sub_issues_count: 0,

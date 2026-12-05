@@ -5,6 +5,7 @@
  */
 
 import { action, observable, makeObservable, runInAction } from "mobx";
+import { sidebarCollapsedInBrowser } from "@/atlante/phone-menu"; // ATLANTE: the menu at the start (#80)
 
 export interface IThemeStore {
   // observables
@@ -36,7 +37,8 @@ export interface IThemeStore {
 export class ThemeStore implements IThemeStore {
   // observables
   isAnySidebarDropdownOpen: boolean | undefined = undefined;
-  sidebarCollapsed: boolean | undefined = undefined;
+  // ATLANTE: the saved state at once, and always closed on the phone (#80): Plane loaded it later, in an effect
+  sidebarCollapsed: boolean | undefined = sidebarCollapsedInBrowser();
   sidebarPeek: boolean | undefined = undefined;
   isExtendedSidebarOpened: boolean | undefined = undefined;
   isExtendedProjectSidebarOpened: boolean | undefined = undefined;

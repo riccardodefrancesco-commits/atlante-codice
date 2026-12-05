@@ -13,3 +13,10 @@ export const isTaskToAssign = (
   stateId: string | null | undefined,
   assigneeIds: readonly string[] | null | undefined
 ) => (assigneeIds?.length ?? 0) === 0 && phases.some((rule) => rule.state_id === stateId && rule.executor !== null);
+
+/** Who can be chosen for a role of the task that is chosen in a phase (the editor in Girato): the people of that role
+ * in the project first, then the other members, without doubles (Rick, 16 November 2026). */
+export const editorsFirst = (first: string[], everybody: string[] | null | undefined): string[] => [
+  ...first,
+  ...(everybody ?? []).filter((id) => !first.includes(id)),
+];

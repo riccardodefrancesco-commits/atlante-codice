@@ -209,26 +209,26 @@ export function calculateTimeAgoShort(date: string | number | Date | null): stri
 
   const diffInMinutes = diffInSeconds / 60;
   if (diffInMinutes < 60) {
-    return `${Math.floor(diffInMinutes)} min`;
+    return `${Math.floor(diffInMinutes)} min`; // ATLANTE: dates in Italian
   }
 
   const diffInHours = diffInMinutes / 60;
   if (diffInHours < 24) {
-    return `${Math.floor(diffInHours)} h`;
+    return `${Math.floor(diffInHours)} h`; // ATLANTE: dates in Italian
   }
 
   const diffInDays = diffInHours / 24;
   if (diffInDays < 30) {
-    return `${Math.floor(diffInDays)} g`;
+    return `${Math.floor(diffInDays)} g`; // ATLANTE: dates in Italian
   }
 
   const diffInMonths = diffInDays / 30;
   if (diffInMonths < 12) {
-    return `${Math.floor(diffInMonths)} ${Math.floor(diffInMonths) === 1 ? "mese" : "mesi"}`;
+    return `${Math.floor(diffInMonths)} ${Math.floor(diffInMonths) === 1 ? "mese" : "mesi"}`; // ATLANTE: dates in Italian
   }
 
   const diffInYears = diffInMonths / 12;
-  return `${Math.floor(diffInYears)} ${Math.floor(diffInYears) === 1 ? "anno" : "anni"}`;
+  return `${Math.floor(diffInYears)} ${Math.floor(diffInYears) === 1 ? "anno" : "anni"}`; // ATLANTE: dates in Italian
 }
 
 // Date Validation Helpers
@@ -521,7 +521,7 @@ export const formatDateRange = (
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return format(parsedEndDate, "d MMM yyyy");
+    return format(parsedEndDate, "d MMM yyyy"); // ATLANTE: dates in Italian
   }
 
   // If both dates are provided
@@ -533,6 +533,7 @@ export const formatDateRange = (
 
     // Same year, same month
     if (startYear === endYear && startMonth === endMonth) {
+      // ATLANTE: dates in Italian
       const startDay = format(parsedStartDate, "d");
       const endDay = format(parsedEndDate, "d");
       return `${startDay} - ${endDay} ${format(parsedStartDate, "MMM")} ${startYear}`;
@@ -540,12 +541,14 @@ export const formatDateRange = (
 
     // Same year, different month
     if (startYear === endYear) {
+      // ATLANTE: dates in Italian
       const startFormatted = format(parsedStartDate, "d MMM");
       const endFormatted = format(parsedEndDate, "d MMM");
       return `${startFormatted} - ${endFormatted} ${startYear}`;
     }
 
     // Different year
+    // ATLANTE: dates in Italian
     const startFormatted = format(parsedStartDate, "d MMM yyyy");
     const endFormatted = format(parsedEndDate, "d MMM yyyy");
     return `${startFormatted} - ${endFormatted}`;

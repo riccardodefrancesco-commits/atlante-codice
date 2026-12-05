@@ -29,7 +29,8 @@ import type { TIssueOperations } from "../issue-detail";
 import { IssueParentDetail } from "../issue-detail/parent";
 import { IssueReaction } from "../issue-detail/reactions";
 import { IssueTitleInput } from "../title-input";
-import { AtlanteApprovalBox } from "@/atlante/components/phases/approval-box"; // ATLANTE
+import { AtlanteApprovalBox } from "@/atlante/components/phases/approval-box"; // ATLANTE: Atlante part used below
+import { AtlanteReviewsSection } from "@/atlante/components/phases/reviews-section"; // ATLANTE: Atlante part used below
 // services init
 const workItemVersionService = new WorkItemVersionService();
 
@@ -133,6 +134,14 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         setIsSubmitting={(value) => setIsSubmitting(value)}
         projectId={issue.project_id}
         workspaceSlug={workspaceSlug}
+      />
+
+      {/* ATLANTE: the Revisioni section, under the description (screen 10) */}
+      <AtlanteReviewsSection
+        workspaceSlug={workspaceSlug}
+        projectId={issue.project_id}
+        issueId={issue.id}
+        disabled={disabled || isArchived}
       />
 
       <div className="flex items-center justify-between gap-2">

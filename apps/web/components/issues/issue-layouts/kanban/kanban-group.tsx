@@ -46,6 +46,8 @@ import { GroupDragOverlay } from "../group-drag-overlay";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { KanbanQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
 import { KanbanIssueBlocksList } from "./blocks-list";
+// ATLANTE: closing a task by leaving its card in Fatto open as a column (pezzo 7)
+import { useAtlanteColumnClosing } from "@/atlante/components/board/column-closing";
 
 interface IKanbanGroup {
   groupId: string;
@@ -99,6 +101,7 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
   const { t } = useTranslation();
   // hooks
   const projectState = useProjectState();
+  const atlanteClosing = useAtlanteColumnClosing(); // ATLANTE: closing in Fatto (pezzo 7)
 
   const {
     issues: { getGroupIssueCount, getPaginationData, getIssueLoader },
@@ -135,7 +138,14 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     return combine(
       dropTargetForElements({
         element,
-        getData: () => ({ groupId, subGroupId: sub_group_id, columnId: `${groupId}__${sub_group_id}`, type: "COLUMN" }),
+        getData: () => ({
+          groupId,
+          subGroupId: sub_group_id,
+          columnId: `${groupId}__${sub_group_id}`,
+          type: "COLUMN",
+          // ATLANTE: Fatto, where leaving the card closes the task: the dragged card turns green (pezzo 7)
+          atlanteDone: group_by === "state" && atlanteClosing.isDone(groupId),
+        }),
         onDragEnter: (payload) => {
           const source = getSourceFromDropPayload(payload);
           setIsDraggingOverColumn(true);
@@ -170,6 +180,9 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
             });
             return;
           }
+
+          // ATLANTE: left in Fatto, the task closes: tick, halo and the notice with Annulla (pezzo 7)
+          if (group_by === "state" && atlanteClosing.closeInColumn(source, destination, handleOnDrop)) return;
 
           handleOnDrop(source, destination);
 

@@ -115,6 +115,7 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
       variant={variant}
       disabled={disabled}
       placeholder={placeholder ?? t("state")}
+      searchPlaceholder={t("atlante.phases.search")} // ATLANTE: in Italian, not "Search states..."
       onClose={onClose}
       className={className}
       tooltip={resolvedTooltip}

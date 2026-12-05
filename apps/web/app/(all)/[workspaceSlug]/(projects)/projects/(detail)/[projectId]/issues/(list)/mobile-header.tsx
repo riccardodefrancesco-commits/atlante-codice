@@ -6,7 +6,8 @@
 
 import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
-import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE
+import { ATLANTE_SHOW_ANALYTICS } from "@/atlante/hidden-features"; // ATLANTE: switch of a hidden Plane feature
+import { AtlanteProjectCalendarDisplay } from "@/atlante/components/calendar/pages"; // ATLANTE: Atlante calendar
 import { useParams } from "next/navigation";
 // plane imports
 import { EIssueFilterType, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
@@ -85,17 +86,22 @@ export const ProjectIssuesMobileHeader = observer(function ProjectIssuesMobileHe
               </span>
             }
           >
-            <DisplayFiltersSelection
-              layoutDisplayFiltersOptions={
-                activeLayout ? ISSUE_DISPLAY_FILTERS_BY_PAGE.issues.layoutOptions[activeLayout] : undefined
-              }
-              displayFilters={issueFilters?.displayFilters ?? {}}
-              handleDisplayFiltersUpdate={handleDisplayFilters}
-              displayProperties={issueFilters?.displayProperties ?? {}}
-              handleDisplayPropertiesUpdate={handleDisplayProperties}
-              cycleViewDisabled={!currentProjectDetails?.cycle_view}
-              moduleViewDisabled={!currentProjectDetails?.module_view}
-            />
+            {/* ATLANTE: in the calendar of the project, the "Visualizza" of Atlante's calendar (pezzo 3) */}
+            {activeLayout === EIssueLayoutTypes.CALENDAR ? (
+              <AtlanteProjectCalendarDisplay />
+            ) : (
+              <DisplayFiltersSelection
+                layoutDisplayFiltersOptions={
+                  activeLayout ? ISSUE_DISPLAY_FILTERS_BY_PAGE.issues.layoutOptions[activeLayout] : undefined
+                }
+                displayFilters={issueFilters?.displayFilters ?? {}}
+                handleDisplayFiltersUpdate={handleDisplayFilters}
+                displayProperties={issueFilters?.displayProperties ?? {}}
+                handleDisplayPropertiesUpdate={handleDisplayProperties}
+                cycleViewDisabled={!currentProjectDetails?.cycle_view}
+                moduleViewDisabled={!currentProjectDetails?.module_view}
+              />
+            )}
           </FiltersDropdown>
         </div>
 

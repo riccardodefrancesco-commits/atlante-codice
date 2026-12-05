@@ -20,6 +20,10 @@ import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
+import { AtlanteYourWorkList } from "@/atlante/components/your-work/list"; // ATLANTE: Atlante part used below
+import { AtlanteYourWorkCalendar } from "@/atlante/components/calendar/pages"; // ATLANTE: Atlante calendar
+import { AtlanteYourWorkBoard } from "@/atlante/components/sfera/your-work-board"; // ATLANTE: Atlante part used below
+import { yourWorkOptions } from "@/atlante/your-work-options"; // ATLANTE: Your work views of Atlante
 
 type Props = {
   type: "assigned" | "subscribed" | "created";
@@ -65,10 +69,23 @@ export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Prop
             <div className="flex h-full w-full flex-col">
               {profileWorkItemsFilter && <WorkItemFiltersRow filter={profileWorkItemsFilter} />}
               <div className="relative h-full w-full overflow-auto">
-                {activeLayout === "list" ? (
-                  <ProfileIssuesListLayout />
+                {/* ATLANTE: Il tuo lavoro, view Calendar (screen 3, pezzo 3) */}
+                {type === "assigned" && workspaceSlug && userId && yourWorkOptions.calendar ? (
+                  <AtlanteYourWorkCalendar workspaceSlug={workspaceSlug.toString()} userId={userId.toString()} />
+                ) : activeLayout === "list" ? (
+                  // ATLANTE: Il tuo lavoro, list view (screen 3): every task where the person has a part
+                  type === "assigned" && workspaceSlug && userId ? (
+                    <AtlanteYourWorkList workspaceSlug={workspaceSlug.toString()} userId={userId.toString()} />
+                  ) : (
+                    <ProfileIssuesListLayout />
+                  )
                 ) : activeLayout === "kanban" ? (
-                  <ProfileIssuesKanBanLayout />
+                  // ATLANTE: Il tuo lavoro, view Board by moment (screen 3, pezzo 4)
+                  type === "assigned" && workspaceSlug && userId ? (
+                    <AtlanteYourWorkBoard workspaceSlug={workspaceSlug.toString()} userId={userId.toString()} />
+                  ) : (
+                    <ProfileIssuesKanBanLayout />
+                  )
                 ) : null}
               </div>
             </div>
